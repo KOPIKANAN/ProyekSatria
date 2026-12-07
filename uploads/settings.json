@@ -1,0 +1,66 @@
+{
+    "pimpinan_nama": "Dicky Bayu Nur Rachman, S.I.P.",
+    "pimpinan_jabatan": "Penata Kelola Pemerintahan",
+    "pimpinan_nip": "200105302025041004",
+    "pimpinan_signers": [
+        {
+            "nama": "Dicky Bayu Nur Rachman, S.I.P.",
+            "jabatan": "Penata Kelola Pemerintahan",
+            "nip": "200105302025041004",
+            "label": "Cukup tahu"
+        },
+        {
+            "nama": "Dr. KH. Ramadhani Ahmad, S.Kom., M.Kom., LC., MA., Mahasiswa, Magang",
+            "jabatan": "Anak Magang Sungram",
+            "nip": "1203230107",
+            "label": "Cukup lihat"
+        },
+        {
+            "nama": "Ga tau siapa dia pokoknya lah",
+            "jabatan": "yntkts",
+            "nip": "11111111111",
+            "label": "Cukup Diam"
+        }
+    ],
+    "guidebook_file": "uploads/guidebook/guidebook_1787136426.pdf",
+    "guidebook_original_name": "Guidebook SATRIA BRIDA.pdf",
+    "dashboard_metric_visible_keys": [
+        "riset",
+        "inovasi",
+        "peneliti",
+        "publikasi",
+        "hki",
+        "kebijakan",
+        "perangkat_lunak",
+        "anak_magang"
+    ],
+    "dashboard_metric_known_keys": [
+        "riset",
+        "inovasi",
+        "peneliti",
+        "publikasi",
+        "hki",
+        "kebijakan",
+        "perangkat_lunak",
+        "anak_magang"
+    ],
+    "koordinator_signers": {
+        "Sekretariat": [
+            {
+                "nama": "Dr. Cicilia Rita Juliana Martin, SKM. MM",
+                "jabatan": "Pembina Tingkat I",
+                "nip": "196907221998032005",
+                "label": ""
+            }
+        ],
+        "Invensi dan Inovasi": [
+            {
+                "nama": "ROSAN DASTIMI, S.Sos., M.M.",
+                "jabatan": "Pembina",
+                "nip": "197111021996122001",
+                "label": ""
+            }
+        ]
+    },
+    "dashboard_metric_types_custom": []
+}
