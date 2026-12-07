@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.3
+-- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
--- Host: db:3306
--- Generation Time: Aug 28, 2026 at 12:05 PM
--- Server version: 10.4.34-MariaDB-1:10.4.34+maria~ubu2004
--- PHP Version: 8.3.26
+-- Host: 127.0.0.1
+-- Waktu pembuatan: 07 Des 2026 pada 06.42
+-- Versi server: 10.4.32-MariaDB
+-- Versi PHP: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -24,7 +24,7 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
--- Table structure for table `datasets`
+-- Struktur dari tabel `datasets`
 --
 
 CREATE TABLE `datasets` (
@@ -56,7 +56,7 @@ CREATE TABLE `datasets` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `datasets`
+-- Dumping data untuk tabel `datasets`
 --
 
 INSERT INTO `datasets` (`id`, `title`, `category`, `description`, `year`, `agency`, `researcher`, `location`, `file_path`, `metadata_path`, `pdf_path`, `user_id`, `target_divisi`, `created_at`, `updated_at`, `status`, `category_id`, `jenis_data`, `tahun_data`, `instansi`, `frekuensi_update`, `tanggal_update`, `deskripsi`, `metric_type`, `metric_value`) VALUES
@@ -88,7 +88,7 @@ INSERT INTO `datasets` (`id`, `title`, `category`, `description`, `year`, `agenc
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dataset_docs`
+-- Struktur dari tabel `dataset_docs`
 --
 
 CREATE TABLE `dataset_docs` (
@@ -99,7 +99,7 @@ CREATE TABLE `dataset_docs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `dataset_docs`
+-- Dumping data untuk tabel `dataset_docs`
 --
 
 INSERT INTO `dataset_docs` (`id`, `dataset_id`, `file_path`, `created_at`) VALUES
@@ -126,7 +126,7 @@ INSERT INTO `dataset_docs` (`id`, `dataset_id`, `file_path`, `created_at`) VALUE
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dataset_files`
+-- Struktur dari tabel `dataset_files`
 --
 
 CREATE TABLE `dataset_files` (
@@ -137,7 +137,7 @@ CREATE TABLE `dataset_files` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `dataset_files`
+-- Dumping data untuk tabel `dataset_files`
 --
 
 INSERT INTO `dataset_files` (`id`, `dataset_id`, `file_path`, `created_at`) VALUES
@@ -165,7 +165,7 @@ INSERT INTO `dataset_files` (`id`, `dataset_id`, `file_path`, `created_at`) VALU
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dataset_metadata`
+-- Struktur dari tabel `dataset_metadata`
 --
 
 CREATE TABLE `dataset_metadata` (
@@ -176,7 +176,7 @@ CREATE TABLE `dataset_metadata` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `dataset_metadata`
+-- Dumping data untuk tabel `dataset_metadata`
 --
 
 INSERT INTO `dataset_metadata` (`id`, `dataset_id`, `nama_field`, `nilai_field`) VALUES
@@ -394,7 +394,7 @@ INSERT INTO `dataset_metadata` (`id`, `dataset_id`, `nama_field`, `nilai_field`)
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dataset_metrics`
+-- Struktur dari tabel `dataset_metrics`
 --
 
 CREATE TABLE `dataset_metrics` (
@@ -405,7 +405,7 @@ CREATE TABLE `dataset_metrics` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `dataset_metrics`
+-- Dumping data untuk tabel `dataset_metrics`
 --
 
 INSERT INTO `dataset_metrics` (`id`, `dataset_id`, `metric_type`, `metric_value`) VALUES
@@ -421,7 +421,7 @@ INSERT INTO `dataset_metrics` (`id`, `dataset_id`, `metric_type`, `metric_value`
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dataset_notification_reads`
+-- Struktur dari tabel `dataset_notification_reads`
 --
 
 CREATE TABLE `dataset_notification_reads` (
@@ -433,19 +433,19 @@ CREATE TABLE `dataset_notification_reads` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `dataset_notification_reads`
+-- Dumping data untuk tabel `dataset_notification_reads`
 --
 
 INSERT INTO `dataset_notification_reads` (`id`, `dataset_id`, `user_id`, `seen_updated_at`, `read_at`) VALUES
 (3, 27, 6, '2026-07-29 15:38:15', '2026-08-11 07:30:30'),
 (4, 29, 6, '2026-07-29 15:37:59', '2026-08-11 07:30:30'),
 (5, 26, 6, '2026-07-13 15:05:00', '2026-08-11 07:30:30'),
-(6, 4, 10, '2026-08-20 07:43:17', '2026-08-26 03:43:41');
+(6, 4, 10, '2026-08-20 14:43:17', '2026-08-26 03:43:41');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dataset_pdfs`
+-- Struktur dari tabel `dataset_pdfs`
 --
 
 CREATE TABLE `dataset_pdfs` (
@@ -456,7 +456,7 @@ CREATE TABLE `dataset_pdfs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `dataset_pdfs`
+-- Dumping data untuk tabel `dataset_pdfs`
 --
 
 INSERT INTO `dataset_pdfs` (`id`, `dataset_id`, `file_path`, `created_at`) VALUES
@@ -483,7 +483,7 @@ INSERT INTO `dataset_pdfs` (`id`, `dataset_id`, `file_path`, `created_at`) VALUE
 -- --------------------------------------------------------
 
 --
--- Table structure for table `dataset_revisions`
+-- Struktur dari tabel `dataset_revisions`
 --
 
 CREATE TABLE `dataset_revisions` (
@@ -499,7 +499,7 @@ CREATE TABLE `dataset_revisions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `dataset_revisions`
+-- Dumping data untuk tabel `dataset_revisions`
 --
 
 INSERT INTO `dataset_revisions` (`id`, `dataset_id`, `requested_by`, `note`, `deadline_at`, `status`, `submitted_at`, `created_at`, `updated_at`) VALUES
@@ -508,7 +508,7 @@ INSERT INTO `dataset_revisions` (`id`, `dataset_id`, `requested_by`, `note`, `de
 -- --------------------------------------------------------
 
 --
--- Table structure for table `deadline_notification_reads`
+-- Struktur dari tabel `deadline_notification_reads`
 --
 
 CREATE TABLE `deadline_notification_reads` (
@@ -521,7 +521,7 @@ CREATE TABLE `deadline_notification_reads` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `document_deadlines`
+-- Struktur dari tabel `document_deadlines`
 --
 
 CREATE TABLE `document_deadlines` (
@@ -536,7 +536,7 @@ CREATE TABLE `document_deadlines` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `document_deadlines`
+-- Dumping data untuk tabel `document_deadlines`
 --
 
 INSERT INTO `document_deadlines` (`id`, `nama_event`, `dataset_id`, `deadline_at`, `created_by`, `created_at`, `updated_at`, `start_at`) VALUES
@@ -546,7 +546,29 @@ INSERT INTO `document_deadlines` (`id`, `nama_event`, `dataset_id`, `deadline_at
 -- --------------------------------------------------------
 
 --
--- Table structure for table `feedbacks`
+-- Struktur dari tabel `download_logs`
+--
+
+CREATE TABLE `download_logs` (
+  `id` int(11) NOT NULL,
+  `file_name` varchar(255) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `downloaded_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `download_logs`
+--
+
+INSERT INTO `download_logs` (`id`, `file_name`, `user_id`, `downloaded_at`) VALUES
+(1, '1787127420_BRIDA-LITBANGJIRAP-03-2025_RISET_KEBIJAKAN.pdf', 10, '2026-12-07 11:14:27'),
+(2, '1783924580_BRIDA-LITBANGJIRAP-03-2025_RISET_KEBIJAKAN.doc', 10, '2026-12-07 11:14:52'),
+(3, '1787127420_BRIDA-LITBANGJIRAP-03-2025_RISET_KEBIJAKAN.pdf', 10, '2026-12-07 11:14:54');
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `feedbacks`
 --
 
 CREATE TABLE `feedbacks` (
@@ -567,7 +589,7 @@ CREATE TABLE `feedbacks` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `feedback_responses`
+-- Struktur dari tabel `feedback_responses`
 --
 
 CREATE TABLE `feedback_responses` (
@@ -582,7 +604,7 @@ CREATE TABLE `feedback_responses` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `hki`
+-- Struktur dari tabel `hki`
 --
 
 CREATE TABLE `hki` (
@@ -597,7 +619,7 @@ CREATE TABLE `hki` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `inovasi`
+-- Struktur dari tabel `inovasi`
 --
 
 CREATE TABLE `inovasi` (
@@ -614,7 +636,7 @@ CREATE TABLE `inovasi` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `kategori_dataset`
+-- Struktur dari tabel `kategori_dataset`
 --
 
 CREATE TABLE `kategori_dataset` (
@@ -624,7 +646,7 @@ CREATE TABLE `kategori_dataset` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `kategori_dataset`
+-- Dumping data untuk tabel `kategori_dataset`
 --
 
 INSERT INTO `kategori_dataset` (`id`, `nama_kategori`, `deskripsi`) VALUES
@@ -639,7 +661,7 @@ INSERT INTO `kategori_dataset` (`id`, `nama_kategori`, `deskripsi`) VALUES
 -- --------------------------------------------------------
 
 --
--- Table structure for table `kegiatan`
+-- Struktur dari tabel `kegiatan`
 --
 
 CREATE TABLE `kegiatan` (
@@ -654,7 +676,7 @@ CREATE TABLE `kegiatan` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `logs`
+-- Struktur dari tabel `logs`
 --
 
 CREATE TABLE `logs` (
@@ -666,7 +688,7 @@ CREATE TABLE `logs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `logs`
+-- Dumping data untuk tabel `logs`
 --
 
 INSERT INTO `logs` (`id`, `user_id`, `action`, `details`, `created_at`) VALUES
@@ -1253,12 +1275,28 @@ INSERT INTO `logs` (`id`, `user_id`, `action`, `details`, `created_at`) VALUES
 (582, 1, 'signature_update', 'Dicky Bayu Nur Rachman, S.I.P., Ramadhani Ahmad, Magang, Ga tau siapa dia pokoknya lah; Sekretariat: Dr. Cicilia Rita Juliana Martin, SKM. MM; Invensi dan Inovasi: ROSAN DASTIMI, S.Sos., M.M.; Penelitian, Pengembangan, Pengkajian, Penerapan: ', '2026-08-27 02:28:29'),
 (583, 1, 'signature_update', 'Dicky Bayu Nur Rachman, S.I.P., Ramadhani Ahmad, Magang, Ga tau siapa dia pokoknya lah; Sekretariat: Dr. Cicilia Rita Juliana Martin, SKM. MM; Invensi dan Inovasi: ROSAN DASTIMI, S.Sos., M.M.; Penelitian, Pengembangan, Pengkajian, Penerapan: Dr. Ir. Wiwik Heny Winarsih, M.Si.', '2026-08-27 02:31:21'),
 (584, 1, 'signature_update', 'Dicky Bayu Nur Rachman, S.I.P., Dr. KH. Ramadhani Ahmad, S.Kom., M.Kom., LC., MA, Magang, Ga tau siapa dia pokoknya lah; Sekretariat: Dr. Cicilia Rita Juliana Martin, SKM. MM; Invensi dan Inovasi: ROSAN DASTIMI, S.Sos., M.M.; Penelitian, Pengembangan, Pengkajian, Penerapan: ', '2026-08-27 02:31:33'),
-(585, 1, 'signature_update', 'Dicky Bayu Nur Rachman, S.I.P., Dr. KH. Ramadhani Ahmad, S.Kom., M.Kom., LC., MA., Mahasiswa, Magang, Ga tau siapa dia pokoknya lah; Sekretariat: Dr. Cicilia Rita Juliana Martin, SKM. MM; Invensi dan Inovasi: ROSAN DASTIMI, S.Sos., M.M.; Penelitian, Pengembangan, Pengkajian, Penerapan: ', '2026-08-27 02:35:53');
+(585, 1, 'signature_update', 'Dicky Bayu Nur Rachman, S.I.P., Dr. KH. Ramadhani Ahmad, S.Kom., M.Kom., LC., MA., Mahasiswa, Magang, Ga tau siapa dia pokoknya lah; Sekretariat: Dr. Cicilia Rita Juliana Martin, SKM. MM; Invensi dan Inovasi: ROSAN DASTIMI, S.Sos., M.M.; Penelitian, Pengembangan, Pengkajian, Penerapan: ', '2026-08-27 02:35:53'),
+(586, 1, 'login', 'admin@satria.local', '2026-12-07 01:53:44'),
+(587, 1, 'logout', '', '2026-12-07 02:36:18'),
+(588, 10, 'login', 'litbang@satria.local', '2026-12-07 02:36:40'),
+(589, 10, 'logout', '', '2026-12-07 02:37:45'),
+(590, 1, 'login', 'admin@satria.local', '2026-12-07 02:43:18'),
+(591, 1, 'logout', '', '2026-12-07 03:27:15'),
+(592, 1, 'login', 'admin@satria.local', '2026-12-07 03:27:25'),
+(593, 1, 'logout', '', '2026-12-07 03:27:35'),
+(594, 1, 'login', 'admin@satria.local', '2026-12-07 04:01:35'),
+(595, 1, 'logout', '', '2026-12-07 04:02:05'),
+(596, 1, 'login', 'admin@satria.local', '2026-12-07 04:08:06'),
+(597, 1, 'logout', '', '2026-12-07 04:09:08'),
+(598, 10, 'login', 'litbang@satria.local', '2026-12-07 04:09:19'),
+(599, 10, 'logout', '', '2026-12-07 04:15:24'),
+(600, 1, 'login', 'admin@satria.local', '2026-12-07 05:20:20'),
+(601, 1, 'signature_update', 'Dicky Bayu Nur Rachman, S.I.P., Dr. KH. Ramadhani Ahmad, S.Kom., M.Kom., LC., MA., Mahasiswa, Magang, Ga tau siapa dia pokoknya lah; Sekretariat: Dr. Cicilia Rita Juliana Martin, SKM. MM; Invensi dan Inovasi: ROSAN DASTIMI, S.Sos., M.M.', '2026-12-07 05:22:49');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `metadata`
+-- Struktur dari tabel `metadata`
 --
 
 CREATE TABLE `metadata` (
@@ -1271,7 +1309,7 @@ CREATE TABLE `metadata` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `metadata_schema`
+-- Struktur dari tabel `metadata_schema`
 --
 
 CREATE TABLE `metadata_schema` (
@@ -1282,7 +1320,7 @@ CREATE TABLE `metadata_schema` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `metadata_schema`
+-- Dumping data untuk tabel `metadata_schema`
 --
 
 INSERT INTO `metadata_schema` (`id`, `kategori_id`, `nama_field`, `tipe_field`) VALUES
@@ -1358,7 +1396,7 @@ INSERT INTO `metadata_schema` (`id`, `kategori_id`, `nama_field`, `tipe_field`) 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `peneliti`
+-- Struktur dari tabel `peneliti`
 --
 
 CREATE TABLE `peneliti` (
@@ -1372,7 +1410,7 @@ CREATE TABLE `peneliti` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `publikasi`
+-- Struktur dari tabel `publikasi`
 --
 
 CREATE TABLE `publikasi` (
@@ -1387,7 +1425,7 @@ CREATE TABLE `publikasi` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `repositori`
+-- Struktur dari tabel `repositori`
 --
 
 CREATE TABLE `repositori` (
@@ -1401,7 +1439,7 @@ CREATE TABLE `repositori` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `sicakab_dropdown_items`
+-- Struktur dari tabel `sicakab_dropdown_items`
 --
 
 CREATE TABLE `sicakab_dropdown_items` (
@@ -1417,7 +1455,7 @@ CREATE TABLE `sicakab_dropdown_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `sicakab_dropdown_items`
+-- Dumping data untuk tabel `sicakab_dropdown_items`
 --
 
 INSERT INTO `sicakab_dropdown_items` (`id`, `level`, `parent_id`, `item_key`, `label`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
@@ -1578,7 +1616,7 @@ INSERT INTO `sicakab_dropdown_items` (`id`, `level`, `parent_id`, `item_key`, `l
 -- --------------------------------------------------------
 
 --
--- Table structure for table `sicakab_reports`
+-- Struktur dari tabel `sicakab_reports`
 --
 
 CREATE TABLE `sicakab_reports` (
@@ -1616,7 +1654,7 @@ CREATE TABLE `sicakab_reports` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `sicakab_reports`
+-- Dumping data untuk tabel `sicakab_reports`
 --
 
 INSERT INTO `sicakab_reports` (`id`, `user_id`, `target_id`, `bagian`, `sub_bagian`, `program_kegiatan`, `indikator_kinerja`, `tahun`, `target`, `satuan_target`, `tw1`, `tw2`, `tw3`, `tw4`, `capaian`, `keterangan`, `faktor_pendukung`, `peluang_hambatan`, `link_dokumen`, `file_dokumen`, `status`, `evaluasi_hasil`, `evaluasi_rekomendasi`, `evaluasi_by`, `evaluasi_at`, `tindak_lanjut_rencana`, `tindak_lanjut_batas_waktu`, `tindak_lanjut_link`, `tindak_lanjut_file`, `created_at`, `updated_at`) VALUES
@@ -1629,7 +1667,7 @@ INSERT INTO `sicakab_reports` (`id`, `user_id`, `target_id`, `bagian`, `sub_bagi
 -- --------------------------------------------------------
 
 --
--- Table structure for table `sicakab_satuan`
+-- Struktur dari tabel `sicakab_satuan`
 --
 
 CREATE TABLE `sicakab_satuan` (
@@ -1643,7 +1681,7 @@ CREATE TABLE `sicakab_satuan` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `sicakab_satuan`
+-- Dumping data untuk tabel `sicakab_satuan`
 --
 
 INSERT INTO `sicakab_satuan` (`id`, `item_key`, `label`, `is_percen`, `sort_order`, `is_active`, `created_at`) VALUES
@@ -1662,7 +1700,7 @@ INSERT INTO `sicakab_satuan` (`id`, `item_key`, `label`, `is_percen`, `sort_orde
 -- --------------------------------------------------------
 
 --
--- Table structure for table `sicakab_targets`
+-- Struktur dari tabel `sicakab_targets`
 --
 
 CREATE TABLE `sicakab_targets` (
@@ -1680,7 +1718,7 @@ CREATE TABLE `sicakab_targets` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `sicakab_targets`
+-- Dumping data untuk tabel `sicakab_targets`
 --
 
 INSERT INTO `sicakab_targets` (`id`, `bagian`, `sub_bagian`, `program_kegiatan`, `indikator_kinerja`, `tahun`, `target_dokumen`, `satuan_target`, `created_by`, `created_at`, `updated_at`) VALUES
@@ -1757,7 +1795,7 @@ INSERT INTO `sicakab_targets` (`id`, `bagian`, `sub_bagian`, `program_kegiatan`,
 -- --------------------------------------------------------
 
 --
--- Table structure for table `sicakab_triwulan`
+-- Struktur dari tabel `sicakab_triwulan`
 --
 
 CREATE TABLE `sicakab_triwulan` (
@@ -1788,7 +1826,7 @@ CREATE TABLE `sicakab_triwulan` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `sicakab_triwulan`
+-- Dumping data untuk tabel `sicakab_triwulan`
 --
 
 INSERT INTO `sicakab_triwulan` (`id`, `report_id`, `tw`, `realisasi`, `capaian`, `keterangan`, `faktor_pendukung`, `peluang_hambatan`, `link_dokumen`, `file_dokumen`, `status`, `evaluasi_hasil`, `evaluasi_rekomendasi`, `evaluasi_by`, `evaluasi_at`, `tindak_lanjut_rencana`, `tindak_lanjut_batas_waktu`, `tindak_lanjut_link`, `tindak_lanjut_file`, `tindak_lanjut_hasil`, `tindak_lanjut_hasil_link`, `tindak_lanjut_hasil_file`, `created_at`, `updated_at`) VALUES
@@ -1807,7 +1845,33 @@ INSERT INTO `sicakab_triwulan` (`id`, `report_id`, `tw`, `realisasi`, `capaian`,
 -- --------------------------------------------------------
 
 --
--- Table structure for table `users`
+-- Struktur dari tabel `site_visits`
+--
+
+CREATE TABLE `site_visits` (
+  `id` int(11) NOT NULL,
+  `visit_date` date NOT NULL,
+  `session_id` varchar(128) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `created_at` datetime DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `site_visits`
+--
+
+INSERT INTO `site_visits` (`id`, `visit_date`, `session_id`, `user_id`, `created_at`) VALUES
+(1, '2026-12-07', 'v8ik83nc91tunj1qd2pm6n19uh', NULL, '2026-12-07 11:00:50'),
+(6, '2026-12-07', 'kd5r6d6ja2tl6osvsr4sj30mhl', 1, '2026-12-07 11:01:35'),
+(38, '2026-12-07', 'jl3sfo6ugfpuf8pil4j7snno2c', 1, '2026-12-07 11:08:06'),
+(50, '2026-12-07', 'uv7brm0cfe6nn352l1ljrqjmlt', 10, '2026-12-07 11:09:19'),
+(89, '2026-12-07', 'fp1mu6roeep5hc1qsvbqvf0bkf', NULL, '2026-12-07 11:20:09'),
+(100, '2026-12-07', '41og1sh32ar2pq3p24jav3bg46', 1, '2026-12-07 12:20:20');
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `users`
 --
 
 CREATE TABLE `users` (
@@ -1821,7 +1885,7 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `users`
+-- Dumping data untuk tabel `users`
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `divisi`, `created_at`) VALUES
@@ -1838,7 +1902,7 @@ INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `divisi`, `creat
 --
 
 --
--- Indexes for table `datasets`
+-- Indeks untuk tabel `datasets`
 --
 ALTER TABLE `datasets`
   ADD PRIMARY KEY (`id`),
@@ -1846,28 +1910,28 @@ ALTER TABLE `datasets`
   ADD KEY `fk_datasets_category` (`category_id`);
 
 --
--- Indexes for table `dataset_docs`
+-- Indeks untuk tabel `dataset_docs`
 --
 ALTER TABLE `dataset_docs`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_dataset_docs_dataset` (`dataset_id`);
 
 --
--- Indexes for table `dataset_files`
+-- Indeks untuk tabel `dataset_files`
 --
 ALTER TABLE `dataset_files`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_dataset_files_dataset` (`dataset_id`);
 
 --
--- Indexes for table `dataset_metadata`
+-- Indeks untuk tabel `dataset_metadata`
 --
 ALTER TABLE `dataset_metadata`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_dataset_metadata` (`dataset_id`);
 
 --
--- Indexes for table `dataset_metrics`
+-- Indeks untuk tabel `dataset_metrics`
 --
 ALTER TABLE `dataset_metrics`
   ADD PRIMARY KEY (`id`),
@@ -1875,7 +1939,7 @@ ALTER TABLE `dataset_metrics`
   ADD KEY `idx_dataset_metrics_type` (`metric_type`);
 
 --
--- Indexes for table `dataset_notification_reads`
+-- Indeks untuk tabel `dataset_notification_reads`
 --
 ALTER TABLE `dataset_notification_reads`
   ADD PRIMARY KEY (`id`),
@@ -1883,14 +1947,14 @@ ALTER TABLE `dataset_notification_reads`
   ADD KEY `idx_dataset_notif_reads_user` (`user_id`);
 
 --
--- Indexes for table `dataset_pdfs`
+-- Indeks untuk tabel `dataset_pdfs`
 --
 ALTER TABLE `dataset_pdfs`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_dataset_pdfs_dataset` (`dataset_id`);
 
 --
--- Indexes for table `dataset_revisions`
+-- Indeks untuk tabel `dataset_revisions`
 --
 ALTER TABLE `dataset_revisions`
   ADD PRIMARY KEY (`id`),
@@ -1899,7 +1963,7 @@ ALTER TABLE `dataset_revisions`
   ADD KEY `idx_revision_status` (`status`);
 
 --
--- Indexes for table `deadline_notification_reads`
+-- Indeks untuk tabel `deadline_notification_reads`
 --
 ALTER TABLE `deadline_notification_reads`
   ADD PRIMARY KEY (`id`),
@@ -1907,7 +1971,7 @@ ALTER TABLE `deadline_notification_reads`
   ADD KEY `idx_deadline_reads_user` (`user_id`);
 
 --
--- Indexes for table `document_deadlines`
+-- Indeks untuk tabel `document_deadlines`
 --
 ALTER TABLE `document_deadlines`
   ADD PRIMARY KEY (`id`),
@@ -1916,7 +1980,14 @@ ALTER TABLE `document_deadlines`
   ADD KEY `idx_document_deadlines_dataset` (`dataset_id`);
 
 --
--- Indexes for table `feedbacks`
+-- Indeks untuk tabel `download_logs`
+--
+ALTER TABLE `download_logs`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_downloaded_at` (`downloaded_at`);
+
+--
+-- Indeks untuk tabel `feedbacks`
 --
 ALTER TABLE `feedbacks`
   ADD PRIMARY KEY (`id`),
@@ -1926,7 +1997,7 @@ ALTER TABLE `feedbacks`
   ADD KEY `fk_feedbacks_reply_by` (`reply_by`);
 
 --
--- Indexes for table `feedback_responses`
+-- Indeks untuk tabel `feedback_responses`
 --
 ALTER TABLE `feedback_responses`
   ADD PRIMARY KEY (`id`),
@@ -1934,71 +2005,71 @@ ALTER TABLE `feedback_responses`
   ADD KEY `idx_fb_resp_feedback` (`feedback_id`);
 
 --
--- Indexes for table `hki`
+-- Indeks untuk tabel `hki`
 --
 ALTER TABLE `hki`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `inovasi`
+-- Indeks untuk tabel `inovasi`
 --
 ALTER TABLE `inovasi`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `kategori_dataset`
+-- Indeks untuk tabel `kategori_dataset`
 --
 ALTER TABLE `kategori_dataset`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `nama_kategori` (`nama_kategori`);
 
 --
--- Indexes for table `kegiatan`
+-- Indeks untuk tabel `kegiatan`
 --
 ALTER TABLE `kegiatan`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `logs`
+-- Indeks untuk tabel `logs`
 --
 ALTER TABLE `logs`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_logs_user` (`user_id`);
 
 --
--- Indexes for table `metadata`
+-- Indeks untuk tabel `metadata`
 --
 ALTER TABLE `metadata`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_metadata_dataset` (`dataset_id`);
 
 --
--- Indexes for table `metadata_schema`
+-- Indeks untuk tabel `metadata_schema`
 --
 ALTER TABLE `metadata_schema`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_schema_kategori` (`kategori_id`);
 
 --
--- Indexes for table `peneliti`
+-- Indeks untuk tabel `peneliti`
 --
 ALTER TABLE `peneliti`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `publikasi`
+-- Indeks untuk tabel `publikasi`
 --
 ALTER TABLE `publikasi`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `repositori`
+-- Indeks untuk tabel `repositori`
 --
 ALTER TABLE `repositori`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `sicakab_dropdown_items`
+-- Indeks untuk tabel `sicakab_dropdown_items`
 --
 ALTER TABLE `sicakab_dropdown_items`
   ADD PRIMARY KEY (`id`),
@@ -2006,7 +2077,7 @@ ALTER TABLE `sicakab_dropdown_items`
   ADD KEY `idx_level` (`level`);
 
 --
--- Indexes for table `sicakab_reports`
+-- Indeks untuk tabel `sicakab_reports`
 --
 ALTER TABLE `sicakab_reports`
   ADD PRIMARY KEY (`id`),
@@ -2015,14 +2086,14 @@ ALTER TABLE `sicakab_reports`
   ADD KEY `fk_sicakab_report_target` (`target_id`);
 
 --
--- Indexes for table `sicakab_satuan`
+-- Indeks untuk tabel `sicakab_satuan`
 --
 ALTER TABLE `sicakab_satuan`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `item_key` (`item_key`);
 
 --
--- Indexes for table `sicakab_targets`
+-- Indeks untuk tabel `sicakab_targets`
 --
 ALTER TABLE `sicakab_targets`
   ADD PRIMARY KEY (`id`),
@@ -2031,7 +2102,7 @@ ALTER TABLE `sicakab_targets`
   ADD KEY `idx_sicakab_target_tahun` (`tahun`);
 
 --
--- Indexes for table `sicakab_triwulan`
+-- Indeks untuk tabel `sicakab_triwulan`
 --
 ALTER TABLE `sicakab_triwulan`
   ADD PRIMARY KEY (`id`),
@@ -2040,255 +2111,274 @@ ALTER TABLE `sicakab_triwulan`
   ADD KEY `idx_sicakab_tri_status` (`status`);
 
 --
--- Indexes for table `users`
+-- Indeks untuk tabel `site_visits`
+--
+ALTER TABLE `site_visits`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_visit_day` (`visit_date`,`session_id`);
+
+--
+-- Indeks untuk tabel `users`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `email` (`email`);
 
 --
--- AUTO_INCREMENT for dumped tables
+-- AUTO_INCREMENT untuk tabel yang dibuang
 --
 
 --
--- AUTO_INCREMENT for table `datasets`
+-- AUTO_INCREMENT untuk tabel `datasets`
 --
 ALTER TABLE `datasets`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
 
 --
--- AUTO_INCREMENT for table `dataset_docs`
+-- AUTO_INCREMENT untuk tabel `dataset_docs`
 --
 ALTER TABLE `dataset_docs`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
 
 --
--- AUTO_INCREMENT for table `dataset_files`
+-- AUTO_INCREMENT untuk tabel `dataset_files`
 --
 ALTER TABLE `dataset_files`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
 
 --
--- AUTO_INCREMENT for table `dataset_metadata`
+-- AUTO_INCREMENT untuk tabel `dataset_metadata`
 --
 ALTER TABLE `dataset_metadata`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=436;
 
 --
--- AUTO_INCREMENT for table `dataset_metrics`
+-- AUTO_INCREMENT untuk tabel `dataset_metrics`
 --
 ALTER TABLE `dataset_metrics`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=69;
 
 --
--- AUTO_INCREMENT for table `dataset_notification_reads`
+-- AUTO_INCREMENT untuk tabel `dataset_notification_reads`
 --
 ALTER TABLE `dataset_notification_reads`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT for table `dataset_pdfs`
+-- AUTO_INCREMENT untuk tabel `dataset_pdfs`
 --
 ALTER TABLE `dataset_pdfs`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
--- AUTO_INCREMENT for table `dataset_revisions`
+-- AUTO_INCREMENT untuk tabel `dataset_revisions`
 --
 ALTER TABLE `dataset_revisions`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT for table `deadline_notification_reads`
+-- AUTO_INCREMENT untuk tabel `deadline_notification_reads`
 --
 ALTER TABLE `deadline_notification_reads`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `document_deadlines`
+-- AUTO_INCREMENT untuk tabel `document_deadlines`
 --
 ALTER TABLE `document_deadlines`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT for table `feedbacks`
+-- AUTO_INCREMENT untuk tabel `download_logs`
+--
+ALTER TABLE `download_logs`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT untuk tabel `feedbacks`
 --
 ALTER TABLE `feedbacks`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT for table `feedback_responses`
+-- AUTO_INCREMENT untuk tabel `feedback_responses`
 --
 ALTER TABLE `feedback_responses`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `hki`
+-- AUTO_INCREMENT untuk tabel `hki`
 --
 ALTER TABLE `hki`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `inovasi`
+-- AUTO_INCREMENT untuk tabel `inovasi`
 --
 ALTER TABLE `inovasi`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `kategori_dataset`
+-- AUTO_INCREMENT untuk tabel `kategori_dataset`
 --
 ALTER TABLE `kategori_dataset`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18523;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19099;
 
 --
--- AUTO_INCREMENT for table `kegiatan`
+-- AUTO_INCREMENT untuk tabel `kegiatan`
 --
 ALTER TABLE `kegiatan`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `logs`
+-- AUTO_INCREMENT untuk tabel `logs`
 --
 ALTER TABLE `logs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=586;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=602;
 
 --
--- AUTO_INCREMENT for table `metadata`
+-- AUTO_INCREMENT untuk tabel `metadata`
 --
 ALTER TABLE `metadata`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `metadata_schema`
+-- AUTO_INCREMENT untuk tabel `metadata_schema`
 --
 ALTER TABLE `metadata_schema`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=69;
 
 --
--- AUTO_INCREMENT for table `peneliti`
+-- AUTO_INCREMENT untuk tabel `peneliti`
 --
 ALTER TABLE `peneliti`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `publikasi`
+-- AUTO_INCREMENT untuk tabel `publikasi`
 --
 ALTER TABLE `publikasi`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `repositori`
+-- AUTO_INCREMENT untuk tabel `repositori`
 --
 ALTER TABLE `repositori`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT for table `sicakab_dropdown_items`
+-- AUTO_INCREMENT untuk tabel `sicakab_dropdown_items`
 --
 ALTER TABLE `sicakab_dropdown_items`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=247;
 
 --
--- AUTO_INCREMENT for table `sicakab_reports`
+-- AUTO_INCREMENT untuk tabel `sicakab_reports`
 --
 ALTER TABLE `sicakab_reports`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
--- AUTO_INCREMENT for table `sicakab_satuan`
+-- AUTO_INCREMENT untuk tabel `sicakab_satuan`
 --
 ALTER TABLE `sicakab_satuan`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
--- AUTO_INCREMENT for table `sicakab_targets`
+-- AUTO_INCREMENT untuk tabel `sicakab_targets`
 --
 ALTER TABLE `sicakab_targets`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=70;
 
 --
--- AUTO_INCREMENT for table `sicakab_triwulan`
+-- AUTO_INCREMENT untuk tabel `sicakab_triwulan`
 --
 ALTER TABLE `sicakab_triwulan`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
--- AUTO_INCREMENT for table `users`
+-- AUTO_INCREMENT untuk tabel `site_visits`
+--
+ALTER TABLE `site_visits`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=113;
+
+--
+-- AUTO_INCREMENT untuk tabel `users`
 --
 ALTER TABLE `users`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
--- Constraints for dumped tables
+-- Ketidakleluasaan untuk tabel pelimpahan (Dumped Tables)
 --
 
 --
--- Constraints for table `datasets`
+-- Ketidakleluasaan untuk tabel `datasets`
 --
 ALTER TABLE `datasets`
   ADD CONSTRAINT `fk_datasets_category` FOREIGN KEY (`category_id`) REFERENCES `kategori_dataset` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_datasets_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
--- Constraints for table `dataset_docs`
+-- Ketidakleluasaan untuk tabel `dataset_docs`
 --
 ALTER TABLE `dataset_docs`
   ADD CONSTRAINT `fk_dataset_docs_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `dataset_files`
+-- Ketidakleluasaan untuk tabel `dataset_files`
 --
 ALTER TABLE `dataset_files`
   ADD CONSTRAINT `fk_dataset_files_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `dataset_metadata`
+-- Ketidakleluasaan untuk tabel `dataset_metadata`
 --
 ALTER TABLE `dataset_metadata`
   ADD CONSTRAINT `fk_dataset_metadata` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `dataset_metrics`
+-- Ketidakleluasaan untuk tabel `dataset_metrics`
 --
 ALTER TABLE `dataset_metrics`
   ADD CONSTRAINT `fk_dataset_metrics_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `dataset_notification_reads`
+-- Ketidakleluasaan untuk tabel `dataset_notification_reads`
 --
 ALTER TABLE `dataset_notification_reads`
   ADD CONSTRAINT `fk_dataset_notif_reads_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_dataset_notif_reads_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `dataset_pdfs`
+-- Ketidakleluasaan untuk tabel `dataset_pdfs`
 --
 ALTER TABLE `dataset_pdfs`
   ADD CONSTRAINT `fk_dataset_pdfs_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `dataset_revisions`
+-- Ketidakleluasaan untuk tabel `dataset_revisions`
 --
 ALTER TABLE `dataset_revisions`
   ADD CONSTRAINT `fk_revision_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_revision_requestor` FOREIGN KEY (`requested_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
--- Constraints for table `deadline_notification_reads`
+-- Ketidakleluasaan untuk tabel `deadline_notification_reads`
 --
 ALTER TABLE `deadline_notification_reads`
   ADD CONSTRAINT `fk_deadline_reads_deadline` FOREIGN KEY (`deadline_id`) REFERENCES `document_deadlines` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_deadline_reads_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `document_deadlines`
+-- Ketidakleluasaan untuk tabel `document_deadlines`
 --
 ALTER TABLE `document_deadlines`
   ADD CONSTRAINT `fk_document_deadlines_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_document_deadlines_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `feedbacks`
+-- Ketidakleluasaan untuk tabel `feedbacks`
 --
 ALTER TABLE `feedbacks`
   ADD CONSTRAINT `fk_feedbacks_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
@@ -2296,51 +2386,51 @@ ALTER TABLE `feedbacks`
   ADD CONSTRAINT `fk_feedbacks_sender` FOREIGN KEY (`sender_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
--- Constraints for table `feedback_responses`
+-- Ketidakleluasaan untuk tabel `feedback_responses`
 --
 ALTER TABLE `feedback_responses`
   ADD CONSTRAINT `fk_fb_resp_feedback` FOREIGN KEY (`feedback_id`) REFERENCES `feedbacks` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_fb_resp_sender` FOREIGN KEY (`sender_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
--- Constraints for table `logs`
+-- Ketidakleluasaan untuk tabel `logs`
 --
 ALTER TABLE `logs`
   ADD CONSTRAINT `fk_logs_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
--- Constraints for table `metadata`
+-- Ketidakleluasaan untuk tabel `metadata`
 --
 ALTER TABLE `metadata`
   ADD CONSTRAINT `fk_metadata_dataset` FOREIGN KEY (`dataset_id`) REFERENCES `datasets` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `metadata_schema`
+-- Ketidakleluasaan untuk tabel `metadata_schema`
 --
 ALTER TABLE `metadata_schema`
   ADD CONSTRAINT `fk_schema_kategori` FOREIGN KEY (`kategori_id`) REFERENCES `kategori_dataset` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `sicakab_dropdown_items`
+-- Ketidakleluasaan untuk tabel `sicakab_dropdown_items`
 --
 ALTER TABLE `sicakab_dropdown_items`
   ADD CONSTRAINT `fk_sicakab_dropdown_parent` FOREIGN KEY (`parent_id`) REFERENCES `sicakab_dropdown_items` (`id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `sicakab_reports`
+-- Ketidakleluasaan untuk tabel `sicakab_reports`
 --
 ALTER TABLE `sicakab_reports`
   ADD CONSTRAINT `fk_sicakab_report_target` FOREIGN KEY (`target_id`) REFERENCES `sicakab_targets` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_sicakab_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `sicakab_targets`
+-- Ketidakleluasaan untuk tabel `sicakab_targets`
 --
 ALTER TABLE `sicakab_targets`
   ADD CONSTRAINT `fk_sicakab_target_user` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
--- Constraints for table `sicakab_triwulan`
+-- Ketidakleluasaan untuk tabel `sicakab_triwulan`
 --
 ALTER TABLE `sicakab_triwulan`
   ADD CONSTRAINT `fk_sicakab_tri_report` FOREIGN KEY (`report_id`) REFERENCES `sicakab_reports` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
