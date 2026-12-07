@@ -1,3 +1,21 @@
+<?php
+global $pdo;
+$todayVisits = 0;
+$todayDownloads = 0;
+
+if (isset($pdo)) {
+    try {
+        $stmtV = $pdo->query("SELECT COUNT(*) FROM site_visits WHERE visit_date = CURDATE()");
+        $todayVisits = (int) $stmtV->fetchColumn();
+
+        $stmtD = $pdo->query("SELECT COUNT(*) FROM download_logs WHERE DATE(downloaded_at) = CURDATE()");
+        $todayDownloads = (int) $stmtD->fetchColumn();
+    } catch (\Throwable $e) {
+        $todayVisits = 0;
+        $todayDownloads = 0;
+    }
+}
+?>
 </main>
 <footer class="app-footer mt-auto py-5">
   <div class="container">
@@ -13,7 +31,7 @@
         </div>
       </div>
       <div class="col-lg-2 col-md-6">
-        <h6 class="mb-3">Navigasi</h6>
+        <h6 class="mb-3 text-white">Navigasi</h6>
         <ul class="list-unstyled" style="font-size:.88rem;">
           <li class="mb-2"><a href="index.php">Beranda</a></li>
           <li class="mb-2"><a href="index.php?route=dashboard">Dashboard</a></li>
@@ -23,7 +41,7 @@
         </ul>
       </div>
       <div class="col-lg-5 col-md-6">
-        <h6 class="mb-3">Kontak</h6>
+        <h6 class="mb-3 text-white">Kontak</h6>
         <div class="mb-2 d-flex align-items-start gap-2" style="font-size:.88rem;">
           <i class="bi bi-geo-alt mt-1" style="color:var(--brand-accent);opacity:.8;"></i>
           <span>Jawa Timur, Indonesia</span>
@@ -41,6 +59,10 @@
     <hr class="my-4" style="border-color:rgba(255,255,255,.08);">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
       <small style="font-size:.8rem;opacity:.65;">&copy; <?php echo date('Y'); ?> <?php echo APP_NAME; ?> | BRIDA Jawa Timur</small>
+      <div class="d-flex flex-wrap justify-content-center align-items-center gap-3" style="font-size:.8rem;color:#ffffff;">
+        <span><i class="bi bi-people me-1" style="color:var(--brand-accent);"></i>Kunjungan Hari Ini: <strong><?php echo number_format($todayVisits); ?></strong></span>
+        <span><i class="bi bi-download me-1" style="color:var(--brand-accent);"></i>Download Hari Ini: <strong><?php echo number_format($todayDownloads); ?></strong></span>
+      </div>
       <small style="font-size:.8rem;opacity:.5;">Satu Data Riset dan Inovasi</small>
     </div>
   </div>

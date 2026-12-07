@@ -3,6 +3,20 @@ session_start();
 require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/db.php';
+// Catat kunjungan unik harian berdasarkan session_id
+if (isset($pdo) && session_id() !== '') {
+    try {
+        $stmtVisitLog = $pdo->prepare(
+            "INSERT IGNORE INTO site_visits (visit_date, session_id, user_id, created_at)
+             VALUES (CURDATE(), :sid, :uid, NOW())"
+        );
+        $stmtVisitLog->execute([
+            ':sid' => session_id(),
+            ':uid' => $_SESSION['user']['id'] ?? null,
+        ]);
+    } catch (\Throwable $e) {
+    }
+}
 
 spl_autoload_register(function ($class) {
     $paths = [
@@ -108,6 +122,22 @@ function authorizeSecureDownload($pdo, $filePath, $allowGuestPreview = false)
     }
     // Di luar folder dataset, berarti sudah lolos whitelist folder publik pada resolveSecureDownloadPath().
     return true;
+}
+
+function logDownloadActivity($pdo, $filePath)
+{
+    try {
+        $stmt = $pdo->prepare(
+            "INSERT INTO download_logs (file_name, user_id, downloaded_at)
+             VALUES (:fname, :uid, NOW())"
+        );
+        $stmt->execute([
+            ':fname' => basename($filePath),
+            ':uid'   => $_SESSION['user']['id'] ?? null,
+        ]);
+    } catch (\Throwable $e) {
+        // Abaikan error log agar proses download tetap jalan
+    }
 }
 
 switch ($route) {
@@ -346,6 +376,8 @@ switch ($route) {
             echo 'Anda tidak memiliki akses untuk mengunduh data ini';
             break;
         }
+         logDownloadActivity($pdo, $filePath);
+
         $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
         $mimeMap = [
             'csv'  => 'text/csv',
@@ -377,6 +409,9 @@ switch ($route) {
             echo 'Anda tidak memiliki akses untuk mengunduh data ini';
             break;
         }
+
+        logDownloadActivity($pdo, $filePath);
+        
         $vendor = __DIR__ . '/vendor/autoload.php';
         if (file_exists($vendor)) { require_once $vendor; }
         $extDl = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));

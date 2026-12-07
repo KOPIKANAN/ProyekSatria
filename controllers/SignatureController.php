@@ -29,13 +29,52 @@ class SignatureController extends BaseController
             $jabatan = trim((string) ($s['jabatan'] ?? ''));
             $nip     = trim((string) ($s['nip'] ?? ''));
             $label   = trim((string) ($s['label'] ?? ''));
-            if ($nama === '' && $jabatan === '' && $nip === '' && $label === '') {
+            $ttd     = trim((string) ($s['ttd'] ?? ''));
+            if ($nama === '' && $jabatan === '' && $nip === '' && $label === '' && $ttd === '') {
                 continue;
             }
-            $out[] = ['nama' => $nama, 'jabatan' => $jabatan, 'nip' => $nip, 'label' => $label];
+            $out[] = ['nama' => $nama, 'jabatan' => $jabatan, 'nip' => $nip, 'label' => $label, 'ttd' => $ttd];
         }
         return $out;
     }
+
+    private function processSignatureUploads(&$state)
+{
+    if (empty($_FILES['ttd_files']['name']) || !is_array($_FILES['ttd_files']['name'])) {
+        return;
+    }
+    $uploadDir = __DIR__ . '/../uploads/signatures/';
+    if (!is_dir($uploadDir)) {
+        @mkdir($uploadDir, 0775, true);
+    }
+    $allowedMime = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp'];
+
+    foreach ($_FILES['ttd_files']['name'] as $fieldKey => $origName) {
+        if (($_FILES['ttd_files']['error'][$fieldKey] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            continue;
+        }
+        $tmpPath = $_FILES['ttd_files']['tmp_name'][$fieldKey];
+        $mime = mime_content_type($tmpPath);
+        if (!isset($allowedMime[$mime])) {
+            continue;
+        }
+        // Format fieldKey dari JS: "pimpinan|0" atau "Nama Bagian|1"
+        $pos = strrpos($fieldKey, '|');
+        if ($pos === false) continue;
+        $targetKey = substr($fieldKey, 0, $pos);
+        $idx = (int) substr($fieldKey, $pos + 1);
+
+        $newName = 'ttd_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $allowedMime[$mime];
+        if (move_uploaded_file($tmpPath, $uploadDir . $newName)) {
+            $relPath = 'uploads/signatures/' . $newName;
+            if ($targetKey === 'pimpinan' && isset($state['pimpinan'][$idx])) {
+                $state['pimpinan'][$idx]['ttd'] = $relPath;
+            } elseif (isset($state['koordinator'][$targetKey][$idx])) {
+                $state['koordinator'][$targetKey][$idx]['ttd'] = $relPath;
+            }
+        }
+    }
+}
 
     public function form()
     {
@@ -120,6 +159,7 @@ class SignatureController extends BaseController
             header('Location: ' . $redirect . '&error_msg=' . rawurlencode('Data yang dikirim tidak valid, silakan coba lagi.'));
             exit;
         }
+        $this->processSignatureUploads($state);
 
         $pimpinanSigners = $this->normalizeSignerList($state['pimpinan'] ?? []);
         if (empty($pimpinanSigners)) {
