@@ -19,6 +19,9 @@ function catalogPreview($datasets) {
     return 'Dataset ini berisi informasi mengenai ' . $title . '.';
 }
 ?>
+
+
+
 <style>
   .catalog-card { position: relative; display: flex; flex-direction: column; height: 100%; }
   .catalog-card .card-body { display: flex; flex-direction: column; flex: 1; position: relative; padding: 1.25rem; }
@@ -37,6 +40,53 @@ function catalogPreview($datasets) {
   .catalog-modal-header { display: flex; align-items: center; justify-content: space-between; padding: .85rem 1.25rem; border-bottom: 1px solid var(--border-subtle, #e9ecef); }
   .catalog-modal-header .btn-close-left { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted, #6c757d); padding: .25rem; line-height: 1; transition: color .15s; }
   .catalog-modal-header .btn-close-left:hover { color: var(--text-dark, #333); }
+
+/* PERBAIKAN SCROLL MODAL FORMULIR UNDUHAN */
+#downloadRequestModal .modal-dialog {
+    height: calc(100vh - 2rem);
+    max-height: calc(100vh - 2rem);
+    margin: 1rem auto;
+}
+
+#downloadRequestModal .modal-content {
+    height: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#downloadRequestModal #downloadRequestForm {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#downloadRequestModal .modal-body {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 0;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+#downloadRequestModal .modal-footer {
+    flex: 0 0 auto;
+    background: #fff;
+    border-top: 1px solid #dee2e6;
+}
+
+@media (max-width: 576px) {
+    #downloadRequestModal .modal-dialog {
+        height: calc(100vh - 1rem);
+        margin: 0.5rem;
+    }
+}
 </style>
 
 <div class="page-header mb-3">
@@ -201,8 +251,142 @@ foreach ($grouped as $lingkup => $titles) {
   </div>
 </div>
 
+
+<!-- MODAL PRATINJAU FILE KATALOG: tetap di halaman yang sama -->
+<div class="modal fade" id="catalogPreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" style="max-width: min(96vw, 1200px);">
+    <div class="modal-content" style="border-radius:14px; min-height:80vh;">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title fw-bold" id="catalogPreviewTitle">Pratinjau Dokumen</h5>
+          <small class="text-muted">Isi dokumen ditampilkan langsung di website.</small>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-0" style="height:75vh; overflow:hidden;">
+        <div id="catalogPreviewLoading" class="d-flex align-items-center justify-content-center h-100 text-muted">
+          Memuat pratinjau...
+        </div>
+        <iframe id="catalogPreviewFrame" title="Pratinjau file dataset"
+          style="display:none;width:100%;height:100%;border:0;background:#fff;"
+          referrerpolicy="same-origin"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FORMULIR PERMOHONAN UNDUHAN -->
+<div class="modal fade" id="downloadRequestModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content" style="border-radius: 14px;">
+
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title fw-bold">Formulir Permohonan Unduhan</h5>
+          <small class="text-muted">
+            Lengkapi identitas dan pilih dokumen yang ingin diunduh.
+          </small>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" action="index.php?route=download_request" id="downloadRequestForm">
+
+        <div class="modal-body">
+
+          <input type="hidden" name="dataset_id" id="downloadDatasetId">
+
+          <div class="alert alert-info small">
+            Data yang Anda isi digunakan untuk pencatatan permohonan
+            dan evaluasi pemanfaatan data SATRIA BRIDA Jawa Timur.
+          </div>
+
+          <h6 class="fw-bold mb-3">A. Identitas Pengunduh</h6>
+
+          <div class="mb-3">
+            <label class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+            <input type="text" name="nama" class="form-control"
+                   maxlength="150" required placeholder="Masukkan nama lengkap">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Pekerjaan/Jabatan <span class="text-danger">*</span></label>
+            <input type="text" name="pekerjaan" class="form-control"
+                   maxlength="150" required placeholder="Contoh: Mahasiswa, Peneliti, ASN">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Instansi <span class="text-danger">*</span></label>
+            <input type="text" name="instansi" class="form-control"
+                   maxlength="200" required placeholder="Nama instansi atau organisasi">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Email (Opsional)</label>
+            <input type="email" name="email" class="form-control"
+                   maxlength="150" placeholder="nama@email.com">
+          </div>
+
+          <hr>
+
+          <h6 class="fw-bold mb-3">B. Keperluan Pengunduhan</h6>
+
+          <div class="mb-3">
+            <label class="form-label">Keperluan <span class="text-danger">*</span></label>
+            <select name="keperluan" class="form-select" required>
+              <option value="">Pilih keperluan</option>
+              <option value="Penelitian">Penelitian</option>
+              <option value="Pendidikan">Pendidikan/Tugas Kuliah</option>
+              <option value="Penyusunan Kebijakan">Penyusunan Kebijakan</option>
+              <option value="Pekerjaan">Pekerjaan</option>
+              <option value="Analisis Data">Analisis Data</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Tujuan Penggunaan Data</label>
+            <textarea name="tujuan_penggunaan" class="form-control"
+                      rows="3" placeholder="Jelaskan secara singkat tujuan penggunaan data..."></textarea>
+          </div>
+
+          <hr>
+
+          <h6 class="fw-bold mb-2">C. Pilih File yang Akan Diunduh</h6>
+          <p class="text-muted small">
+            Anda dapat memilih lebih dari satu file.
+          </p>
+
+          <div id="downloadFileOptions" class="border rounded p-3">
+            <div class="text-muted small">
+              Daftar file akan ditampilkan di sini.
+            </div>
+          </div>
+
+          <div class="small text-muted mt-2">
+            <span class="text-danger">*</span> Wajib diisi.
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+            Batal
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-download me-1"></i>
+            Kirim Formulir dan Unduh
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
 <script>
 var _activeCatalogDropdown = null;
+window.catalogDownloadFiles = null;
 
 function toggleYearDropdown(btn) {
   var cardId = btn.getAttribute('data-card');
@@ -212,7 +396,10 @@ function toggleYearDropdown(btn) {
   if (_activeCatalogDropdown && _activeCatalogDropdown !== el) {
     _activeCatalogDropdown.classList.remove('open');
     var prevBtn = _activeCatalogDropdown.closest('.card-body').querySelector('.catalog-detail-btn');
-    if (prevBtn) { prevBtn.classList.remove('btn-primary'); prevBtn.classList.add('btn-outline-primary'); }
+    if (prevBtn) {
+      prevBtn.classList.remove('btn-primary');
+      prevBtn.classList.add('btn-outline-primary');
+    }
   }
 
   el.classList.toggle('open');
@@ -228,10 +415,15 @@ function toggleYearDropdown(btn) {
 }
 
 document.addEventListener('click', function(e) {
-  if (_activeCatalogDropdown && !e.target.closest('.catalog-year-dropdown') && !e.target.closest('.catalog-detail-btn')) {
+  if (_activeCatalogDropdown &&
+      !e.target.closest('.catalog-year-dropdown') &&
+      !e.target.closest('.catalog-detail-btn')) {
     _activeCatalogDropdown.classList.remove('open');
     var prevBtn = _activeCatalogDropdown.closest('.card-body').querySelector('.catalog-detail-btn');
-    if (prevBtn) { prevBtn.classList.remove('btn-primary'); prevBtn.classList.add('btn-outline-primary'); }
+    if (prevBtn) {
+      prevBtn.classList.remove('btn-primary');
+      prevBtn.classList.add('btn-outline-primary');
+    }
     _activeCatalogDropdown = null;
   }
 });
@@ -244,6 +436,7 @@ function openCatalogModal(id, title, bidang, year) {
 
   var fbDatasetIdEl = document.getElementById('modalCatalogFeedbackDatasetId');
   if (fbDatasetIdEl) fbDatasetIdEl.value = id;
+
   var fbForm = document.getElementById('catalogFeedbackForm');
   if (fbForm) {
     fbForm.classList.remove('show');
@@ -253,54 +446,194 @@ function openCatalogModal(id, title, bidang, year) {
     if (selEl) selEl.value = '';
   }
 
-  fetch('index.php?route=api/catalog_detail&id=' + id)
-    .then(function(r) { return r.json(); })
+  window.catalogDownloadFiles = null;
+
+  fetch('index.php?route=api/catalog_detail&id=' + encodeURIComponent(id))
+    .then(function(r) {
+      if (!r.ok) throw new Error('Gagal mengambil detail dataset');
+      return r.json();
+    })
     .then(function(d) {
-      if (!d) return;
+      if (!d) throw new Error('Detail dataset tidak ditemukan');
+
       var dl = document.getElementById('modalCatalogDownloads');
       var file = d.file_path || '';
-      var meta = d.metadata_path || '';
       var pdf = d.pdf_path || '';
-      var csvFiles = (d.csv_files || []).slice();
-      var pdfFiles = (d.pdfs || []).slice();
-      var docFiles = (d.docs || []).slice();
-      var fileExt = file ? file.split('.').pop().toLowerCase() : '';
-      if (fileExt === 'csv' && csvFiles.indexOf(file) === -1) csvFiles.push(file);
-      else if (fileExt === 'pdf' && pdfFiles.indexOf(pdf) === -1) pdfFiles.push(file);
-      else if ((fileExt === 'doc' || fileExt === 'docx') && docFiles.indexOf(file) === -1) docFiles.push(file);
-      if (pdf && pdfFiles.indexOf(pdf) === -1) pdfFiles.push(pdf);
+      var csvFiles = Array.isArray(d.csv_files) ? d.csv_files.slice() : [];
+      var pdfFiles = Array.isArray(d.pdfs) ? d.pdfs.slice() : [];
+      var docFiles = Array.isArray(d.docs) ? d.docs.slice() : [];
 
-      var hasAnyFile = csvFiles.length || pdfFiles.length || docFiles.length;
-      if (!hasAnyFile) {
+      var fileExt = file ? file.split('.').pop().toLowerCase() : '';
+      if (file && fileExt === 'csv' && !csvFiles.includes(file)) csvFiles.push(file);
+      if (file && fileExt === 'pdf' && !pdfFiles.includes(file)) pdfFiles.push(file);
+      if (file && (fileExt === 'doc' || fileExt === 'docx') && !docFiles.includes(file)) docFiles.push(file);
+      if (pdf && !pdfFiles.includes(pdf)) pdfFiles.push(pdf);
+
+      // Hapus nilai kosong dan duplikat.
+      csvFiles = [...new Set(csvFiles.filter(Boolean))];
+      pdfFiles = [...new Set(pdfFiles.filter(Boolean))];
+      docFiles = [...new Set(docFiles.filter(Boolean))];
+
+      var allFiles = csvFiles.concat(pdfFiles, docFiles);
+      if (!allFiles.length) {
         dl.innerHTML = '<span class="text-muted small">Belum ada dokumen untuk dilihat.</span>';
         return;
       }
+
       if (!d.can_view) {
-        dl.innerHTML = '<span class="text-muted small">Data ini hanya bisa diunduh oleh pihak terkait (silakan login dengan akun yang berwenang).</span>';
+        dl.innerHTML = '<span class="text-muted small">Data ini hanya bisa dilihat oleh pihak yang berwenang.</span>';
         return;
       }
 
-      // Satu tombol rapi per jenis file. Kalau berhak unduh -> tombol "Unduh"
-      // langsung ke route=download. Kalau cuma pengunjung publik yang belum
-      // login (belum berhak unduh, hanya berhak lihat) -> tombol jadi "Lihat"
-      // ke route=preview, supaya tetap bisa melihat isinya tanpa harus login.
+      window.catalogDownloadFiles = {
+        datasetId: Number(id),
+        csv: csvFiles,
+        pdf: pdfFiles,
+        doc: docFiles
+      };
+
       var html = '';
-      function addFileButton(label, fileVal) {
+      function addPreviewButton(label, fileVal) {
         if (!fileVal) return;
-        if (d.can_download) {
-          html += '<a class="btn btn-primary btn-sm" href="index.php?route=download&file=' + encodeURIComponent(fileVal) + '"><i class="bi bi-download me-1"></i>Unduh ' + label + '</a>';
-        } else {
-          html += '<a class="btn btn-outline-primary btn-sm" href="index.php?route=preview&file=' + encodeURIComponent(fileVal) + '" target="_blank" rel="noopener"><i class="bi bi-eye me-1"></i>Lihat ' + label + '</a>';
-        }
+        var safeEncodedFile = encodeURIComponent(fileVal);
+        html += '<button type="button" class="btn btn-outline-primary btn-sm" onclick="openCatalogPreview(' +
+          Number(id) + ', decodeURIComponent(\'' + safeEncodedFile + '\'), \'' + label + '\')">' +
+          '<i class="bi bi-eye me-1"></i>Lihat ' + label + '</button>';
       }
-      addFileButton('CSV', csvFiles[0]);
-      addFileButton('PDF', pdfFiles[0]);
-      addFileButton('DOCX', docFiles[0]);
+
+      // Semua file dapat dipilih melalui satu formulir untuk pengunjung publik.
+      addPreviewButton('CSV', csvFiles[0]);
+      addPreviewButton('PDF', pdfFiles[0]);
+      addPreviewButton('DOC/DOCX', docFiles[0]);
+
+      if (d.can_download) {
+        // Jalur lama tetap digunakan untuk pengguna internal yang berwenang.
+        function addInternalDownload(label, fileVal) {
+          if (!fileVal) return;
+          html += '<a class="btn btn-primary btn-sm" href="index.php?route=download&file=' +
+            encodeURIComponent(fileVal) + '"><i class="bi bi-download me-1"></i>Unduh ' + label + '</a>';
+        }
+        addInternalDownload('CSV', csvFiles[0]);
+        addInternalDownload('PDF', pdfFiles[0]);
+        addInternalDownload('DOCX', docFiles[0]);
+      } else {
+        html += '<button type="button" class="btn btn-primary btn-sm" onclick="openDownloadRequest(' +
+          Number(id) + ')"><i class="bi bi-download me-1"></i>Ajukan Unduhan</button>';
+      }
+
       dl.innerHTML = html;
     })
-    .catch(function() {});
+    .catch(function(error) {
+      console.error(error);
+      document.getElementById('modalCatalogDownloads').innerHTML =
+        '<span class="text-danger small">Gagal memuat daftar dokumen. Silakan muat ulang halaman.</span>';
+    });
 
-  var modal = new bootstrap.Modal(document.getElementById('catalogDetailModal'));
-  modal.show();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('catalogDetailModal')).show();
 }
+
+function openCatalogPreview(datasetId, fileName, label) {
+  var modalEl = document.getElementById('catalogPreviewModal');
+  var frame = document.getElementById('catalogPreviewFrame');
+  var loading = document.getElementById('catalogPreviewLoading');
+  var title = document.getElementById('catalogPreviewTitle');
+
+  title.textContent = 'Pratinjau ' + label + ' - ' + String(fileName).split(/[\\\\/]/).pop();
+  frame.style.display = 'none';
+  loading.style.display = 'flex';
+  loading.textContent = 'Memuat pratinjau...';
+
+  var ext = String(fileName).split('.').pop().toLowerCase();
+  var previewUrl = 'index.php?route=catalog_preview&dataset_id=' +
+    encodeURIComponent(datasetId) + '&file=' + encodeURIComponent(fileName);
+
+  if (ext === 'pdf') previewUrl += '#toolbar=0&navpanes=0';
+
+  frame.onload = function() {
+    loading.style.display = 'none';
+    frame.style.display = 'block';
+  };
+  frame.onerror = function() {
+    loading.textContent = 'Pratinjau gagal dimuat. Silakan coba lagi.';
+  };
+  frame.src = previewUrl;
+
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+}
+
+document.getElementById('catalogPreviewModal')?.addEventListener('hidden.bs.modal', function() {
+  var frame = document.getElementById('catalogPreviewFrame');
+  frame.src = 'about:blank';
+  frame.style.display = 'none';
+});
+
+function openDownloadRequest(datasetId) {
+  var data = window.catalogDownloadFiles;
+  if (!data || Number(data.datasetId) !== Number(datasetId)) {
+    alert('Daftar file belum tersedia. Silakan buka kembali detail dataset.');
+    return;
+  }
+
+  document.getElementById('downloadDatasetId').value = datasetId;
+  var container = document.getElementById('downloadFileOptions');
+  container.innerHTML = '';
+
+  var groups = [
+    {label: 'File CSV', files: data.csv},
+    {label: 'File PDF', files: data.pdf},
+    {label: 'File DOC/DOCX', files: data.doc}
+  ];
+  var count = 0;
+
+  groups.forEach(function(group) {
+    if (!group.files.length) return;
+    var heading = document.createElement('div');
+    heading.className = 'fw-semibold small mt-2 mb-2';
+    heading.textContent = group.label;
+    container.appendChild(heading);
+
+    group.files.forEach(function(file) {
+      count++;
+      var wrapper = document.createElement('div');
+      wrapper.className = 'form-check mb-2';
+
+      var checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'form-check-input';
+      checkbox.name = 'files[]';
+      checkbox.value = file;
+      checkbox.id = 'download_file_' + count;
+
+      var label = document.createElement('label');
+      label.className = 'form-check-label small';
+      label.htmlFor = checkbox.id;
+      label.textContent = file.split(/[\\\\/]/).pop();
+
+      wrapper.appendChild(checkbox);
+      wrapper.appendChild(label);
+      container.appendChild(wrapper);
+    });
+  });
+
+  if (!count) {
+    container.textContent = 'Tidak ada file yang tersedia.';
+    return;
+  }
+
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('catalogDetailModal')).hide();
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('downloadRequestModal')).show();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  var form = document.getElementById('downloadRequestForm');
+  if (!form) return;
+
+  form.addEventListener('submit', function(e) {
+    var selected = form.querySelectorAll('input[name="files[]"]:checked');
+    if (!selected.length) {
+      e.preventDefault();
+      alert('Silakan pilih minimal satu file yang ingin diunduh.');
+    }
+  });
+});
 </script>

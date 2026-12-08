@@ -4,6 +4,23 @@ require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/db.php';
 
+// Catat kunjungan unik harian berdasarkan session_id
+if (isset($pdo) && session_id() !== '') {
+    try {
+        $stmtVisitLog = $pdo->prepare(
+            "INSERT IGNORE INTO site_visits (visit_date, session_id, user_id, created_at)
+             VALUES (CURDATE(), :sid, :uid, NOW())"
+        );
+        $stmtVisitLog->execute([
+            ':sid' => session_id(),
+            ':uid' => $_SESSION['user']['id'] ?? null,
+        ]);
+    } catch (\Throwable $e) {
+        // Abaikan kegagalan pencatatan kunjungan agar website tetap berjalan.
+    }
+}
+
+
 spl_autoload_register(function ($class) {
     $paths = [
         __DIR__ . '/controllers/' . $class . '.php',
@@ -110,6 +127,42 @@ function authorizeSecureDownload($pdo, $filePath, $allowGuestPreview = false)
     return true;
 }
 
+
+// Memastikan file benar-benar terdaftar pada dataset yang diminta.
+// Hanya basename yang dicocokkan; pengguna tidak dapat mengirim path arbitrer.
+function isCatalogDatasetFile($pdo, $datasetId, $file)
+{
+    $datasetId = (int)$datasetId;
+    $file = trim((string)$file);
+    if ($datasetId <= 0 || $file === '' || basename($file) !== $file || strpos($file, '..') !== false) {
+        return false;
+    }
+
+    $checks = [
+        ['SELECT file_path FROM dataset_files WHERE dataset_id = ?', $datasetId],
+        ['SELECT file_path FROM dataset_pdfs WHERE dataset_id = ?', $datasetId],
+        ['SELECT file_path FROM dataset_docs WHERE dataset_id = ?', $datasetId],
+        ['SELECT file_path FROM datasets WHERE id = ?', $datasetId],
+        ['SELECT pdf_path FROM datasets WHERE id = ?', $datasetId],
+        ['SELECT metadata_path FROM datasets WHERE id = ?', $datasetId],
+    ];
+
+    foreach ($checks as $check) {
+        try {
+            $stmt = $pdo->prepare($check[0]);
+            $stmt->execute([$check[1]]);
+            foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $storedPath) {
+                if (basename(trim((string)$storedPath)) === $file) {
+                    return true;
+                }
+            }
+        } catch (Throwable $e) {
+            // Kolom/tabel opsional tidak boleh membatalkan pemeriksaan daftar lain.
+        }
+    }
+    return false;
+}
+
 switch ($route) {
     case 'home':
         $controller = new DashboardController($pdo);
@@ -207,6 +260,116 @@ switch ($route) {
             echo 'Bad Request';
         }
         break;
+    case 'catalog_preview':
+        $datasetId = (int)($_GET['dataset_id'] ?? 0);
+        $file = trim((string)($_GET['file'] ?? ''));
+
+        if (!isCatalogDatasetFile($pdo, $datasetId, $file)) {
+            http_response_code(404);
+            echo 'File tidak terdaftar pada dataset ini.';
+            exit;
+        }
+
+        $filePath = resolveSecureDownloadPath($file);
+        if ($filePath === null || !is_file($filePath)) {
+            http_response_code(404);
+            echo 'File tidak ditemukan.';
+            exit;
+        }
+
+        // Preview katalog boleh untuk pengunjung publik. User login tetap mengikuti hak akses divisi.
+        if (!authorizeSecureDownload($pdo, $filePath, true)) {
+            http_response_code(403);
+            echo 'Anda tidak memiliki akses untuk melihat file ini.';
+            exit;
+        }
+
+        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $fname = basename($filePath);
+        header('X-Content-Type-Options: nosniff');
+        header('X-Frame-Options: SAMEORIGIN');
+        header('Cache-Control: private, no-store, max-age=0');
+
+        if ($ext === 'pdf') {
+            header('Content-Type: application/pdf');
+            header('Content-Disposition: inline; filename="' . rawurlencode($fname) . '"');
+            // Toolbar PDF bawaan disembunyikan oleh fragment #toolbar=0 pada iframe.
+            readfile($filePath);
+            exit;
+        }
+
+        if ($ext === 'csv') {
+            header('Content-Type: text/html; charset=utf-8');
+            $fh = fopen($filePath, 'r');
+            if ($fh === false) {
+                http_response_code(500);
+                echo 'Gagal membaca file CSV.';
+                exit;
+            }
+            $rows = [];
+            $maxRows = 2000;
+            while (($row = fgetcsv($fh)) !== false && count($rows) < $maxRows) {
+                $rows[] = $row;
+            }
+            fclose($fh);
+            $headerRow = $rows ? array_shift($rows) : [];
+            echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+            echo '<title>' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</title>';
+            echo '<style>body{font:14px Arial,sans-serif;margin:0;padding:16px;color:#243447}h3{margin:0 0 12px} .table-wrap{overflow:auto;max-height:calc(100vh - 75px)}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #d8dee8;padding:8px;text-align:left;white-space:pre-wrap}th{background:#edf2f7;position:sticky;top:0}tr:nth-child(even){background:#f8fafc}.note{color:#64748b;font-size:12px;margin-top:10px}</style></head><body>';
+            echo '<h3>' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</h3><div class="table-wrap"><table><thead><tr>';
+            foreach ($headerRow as $cell) echo '<th>' . htmlspecialchars((string)$cell, ENT_QUOTES, 'UTF-8') . '</th>';
+            echo '</tr></thead><tbody>';
+            foreach ($rows as $row) {
+                echo '<tr>';
+                foreach ($row as $cell) echo '<td>' . htmlspecialchars((string)$cell, ENT_QUOTES, 'UTF-8') . '</td>';
+                echo '</tr>';
+            }
+            echo '</tbody></table></div>';
+            if (count($rows) >= $maxRows - 1) echo '<p class="note">Pratinjau dibatasi sampai 2.000 baris pertama.</p>';
+            echo '</body></html>';
+            exit;
+        }
+
+        if (in_array($ext, ['docx'], true)) {
+            $vendor = __DIR__ . '/vendor/autoload.php';
+            if (file_exists($vendor)) require_once $vendor;
+            if (!class_exists(\PhpOffice\PhpWord\IOFactory::class)) {
+                http_response_code(500);
+                echo 'Library PhpWord belum tersedia. Jalankan composer install.';
+                exit;
+            }
+            try {
+                $word = \PhpOffice\PhpWord\IOFactory::load($filePath);
+                $writer = \PhpOffice\PhpWord\IOFactory::createWriter($word, 'HTML');
+                ob_start();
+                $writer->save('php://output');
+                $body = ob_get_clean();
+                header('Content-Type: text/html; charset=utf-8');
+                echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+                echo '<title>' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</title>';
+                echo '<style>body{font:14px Arial,sans-serif;margin:0;padding:24px;color:#243447;line-height:1.55}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #cbd5e1;padding:6px}</style>';
+                echo '</head><body><h3>' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</h3>' . $body . '</body></html>';
+                exit;
+            } catch (Throwable $e) {
+                http_response_code(422);
+                echo 'Dokumen DOCX tidak dapat dipratinjau. Silakan hubungi administrator.';
+                exit;
+            }
+        }
+
+        if ($ext === 'doc') {
+            header('Content-Type: text/html; charset=utf-8');
+            echo '<!doctype html><html lang="id"><meta charset="utf-8"><body style="font:14px Arial;padding:24px">';
+            echo '<h3>Pratinjau DOC belum didukung</h3><p>File .DOC merupakan format Word lama. Agar bisa dibaca langsung di website, administrator perlu mengonversinya menjadi .DOCX atau PDF.</p>';
+            echo '</body></html>';
+            exit;
+        }
+
+        http_response_code(415);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Jenis file ini belum didukung untuk pratinjau.';
+        exit;
+
     case 'preview':
         $file = isset($_GET['file']) ? trim($_GET['file']) : '';
         $filePath = resolveSecureDownloadPath($file);
@@ -346,6 +509,9 @@ switch ($route) {
             echo 'Anda tidak memiliki akses untuk mengunduh data ini';
             break;
         }
+
+        logDownloadActivity($pdo, $filePath);
+
         $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
         $mimeMap = [
             'csv'  => 'text/csv',
@@ -377,6 +543,9 @@ switch ($route) {
             echo 'Anda tidak memiliki akses untuk mengunduh data ini';
             break;
         }
+
+        logDownloadActivity($pdo, $filePath);
+
         $vendor = __DIR__ . '/vendor/autoload.php';
         if (file_exists($vendor)) { require_once $vendor; }
         $extDl = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
