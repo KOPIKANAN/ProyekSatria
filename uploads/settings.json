@@ -7,19 +7,22 @@
             "nama": "Dicky Bayu Nur Rachman, S.I.P.",
             "jabatan": "Penata Kelola Pemerintahan",
             "nip": "200105302025041004",
-            "label": "Cukup tahu"
+            "label": "Cukup tahu",
+            "ttd": "uploads/signatures/ttd_1796620969_f9fa1fee.png"
         },
         {
             "nama": "Dr. KH. Ramadhani Ahmad, S.Kom., M.Kom., LC., MA., Mahasiswa, Magang",
             "jabatan": "Anak Magang Sungram",
             "nip": "1203230107",
-            "label": "Cukup lihat"
+            "label": "Cukup lihat",
+            "ttd": ""
         },
         {
             "nama": "Ga tau siapa dia pokoknya lah",
             "jabatan": "yntkts",
             "nip": "11111111111",
-            "label": "Cukup Diam"
+            "label": "Cukup Diam",
+            "ttd": ""
         }
     ],
     "guidebook_file": "uploads/guidebook/guidebook_1787136426.pdf",
@@ -50,7 +53,8 @@
                 "nama": "Dr. Cicilia Rita Juliana Martin, SKM. MM",
                 "jabatan": "Pembina Tingkat I",
                 "nip": "196907221998032005",
-                "label": ""
+                "label": "",
+                "ttd": ""
             }
         ],
         "Invensi dan Inovasi": [
@@ -58,7 +62,8 @@
                 "nama": "ROSAN DASTIMI, S.Sos., M.M.",
                 "jabatan": "Pembina",
                 "nip": "197111021996122001",
-                "label": ""
+                "label": "",
+                "ttd": ""
             }
         ]
     },

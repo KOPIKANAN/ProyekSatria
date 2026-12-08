@@ -821,6 +821,7 @@ footer.app-footer::before {
 }
 
 footer.app-footer h6 {
+  color: #ffffff;
   letter-spacing: .03em;
   font-weight: 700;
   font-size: .88rem;

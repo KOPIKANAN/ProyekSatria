@@ -34,7 +34,7 @@
       </div>
       <div class="card-body">
         <div class="text-muted small mb-3" id="targetHint"></div>
-        <form method="post" action="index.php?route=tanda-tangan" id="formTandaTangan">
+        <form method="post" action="index.php?route=tanda-tangan" id="formTandaTangan" enctype="multipart/form-data">
           <input type="hidden" name="signers_state" id="signersStateInput">
           <div id="signerList"></div>
           <button type="button" id="btnAddSigner" class="btn btn-outline-primary mb-3"><i class="bi bi-plus-lg me-1"></i>Tambah Penandatangan</button>
@@ -75,10 +75,20 @@
       <input type="text" class="form-control signer-label" placeholder="Contoh: Mengetahui, / Menyetujui,">
       <div class="form-text">Muncul di atas kolom tanda tangan ini. Kosongkan jika tidak perlu.</div>
     </div>
-    <div class="mb-0">
+    <div class="mb-3">
       <label class="form-label">NIP</label>
       <input type="text" class="form-control signer-nip" placeholder="Contoh: 19750101 200003 1 001">
       <div class="form-text">Boleh dikosongkan jika belum ada / tidak ingin ditampilkan.</div>
+    </div>
+    <div class="mb-0">
+      <label class="form-label">Gambar Tanda Tangan (opsional)</label>
+      <input type="file" class="form-control signer-ttd-file" accept="image/png,image/jpeg,image/webp">
+      <input type="hidden" class="signer-ttd-val">
+      <div class="signer-ttd-preview-wrap mt-2" style="display:none;">
+        <img src="" alt="Preview TTD" class="signer-ttd-thumb border rounded p-1 bg-white" style="max-height:60px;">
+        <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-2 btn-clear-ttd">Hapus gambar TTD</button>
+      </div>
+      <div class="form-text">Disarankan format PNG transparan agar menyatu rapi dengan dokumen PDF.</div>
     </div>
   </div>
 </template>
@@ -86,10 +96,8 @@
 <script>
 (function () {
   var PIMPINAN_KEY = 'pimpinan';
-  // Data awal seluruh target, dikirim dari server (models/Setting.php via
-  // uploads/settings.json). Struktur SAMA PERSIS untuk pimpinan maupun tiap
-  // Bagian: array of {nama, jabatan, nip, label}.
   var state = <?php echo json_encode($initialState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
+  var pendingFiles = {};
   var activeKey = PIMPINAN_KEY;
 
   var list = document.getElementById('signerList');
@@ -105,6 +113,7 @@
     if (key === PIMPINAN_KEY) return state.pimpinan;
     return state.koordinator[key] || (state.koordinator[key] = []);
   }
+
   function setListForKey(key, val) {
     if (key === PIMPINAN_KEY) state.pimpinan = val;
     else state.koordinator[key] = val;
@@ -134,7 +143,8 @@
         nama: row.querySelector('.signer-nama').value.trim(),
         jabatan: row.querySelector('.signer-jabatan').value.trim(),
         nip: row.querySelector('.signer-nip').value.trim(),
-        label: row.querySelector('.signer-label').value.trim()
+        label: row.querySelector('.signer-label').value.trim(),
+        ttd: row.querySelector('.signer-ttd-val').value.trim()
       });
     });
     return out;
@@ -148,6 +158,12 @@
       row.querySelector('.signer-jabatan').value = data.jabatan || '';
       row.querySelector('.signer-nip').value = data.nip || '';
       row.querySelector('.signer-label').value = data.label || '';
+      row.querySelector('.signer-ttd-val').value = data.ttd || '';
+      if (data.ttd) {
+        var wrap = row.querySelector('.signer-ttd-preview-wrap');
+        wrap.style.display = '';
+        wrap.querySelector('.signer-ttd-thumb').src = data.ttd;
+      }
     }
     list.appendChild(clone);
   }
@@ -163,11 +179,6 @@
     applyJabatanPlaceholder();
   }
 
-  // Placeholder (teks abu-abu, BUKAN value sungguhan) supaya admin tetap
-  // dapat contoh "Koordinator {Bagian}" tanpa nilai itu ikut tersimpan kalau
-  // field dibiarkan kosong - beda dengan sebelumnya, dulu ini diisi sebagai
-  // value asli di initial state (server-side) sehingga tab yang belum pernah
-  // diisi kelihatan "sudah lengkap" padahal Nama-nya masih kosong.
   function applyJabatanPlaceholder() {
     var contoh = activeKey === PIMPINAN_KEY
       ? 'Contoh: Plt. Kepala Badan Riset & Inovasi Daerah'
@@ -202,7 +213,13 @@
         if (s.label) {
           html += '<div>' + escapeHtml(s.label) + '</div>';
         }
-        html += '<div style="height:55px;"></div>';
+        if (s.ttd) {
+          html += '<div style="height:60px; display:flex; align-items:center; justify-content:center; margin:4px 0;">' +
+                  '<img src="' + escapeHtml(s.ttd) + '" style="max-height:58px; max-width:160px; object-fit:contain;">' +
+                  '</div>';
+        } else {
+          html += '<div style="height:55px;"></div>';
+        }
         html += '<div style="font-weight:bold; text-decoration:underline;">' + escapeHtml(s.nama || 'Nama Lengkap, Gelar') + '</div>';
         html += '<div style="margin-top:2px;">' + escapeHtml(s.jabatan || 'Jabatan') + '</div>';
         if (s.nip) {
@@ -243,6 +260,17 @@
   });
 
   list.addEventListener('click', function (e) {
+    var clearBtn = e.target.closest('.btn-clear-ttd');
+    if (clearBtn) {
+      var row = clearBtn.closest('.signer-row');
+      var idx = Array.prototype.indexOf.call(list.querySelectorAll('.signer-row'), row);
+      delete pendingFiles[activeKey + '|' + idx];
+      row.querySelector('.signer-ttd-file').value = '';
+      row.querySelector('.signer-ttd-val').value = '';
+      row.querySelector('.signer-ttd-preview-wrap').style.display = 'none';
+      renderPreview();
+      return;
+    }
     var btn = e.target.closest('.btn-remove-signer');
     if (!btn) return;
     if (list.querySelectorAll('.signer-row').length > 1) {
@@ -250,6 +278,25 @@
       renumberRows();
       renderPreview();
     }
+  });
+
+  list.addEventListener('change', function (e) {
+    var input = e.target.closest('.signer-ttd-file');
+    if (!input || !input.files || !input.files[0]) return;
+    var row = input.closest('.signer-row');
+    var idx = Array.prototype.indexOf.call(list.querySelectorAll('.signer-row'), row);
+    var file = input.files[0];
+    pendingFiles[activeKey + '|' + idx] = file;
+
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      row.querySelector('.signer-ttd-val').value = ev.target.result;
+      var wrap = row.querySelector('.signer-ttd-preview-wrap');
+      wrap.style.display = '';
+      wrap.querySelector('.signer-ttd-thumb').src = ev.target.result;
+      renderPreview();
+    };
+    reader.readAsDataURL(file);
   });
 
   list.addEventListener('input', renderPreview);
@@ -261,10 +308,30 @@
   });
 
   form.addEventListener('submit', function () {
-    // Sinkronkan tab yang sedang aktif sebelum menyusun payload akhir,
-    // supaya perubahan terakhir yang sedang diketik ikut tersimpan.
     setListForKey(activeKey, readRowsFromDOM());
+    var cleanList = function (arr) {
+      return (arr || []).map(function (item) {
+        var copy = Object.assign({}, item);
+        if (copy.ttd && copy.ttd.indexOf('data:') === 0) copy.ttd = '';
+        return copy;
+      });
+    };
+    state.pimpinan = cleanList(state.pimpinan);
+    Object.keys(state.koordinator || {}).forEach(function (k) {
+      state.koordinator[k] = cleanList(state.koordinator[k]);
+    });
     stateInput.value = JSON.stringify(state);
+
+    Object.keys(pendingFiles).forEach(function (key) {
+      var dt = new DataTransfer();
+      dt.items.add(pendingFiles[key]);
+      var fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.name = 'ttd_files[' + key + ']';
+      fileInput.files = dt.files;
+      fileInput.style.display = 'none';
+      form.appendChild(fileInput);
+    });
   });
 
   updateHint(activeKey);

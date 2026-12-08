@@ -4,23 +4,6 @@ require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/db.php';
 
-// Catat kunjungan unik harian berdasarkan session_id
-if (isset($pdo) && session_id() !== '') {
-    try {
-        $stmtVisitLog = $pdo->prepare(
-            "INSERT IGNORE INTO site_visits (visit_date, session_id, user_id, created_at)
-             VALUES (CURDATE(), :sid, :uid, NOW())"
-        );
-        $stmtVisitLog->execute([
-            ':sid' => session_id(),
-            ':uid' => $_SESSION['user']['id'] ?? null,
-        ]);
-    } catch (\Throwable $e) {
-        // Abaikan kegagalan pencatatan kunjungan agar website tetap berjalan.
-    }
-}
-
-
 spl_autoload_register(function ($class) {
     $paths = [
         __DIR__ . '/controllers/' . $class . '.php',
@@ -125,42 +108,6 @@ function authorizeSecureDownload($pdo, $filePath, $allowGuestPreview = false)
     }
     // Di luar folder dataset, berarti sudah lolos whitelist folder publik pada resolveSecureDownloadPath().
     return true;
-}
-
-
-// Memastikan file benar-benar terdaftar pada dataset yang diminta.
-// Hanya basename yang dicocokkan; pengguna tidak dapat mengirim path arbitrer.
-function isCatalogDatasetFile($pdo, $datasetId, $file)
-{
-    $datasetId = (int)$datasetId;
-    $file = trim((string)$file);
-    if ($datasetId <= 0 || $file === '' || basename($file) !== $file || strpos($file, '..') !== false) {
-        return false;
-    }
-
-    $checks = [
-        ['SELECT file_path FROM dataset_files WHERE dataset_id = ?', $datasetId],
-        ['SELECT file_path FROM dataset_pdfs WHERE dataset_id = ?', $datasetId],
-        ['SELECT file_path FROM dataset_docs WHERE dataset_id = ?', $datasetId],
-        ['SELECT file_path FROM datasets WHERE id = ?', $datasetId],
-        ['SELECT pdf_path FROM datasets WHERE id = ?', $datasetId],
-        ['SELECT metadata_path FROM datasets WHERE id = ?', $datasetId],
-    ];
-
-    foreach ($checks as $check) {
-        try {
-            $stmt = $pdo->prepare($check[0]);
-            $stmt->execute([$check[1]]);
-            foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $storedPath) {
-                if (basename(trim((string)$storedPath)) === $file) {
-                    return true;
-                }
-            }
-        } catch (Throwable $e) {
-            // Kolom/tabel opsional tidak boleh membatalkan pemeriksaan daftar lain.
-        }
-    }
-    return false;
 }
 
 switch ($route) {
@@ -509,9 +456,6 @@ switch ($route) {
             echo 'Anda tidak memiliki akses untuk mengunduh data ini';
             break;
         }
-
-        logDownloadActivity($pdo, $filePath);
-
         $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
         $mimeMap = [
             'csv'  => 'text/csv',
@@ -543,9 +487,6 @@ switch ($route) {
             echo 'Anda tidak memiliki akses untuk mengunduh data ini';
             break;
         }
-
-        logDownloadActivity($pdo, $filePath);
-
         $vendor = __DIR__ . '/vendor/autoload.php';
         if (file_exists($vendor)) { require_once $vendor; }
         $extDl = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
