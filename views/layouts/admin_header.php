@@ -148,8 +148,8 @@ function linkActive($route, $actions = [])
         <?php elseif ($role === 'super_admin'): ?>
           <a class="nav-link<?php echo linkActive('dashboard'); ?>" href="index.php?route=dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a>
           <a class="nav-link<?php echo linkActive('dataset'); ?>" href="index.php?route=dataset"><i class="bi bi-database"></i>Manajemen Dataset</a>
-          <a class="nav-link<?php echo linkActive('plan', ['list', 'show']); ?>" href="index.php?route=plan&action=list"><i class="bi bi-journal-check"></i>Perencanaan</a>
-          <a class="nav-link<?php echo linkActive('plan', ['editor']); ?>" href="index.php?route=plan&action=editor"><i class="bi bi-ui-checks"></i>Pelaporan Data</a>
+                    <a class="nav-link<?php echo linkActive('plan', ['editor']); ?>" href="index.php?route=plan&action=editor"><i class="bi bi-ui-checks"></i>Edit Alur Input Data</a>
+          <a class="nav-link<?php echo linkActive('plan', ['list', 'show']); ?>" href="index.php?route=plan&action=list"><i class="bi bi-journal-check"></i>Verifikasi</a>
           <a class="nav-link<?php echo linkActive('approvals'); ?>" href="index.php?route=approvals"><i class="bi bi-check2-circle"></i>Approvals</a>
           <a class="nav-link<?php echo linkActive('feedbacks'); ?>" href="index.php?route=feedbacks"><i class="bi bi-chat-left-text"></i>Feedback</a>
           <a class="nav-link<?php echo linkActive('deadlines'); ?>" href="index.php?route=deadlines"><i class="bi bi-calendar-event"></i>Set Tenggat Waktu</a>

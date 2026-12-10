@@ -53,6 +53,17 @@ class Plan
         ];
     }
 
+    // Formulir Pelaporan Data bawaan; label "Nama PIC" & "Deskripsi" tersimpan ke kolom researcher & description.
+    public static function defaultReportSpec()
+    {
+        return [['Informasi Pelaporan', [['Nama PIC', 'text', ''], ['Lampiran (PDF/DOC, opsional)', 'file', ''], ['Deskripsi', 'textarea', '']]]];
+    }
+
+    public function reportSpec($jenis)
+    {
+        return $this->getTemplate('lapor:' . $jenis) ?: self::defaultReportSpec();
+    }
+
     public function getTemplate($jenis)
     {
         $st = $this->pdo->prepare('SELECT sections FROM plan_templates WHERE jenis = ?');

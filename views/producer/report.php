@@ -12,11 +12,35 @@
 <input type="hidden" name="folder" value="<?php echo (int)$f['id']; ?>"><input type="hidden" name="tahun" value="<?php echo $tahun; ?>"><input type="hidden" name="rows" id="rows-json">
 <fieldset <?php echo $locked ? 'disabled' : ''; ?>>
 <div id="step2">
-  <div class="card shadow-sm mb-3"><div class="card-body row g-3">
-    <div class="col-md-6"><label class="form-label small fw-semibold">Nama PIC *</label><input name="pic" id="pic" class="form-control" value="<?php echo $h($row['researcher'] ?? ''); ?>"></div>
-    <div class="col-md-6"><label class="form-label small fw-semibold">Lampiran (PDF/DOC, opsional)</label><input type="file" name="attachment" class="form-control" accept=".pdf,.doc,.docx"></div>
-    <div class="col-12"><label class="form-label small fw-semibold">Deskripsi</label><textarea name="description" id="desc" class="form-control" rows="2"><?php echo $h($row['description'] ?? ''); ?></textarea></div>
-  </div></div>
+  <?php $ra = json_decode((string)($row['report_answers'] ?? ''), true) ?: []; $fileUsed = false; ?>
+  <?php foreach ($rspec as $sec): ?>
+  <div class="card shadow-sm mb-3">
+    <?php if (count($rspec) > 1 || $sec[0] !== 'Informasi Pelaporan'): ?><div class="card-header fw-bold"><?php echo $h($sec[0]); ?></div><?php endif; ?>
+    <div class="card-body row g-3">
+    <?php foreach ($sec[1] as $q): list($label, $type, $d) = $q;
+      if ($label === 'Nama PIC') { $name = 'pic'; $val = $row['researcher'] ?? ''; }
+      elseif ($label === 'Deskripsi') { $name = 'description'; $val = $row['description'] ?? ''; }
+      else { $name = 'ra[' . $h($label) . ']'; $val = $ra[$label] ?? ''; }
+      $wide = in_array($type, ['textarea', 'radio', 'checkbox'], true); ?>
+      <div class="<?php echo $wide ? 'col-12' : 'col-md-6'; ?>">
+        <label class="form-label small fw-semibold"><?php echo $h($label); ?><?php echo $label === 'Nama PIC' ? ' *' : ''; ?></label>
+        <?php if ($type === 'textarea'): ?>
+          <textarea name="<?php echo $name; ?>" class="form-control" rows="2"><?php echo $h($val); ?></textarea>
+        <?php elseif ($type === 'radio' || $type === 'checkbox'): $chosen = array_map('trim', explode(';', (string)$val)); ?>
+          <div class="d-flex flex-wrap gap-3"><?php foreach ((array)$d as $o): ?>
+            <label class="form-check mb-0"><input class="form-check-input" type="<?php echo $type; ?>" name="<?php echo $name . ($type === 'checkbox' ? '[]' : ''); ?>" value="<?php echo $h($o); ?>" <?php echo in_array($o, $chosen, true) ? 'checked' : ''; ?>> <?php echo $h($o); ?></label>
+          <?php endforeach; ?></div>
+        <?php elseif ($type === 'file'): ?>
+          <?php if (!$fileUsed): $fileUsed = true; ?><input type="file" name="attachment" class="form-control" accept=".pdf,.doc,.docx">
+          <?php else: ?><small class="text-muted">Hanya satu lampiran per pelaporan.</small><?php endif; ?>
+        <?php else: ?>
+          <input type="<?php echo $type === 'date' ? 'date' : 'text'; ?>" name="<?php echo $name; ?>" <?php echo $label === 'Nama PIC' ? 'id="pic"' : ''; ?> class="form-control" value="<?php echo $h($val); ?>">
+        <?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+    </div>
+  </div>
+  <?php endforeach; ?>
   <div class="card shadow-sm mb-3"><div class="card-body">
     <div class="d-flex flex-wrap gap-2 mb-2">
       <button type="button" class="btn btn-sm btn-outline-dark" onclick="addRow()">+ Baris</button>
@@ -162,10 +186,11 @@ function show(n) { document.getElementById('step2').classList.toggle('d-none', n
 function preview() {
   sync();
   const filled = rows.filter(r => r.some(v => (v || '').trim()));
-  if (!document.getElementById('pic').value.trim()) return alert('Isi Nama PIC terlebih dahulu.');
+  const picEl = document.getElementById('pic');
+  if (picEl && !picEl.value.trim()) return alert('Isi Nama PIC terlebih dahulu.');
   if (!filled.length) return alert('Isi minimal satu baris data.');
   document.getElementById('rows-json').value = JSON.stringify(filled);
-  document.getElementById('pv-info').textContent = `Tahun <?php echo $tahun; ?> · PIC: ${document.getElementById('pic').value} · ${filled.length} baris`;
+  document.getElementById('pv-info').textContent = `Tahun <?php echo $tahun; ?> · ${picEl ? 'PIC: ' + picEl.value + ' · ' : ''}${filled.length} baris`;
   document.getElementById('pv').innerHTML = '<thead><tr>' + cols.map(c => `<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' + filled.map(r => '<tr>' + cols.map((_, i) => `<td>${esc(r[i])}</td>`).join('') + '</tr>').join('') + '</tbody>';
   show(3);
 }

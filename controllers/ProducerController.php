@@ -49,7 +49,8 @@ class ProducerController extends BaseController
         if ($row && $row['file_path'] && ($csv = DatasetFolder::readCsv($row['file_path']))) list($cols, $rows) = $csv;
         return $this->render('producer/report', ['f' => $f, 'tahun' => $tahun, 'row' => $row, 'cols' => $cols, 'rows' => $rows,
             'locked' => $row && in_array($row['status'], ['approved', 'published'], true),
-            'tpl' => (new Plan($this->pdo))->getCsv($f['jenis']) ?: ['cols' => $f['cols'], 'rows' => []]]);
+            'tpl' => (new Plan($this->pdo))->getCsv($f['jenis']) ?: ['cols' => $f['cols'], 'rows' => []],
+            'rspec' => (new Plan($this->pdo))->reportSpec($f['jenis'])]);
     }
 
     public function saveReport()
@@ -68,7 +69,9 @@ class ProducerController extends BaseController
             if (implode('', $r) !== '') $rows[] = $r;
         }
         $pic = trim($_POST['pic'] ?? '');
-        if (!$cols || !$rows || $pic === '') $this->back($url, 'Isi minimal satu baris data dan nama PIC');
+        $needPic = false;
+        foreach ((new Plan($this->pdo))->reportSpec($f['jenis']) as $sec) foreach ($sec[1] as $q) if ($q[0] === 'Nama PIC') $needPic = true;
+        if (!$cols || !$rows || ($needPic && $pic === '')) $this->back($url, 'Isi minimal satu baris data' . ($needPic ? ' dan nama PIC' : ''));
 
         $file = DatasetFolder::writeCsv($cols, $rows, $f['name'] . '-' . $tahun);
         $pdf = '';
@@ -93,6 +96,12 @@ class ProducerController extends BaseController
             $id = $this->pdo->lastInsertId();
         }
         (new DatasetFile($this->pdo))->addMany(intval($id), [$file]);
+        $ra = [];
+        foreach ((array)($_POST['ra'] ?? []) as $k => $v) {
+            $v = is_array($v) ? implode('; ', array_map('trim', $v)) : trim($v);
+            if ($v !== '') $ra[$k] = $v;
+        }
+        $this->pdo->prepare('UPDATE datasets SET report_answers = ? WHERE id = ?')->execute([$ra ? json_encode($ra, JSON_UNESCAPED_UNICODE) : null, $id]);
         $this->folders->saveColumns($f['id'], $cols);
         (new Log($this->pdo))->create($u['id'], $row ? 'dataset_update' : 'dataset_create', $f['name'] . ' ' . $tahun);
         header('Location: index.php?route=input&action=mine&ok=' . rawurlencode('Data berhasil dikirim, menunggu verifikator'));

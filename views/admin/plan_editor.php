@@ -1,7 +1,7 @@
 <?php $h = function ($v) { return htmlspecialchars((string)$v); }; ?>
 <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
   <div>
-    <div class="page-title">Pelaporan Data</div>
+    <div class="page-title">Edit Alur Input Data</div>
     <div class="page-subtitle">Edit pertanyaan seperti di Google Form, lalu tekan Simpan. <?php echo $isCustom ? '(Template khusus)' : '(Bawaan)'; ?></div>
   </div>
   <form method="get"><input type="hidden" name="route" value="plan"><input type="hidden" name="action" value="editor"><input type="hidden" name="tab" value="<?php echo $tab; ?>">
