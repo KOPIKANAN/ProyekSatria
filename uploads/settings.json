@@ -67,5 +67,11 @@
             }
         ]
     },
-    "dashboard_metric_types_custom": []
+    "dashboard_metric_types_custom": {
+        "indeks_inovasi_daerah": {
+            "label": "Indeks Inovasi Daerah",
+            "icon": "bi-graph-up",
+            "icon_type": "bootstrap"
+        }
+    }
 }

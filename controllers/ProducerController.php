@@ -1,0 +1,125 @@
+<?php
+// Alur produsen: Input Dataset (pilih folder -> Perencanaan / Pelaporan Data) dan Data Terkirim Saya.
+class ProducerController extends BaseController
+{
+    private $folders;
+    public function __construct($pdo)
+    {
+        parent::__construct($pdo);
+        $this->folders = new DatasetFolder($pdo);
+    }
+
+    private function allowed($f)
+    {
+        $dc = new DatasetController($this->pdo);
+        return $dc->canManageDataset(['title' => $f['name'], 'category' => $f['category'], 'target_divisi' => null, 'user_id' => null]);
+    }
+
+    private function myFolders()
+    {
+        return array_values(array_filter($this->folders->all(), [$this, 'allowed']));
+    }
+
+    private function back($url, $msg, $key = 'error_msg')
+    {
+        header('Location: ' . $url . '&' . $key . '=' . rawurlencode($msg));
+        exit;
+    }
+
+    private function findReport($f, $tahun)
+    {
+        $st = $this->pdo->prepare('SELECT * FROM datasets WHERE title = ? AND category = ? AND tahun_data = ? ORDER BY id DESC LIMIT 1');
+        $st->execute([$f['name'], $f['category'], $tahun]);
+        return $st->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function input()
+    {
+        return $this->render('producer/input', ['folders' => $this->myFolders(), 'jenisList' => Plan::JENIS]);
+    }
+
+    public function report()
+    {
+        $f = $this->folders->find(intval($_GET['folder'] ?? 0));
+        $tahun = intval($_GET['tahun'] ?? 0);
+        if (!$f || !$this->allowed($f) || $tahun < 2000) $this->back('index.php?route=input', 'Pilih folder dan tahun terlebih dahulu');
+        $row = $this->findReport($f, $tahun);
+        $cols = $f['cols'];
+        $rows = [];
+        if ($row && $row['file_path'] && ($csv = DatasetFolder::readCsv($row['file_path']))) list($cols, $rows) = $csv;
+        return $this->render('producer/report', ['f' => $f, 'tahun' => $tahun, 'row' => $row, 'cols' => $cols, 'rows' => $rows,
+            'locked' => $row && in_array($row['status'], ['approved', 'published'], true)]);
+    }
+
+    public function saveReport()
+    {
+        $f = $this->folders->find(intval($_POST['folder'] ?? 0));
+        $tahun = intval($_POST['tahun'] ?? 0);
+        if (!$f || !$this->allowed($f) || $tahun < 2000) $this->back('index.php?route=input', 'Data tidak valid');
+        $url = 'index.php?route=input&action=report&folder=' . $f['id'] . '&tahun=' . $tahun;
+        $row = $this->findReport($f, $tahun);
+        if ($row && in_array($row['status'], ['approved', 'published'], true)) $this->back($url, 'Data sudah terverifikasi dan terkunci');
+
+        $cols = array_values(array_filter(array_map('trim', (array)($_POST['cols'] ?? [])), 'strlen'));
+        $rows = [];
+        foreach ((json_decode($_POST['rows'] ?? '[]', true) ?: []) as $r) {
+            $r = array_slice(array_pad(array_map('trim', array_map('strval', (array)$r)), count($cols), ''), 0, count($cols));
+            if (implode('', $r) !== '') $rows[] = $r;
+        }
+        $pic = trim($_POST['pic'] ?? '');
+        if (!$cols || !$rows || $pic === '') $this->back($url, 'Isi minimal satu baris data dan nama PIC');
+
+        $file = DatasetFolder::writeCsv($cols, $rows, $f['name'] . '-' . $tahun);
+        $pdf = '';
+        if (!empty($_FILES['attachment']['name']) && $_FILES['attachment']['error'] === UPLOAD_ERR_OK) {
+            $ext = strtolower(pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION));
+            if (!in_array($ext, ['pdf', 'doc', 'docx'], true) || $_FILES['attachment']['size'] > MAX_UPLOAD_SIZE) $this->back($url, 'Lampiran harus PDF/DOC maks 10MB');
+            $pdf = time() . '_' . preg_replace('/[^A-Za-z0-9._-]+/', '_', $_FILES['attachment']['name']);
+            move_uploaded_file($_FILES['attachment']['tmp_name'], rtrim(UPLOAD_DATASETS_PATH, '/\\') . '/' . $pdf);
+        }
+        $desc = trim($_POST['description'] ?? '');
+        $isPdf = $pdf && substr($pdf, -4) === '.pdf';
+        $u = $_SESSION['user'];
+        if ($row) {
+            $this->pdo->prepare("UPDATE datasets SET file_path = ?, researcher = ?, description = ?, deskripsi = ?, jenis_data = ?, status = 'waiting_for_verification'"
+                . ($pdf ? ($isPdf ? ', pdf_path = ?' : ', metadata_path = ?') : '') . ' WHERE id = ?')
+                ->execute(array_merge([$file, $pic, $desc, $desc, $f['jenis']], $pdf ? [$pdf] : [], [$row['id']]));
+            $id = $row['id'];
+        } else {
+            $this->pdo->prepare("INSERT INTO datasets (title, category, description, deskripsi, year, tahun_data, researcher, file_path, pdf_path, metadata_path, user_id, target_divisi, status, jenis_data)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'waiting_for_verification', ?)")
+                ->execute([$f['name'], $f['category'], $desc, $desc, $tahun, $tahun, $pic, $file, $isPdf ? $pdf : '', $pdf && !$isPdf ? $pdf : '', $u['id'], ($u['divisi'] ?? '') ?: null, $f['jenis']]);
+            $id = $this->pdo->lastInsertId();
+        }
+        (new DatasetFile($this->pdo))->addMany(intval($id), [$file]);
+        $this->folders->saveColumns($f['id'], $cols);
+        (new Log($this->pdo))->create($u['id'], $row ? 'dataset_update' : 'dataset_create', $f['name'] . ' ' . $tahun);
+        header('Location: index.php?route=input&action=mine&ok=' . rawurlencode('Data berhasil dikirim, menunggu verifikator'));
+        exit;
+    }
+
+    public function mine()
+    {
+        $folders = $this->myFolders();
+        $items = [];
+        $byKey = [];
+        foreach ($folders as $f) $byKey[$f['name'] . '|' . $f['category']] = $f;
+        foreach ($this->pdo->query("SELECT id, title, category, tahun_data, description, status, file_path FROM datasets ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC) as $d) {
+            if (!isset($byKey[$d['title'] . '|' . $d['category']])) continue;
+            $f = $byKey[$d['title'] . '|' . $d['category']];
+            $csv = $d['file_path'] ? DatasetFolder::readCsv($d['file_path']) : null;
+            $items[] = ['f' => $f, 'kind' => 'report', 'title' => $f['name'] . ' ' . $d['tahun_data'], 'desc' => $d['description'], 'tahun' => (int)$d['tahun_data'],
+                'isi' => $csv ? count($csv[1]) . ' baris' : '-', 'status' => $d['status'],
+                'url' => 'index.php?route=input&action=report&folder=' . $f['id'] . '&tahun=' . (int)$d['tahun_data']];
+        }
+        foreach ($this->pdo->query('SELECT * FROM dataset_plans ORDER BY tahun DESC')->fetchAll(PDO::FETCH_ASSOC) as $p) {
+            if (!isset($byKey[$p['dataset_title'] . '|' . $p['category']])) continue;
+            $f = $byKey[$p['dataset_title'] . '|' . $p['category']];
+            $items[] = ['f' => $f, 'kind' => 'plan', 'title' => 'Perencanaan ' . $p['tahun'] . ' - ' . $f['name'], 'desc' => $p['revision_note'] ? 'Catatan revisi: ' . $p['revision_note'] : '',
+                'tahun' => (int)$p['tahun'], 'isi' => '-', 'status' => $p['status'],
+                'url' => 'index.php?route=plan&title=' . urlencode($f['name']) . '&category=' . urlencode($f['category']) . '&tahun=' . $p['tahun']];
+        }
+        usort($items, function ($a, $b) { return $b['tahun'] - $a['tahun']; });
+        return $this->render('producer/mine', ['items' => $items, 'jenisList' => Plan::JENIS]);
+    }
+}

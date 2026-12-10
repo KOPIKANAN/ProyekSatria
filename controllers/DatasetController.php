@@ -83,7 +83,7 @@ class DatasetController extends BaseController
     
     
     
-    private function canManageDataset($dataset)
+    public function canManageDataset($dataset)
     {
         $role = strtolower(trim($_SESSION['user']['role'] ?? ''));
         if ($role === 'super_admin') return true;

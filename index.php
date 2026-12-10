@@ -540,6 +540,12 @@ switch ($route) {
         break;
     case 'dataset':
         $action = isset($_GET['action']) ? $_GET['action'] : 'index';
+        // Produsen memakai alur Input Dataset baru (route=input); alur lama hanya untuk admin.
+        if (isset($_SESSION['user']) && in_array(strtolower(trim($_SESSION['user']['role'])), ['produsen', 'produsen_data'], true)
+            && in_array($action, ['index', 'create', 'edit', 'years', 'store', 'update'], true)) {
+            header('Location: index.php?route=input');
+            exit;
+        }
         if ($action !== 'show' && $action !== 'feedback' && $action !== 'submit_revision') {
             checkRoles(['super_admin', 'produsen_data']);
         }
@@ -567,6 +573,34 @@ switch ($route) {
             elseif ($action === 'show') echo $controller->show();
             elseif ($action === 'years') echo $controller->years();
             else echo $controller->index();
+        }
+        break;
+    case 'input':
+        checkProdusen();
+        $action = $_GET['action'] ?? '';
+        $controller = new ProducerController($pdo);
+        if ($method === 'POST' && $action === 'save_report') $controller->saveReport();
+        elseif ($action === 'report') echo $controller->report();
+        elseif ($action === 'mine') echo $controller->mine();
+        else echo $controller->input();
+        break;
+    case 'plan':
+        $action = $_GET['action'] ?? 'form';
+        $controller = new PlanController($pdo);
+        if (in_array($action, ['form', 'save'], true)) checkRoles(['super_admin', 'produsen_data']);
+        elseif (in_array($action, ['list', 'approve', 'revise'], true)) checkRoles(['super_admin', 'verifikator']);
+        elseif (in_array($action, ['editor', 'save_template'], true)) checkAdmin();
+        else checkLogin();
+        if ($method === 'POST') {
+            if ($action === 'save') $controller->save();
+            elseif ($action === 'approve') $controller->verify(true);
+            elseif ($action === 'revise') $controller->verify(false);
+            elseif ($action === 'save_template') $controller->saveTemplate();
+        } else {
+            if ($action === 'show') echo $controller->show();
+            elseif ($action === 'list') echo $controller->index();
+            elseif ($action === 'editor') echo $controller->editor();
+            else echo $controller->form();
         }
         break;
     case 'users':
