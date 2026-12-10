@@ -1,7 +1,5 @@
 <?php
 
-
-
 class DatasetMetric
 {
     private $pdo;
@@ -10,8 +8,6 @@ class DatasetMetric
         $this->pdo = $pdo;
     }
 
-    
-    
     public function getByDataset($datasetId)
     {
         $stmt = $this->pdo->prepare('SELECT * FROM dataset_metrics WHERE dataset_id = ? ORDER BY id ASC');
@@ -19,10 +15,6 @@ class DatasetMetric
         return $stmt->fetchAll();
     }
 
-    
-    
-    
-    
     public function saveForDataset($datasetId, array $pairs)
     {
         $del = $this->pdo->prepare('DELETE FROM dataset_metrics WHERE dataset_id = ?');
@@ -34,21 +26,14 @@ class DatasetMetric
         }
     }
 
-    
-    
-    
     public function sumByType($metricType)
     {
         $stmt = $this->pdo->prepare('SELECT COALESCE(SUM(metric_value), 0) AS total FROM dataset_metrics WHERE metric_type = ?');
         $stmt->execute([$metricType]);
         $row = $stmt->fetch();
-        return intval($row['total'] ?? 0);
+        return round((float)($row['total'] ?? 0), 4);
     }
 
-    
-    
-    
-    
     public function availableYears()
     {
         $sql = 'SELECT DISTINCT d.year AS year
@@ -60,10 +45,6 @@ class DatasetMetric
         return array_map('intval', array_column($stmt->fetchAll(), 'year'));
     }
 
-    
-    
-    
-    
     public function sumByTypeYear($metricType, $year)
     {
         $sql = 'SELECT COUNT(*) AS cnt, COALESCE(SUM(dm.metric_value), 0) AS total
@@ -76,16 +57,9 @@ class DatasetMetric
         if (!$row || intval($row['cnt']) === 0) {
             return null;
         }
-        return intval($row['total']);
+        return round((float)$row['total'], 4);
     }
 
-    
-    
-    
-    
-    
-    
-    
     public function seriesByType($metricType)
     {
         $sql = 'SELECT d.year AS year, COALESCE(SUM(dm.metric_value), 0) AS total
@@ -98,7 +72,7 @@ class DatasetMetric
         $stmt->execute([$metricType]);
         $byYear = [];
         foreach ($stmt->fetchAll() as $row) {
-            $byYear[intval($row['year'])] = intval($row['total']);
+            $byYear[intval($row['year'])] = round((float)$row['total'], 4);
         }
         $anchorYear = !empty($byYear) ? min(array_keys($byYear)) : intval(date('Y'));
         for ($i = 1; $i <= 3; $i++) {
@@ -111,16 +85,6 @@ class DatasetMetric
         return ['labels' => array_keys($byYear), 'data' => array_values($byYear)];
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     public function seriesByBidang($metricType)
     {
         $allowed = ['Invensi Inovasi', 'Litbangjirap', 'Sekretariat'];
@@ -135,7 +99,7 @@ class DatasetMetric
         $totals = array_fill_keys($allowed, 0);
         foreach ($stmt->fetchAll() as $row) {
             if (array_key_exists($row['bidang'], $totals)) {
-                $totals[$row['bidang']] = intval($row['total']);
+                $totals[$row['bidang']] = round((float)$row['total'], 4);
             }
         }
         return ['labels' => array_keys($totals), 'data' => array_values($totals)];

@@ -27,7 +27,13 @@ if (!is_dir(UPLOAD_GUIDEBOOK_PATH)) mkdir(UPLOAD_GUIDEBOOK_PATH, 0777, true);
 
 function dc_val($value)
 {
-    return $value === null ? '-' : intval($value);
+    if ($value === null || $value === '') return '-';
+    $num = (float)$value;
+    if (floor($num) == $num) {
+        return number_format($num, 0, ',', '.');
+    }
+    $formatted = number_format($num, 4, ',', '.');
+    return rtrim(rtrim($formatted, '0'), ',');
 }
 
 // Kunci rahasia untuk enkripsi password (reversible), dipakai agar admin bisa
