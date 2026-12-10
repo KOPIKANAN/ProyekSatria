@@ -95,20 +95,23 @@ class PlanController extends BaseController
     {
         $list = $this->plan->jenisList();
         $jenis = in_array($_GET['jenis'] ?? '', $list, true) ? $_GET['jenis'] : $list[0];
-        $custom = $this->plan->getTemplate($jenis);
+        $tab = in_array($_GET['tab'] ?? '', ['lapor', 'csv'], true) ? 'lapor' : 'plan';
+        $custom = $this->plan->getTemplate(($tab === 'lapor' ? 'lapor:' : '') . $jenis);
         return $this->render('admin/plan_editor', ['jenisList' => $list, 'jenis' => $jenis,
-            'sections' => $custom ?: Plan::defaultSpec($jenis), 'isCustom' => (bool)$custom,
-            'tab' => ($_GET['tab'] ?? '') === 'csv' ? 'csv' : 'plan',
+            'sections' => $custom ?: ($tab === 'lapor' ? Plan::defaultReportSpec() : Plan::defaultSpec($jenis)), 'isCustom' => (bool)$custom,
+            'tab' => $tab,
             'csv' => $this->plan->getCsv($jenis) ?: ['cols' => ['No', 'Uraian', 'Jumlah', 'Satuan', 'Keterangan'], 'rows' => []]]);
     }
 
     public function saveTemplate()
     {
         $jenis = trim($_POST['jenis'] ?? '');
-        $url = 'index.php?route=plan&action=editor&jenis=' . urlencode($jenis);
+        $tab = ($_POST['tab'] ?? '') === 'lapor' ? 'lapor' : 'plan';
+        $key = ($tab === 'lapor' ? 'lapor:' : '') . $jenis;
+        $url = 'index.php?route=plan&action=editor&tab=' . $tab . '&jenis=' . urlencode($jenis);
         if (!in_array($jenis, $this->plan->jenisList(), true)) $this->back($url, 'Jenis data tidak valid', 'error_msg');
         if (!empty($_POST['reset'])) {
-            $this->plan->resetTemplate($jenis);
+            $this->plan->resetTemplate($key);
             $this->back($url, 'Isian dikembalikan ke bawaan');
         }
         $clean = [];
@@ -116,7 +119,7 @@ class PlanController extends BaseController
             $qs = [];
             foreach (($s[1] ?? []) as $q) {
                 $label = trim($q[0] ?? '');
-                $type = in_array($q[1] ?? '', ['text', 'radio', 'checkbox', 'date'], true) ? $q[1] : 'text';
+                $type = in_array($q[1] ?? '', ['text', 'textarea', 'radio', 'checkbox', 'date', 'file'], true) ? $q[1] : 'text';
                 if ($label === '') continue;
                 $opts = in_array($type, ['radio', 'checkbox'], true) ? array_values(array_filter(array_map('trim', (array)($q[2] ?? [])), 'strlen')) : '';
                 $qs[] = [$label, $type, $opts === [] ? ['Opsi 1'] : $opts];
@@ -124,14 +127,14 @@ class PlanController extends BaseController
             if (trim($s[0] ?? '') !== '' && $qs) $clean[] = [trim($s[0]), $qs];
         }
         if (!$clean) $this->back($url, 'Minimal satu bagian berisi pertanyaan', 'error_msg');
-        $this->plan->saveTemplate($jenis, $clean);
+        $this->plan->saveTemplate($key, $clean);
         $this->back($url, 'Isian perencanaan tersimpan');
     }
 
     public function saveCsv()
     {
         $jenis = trim($_POST['jenis'] ?? '');
-        $url = 'index.php?route=plan&action=editor&tab=csv&jenis=' . urlencode($jenis);
+        $url = 'index.php?route=plan&action=editor&tab=lapor&jenis=' . urlencode($jenis);
         if (!in_array($jenis, $this->plan->jenisList(), true)) $this->back($url, 'Jenis data tidak valid', 'error_msg');
         $cols = array_values(array_filter(array_map('trim', (array)($_POST['cols'] ?? [])), 'strlen'));
         if (!$cols) $this->back($url, 'Minimal satu kolom', 'error_msg');
