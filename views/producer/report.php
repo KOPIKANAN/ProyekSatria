@@ -21,8 +21,11 @@
     <div class="d-flex flex-wrap gap-2 mb-2">
       <button type="button" class="btn btn-sm btn-outline-dark" onclick="addRow()">+ Baris</button>
       <button type="button" class="btn btn-sm btn-outline-dark" onclick="addCol()">+ Kolom</button>
-      <small class="text-muted align-self-center ms-auto">Tips: copy sel dari Excel lalu paste ke sel pertama.</small>
+      <button type="button" class="btn btn-sm btn-outline-dark" onclick="document.getElementById('csv-file').click()"><i class="bi bi-upload me-1"></i>Upload CSV</button>
+      <input type="file" id="csv-file" accept=".csv,.txt,text/csv" class="d-none">
+      <small class="text-muted align-self-center ms-auto">Tips: copy sel dari Excel lalu paste ke sel pertama, atau upload file CSV.</small>
     </div>
+    <div id="csv-msg" role="status"></div>
     <div class="table-responsive"><table class="table table-bordered table-sm mb-0" id="tbl"></table></div>
   </div></div>
   <div class="text-end mb-4"><button type="button" class="btn btn-dark" onclick="preview()">Lanjut: Preview &rarr;</button></div>
@@ -63,6 +66,75 @@ tbl.addEventListener('paste', e => {
   const r0 = +t.dataset.r, c0 = +t.dataset.c;
   data.forEach((line, i) => { rows[r0 + i] = rows[r0 + i] || []; line.forEach((v, j) => { if (c0 + j < cols.length) rows[r0 + i][c0 + j] = v.trim(); }); });
   draw();
+});
+// ---- Upload CSV -> isi tabel manual (kolom menyesuaikan header CSV) ----
+const CSV_MAX_ROWS = 5000, CSV_MAX_COLS = 50, csvMsg = document.getElementById('csv-msg');
+function csvDecode(buf) {
+  const b = new Uint8Array(buf);
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(b);
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(b);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
+  catch (e) { return new TextDecoder('windows-1252').decode(b); } // CSV "ANSI" dari Excel
+}
+function csvParse(text) {
+  text = text.replace(/^\uFEFF/, '');
+  let d = null;
+  const sep = text.match(/^sep=(.)\r?\n/i);
+  if (sep) { d = sep[1]; text = text.slice(sep[0].length); }
+  if (!d) { // pemisah = yang paling sering muncul di baris pertama (di luar tanda kutip)
+    const n = { ';': 0, ',': 0, '\t': 0 }; let q = false;
+    for (const c of text) {
+      if (c === '"') q = !q;
+      else if (!q && (c === '\n' || c === '\r')) break;
+      else if (!q && c in n) n[c]++;
+    }
+    d = Object.keys(n).reduce((a, b) => n[b] > n[a] ? b : a);
+    if (!n[d]) d = ',';
+  }
+  const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"' && f === '') q = true;
+    else if (c === d) { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); out.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); out.push(row); }
+  const clean = out.map(r => r.map(v => v.replace(/\s*[\r\n]+\s*/g, ' ').trim())).filter(r => r.some(v => v !== '')); // sel tabel satu baris
+  if (!clean.length) throw new Error('File CSV kosong.');
+  const last = r => { let i = r.length - 1; while (i >= 0 && r[i] === '') i--; return i; };
+  const body = clean.slice(1);
+  let width = last(clean[0]) + 1;
+  body.forEach(r => { width = Math.max(width, last(r) + 1); });
+  if (width > CSV_MAX_COLS) throw new Error(`CSV punya ${width} kolom, maksimal ${CSV_MAX_COLS} kolom.`);
+  if (body.length > CSV_MAX_ROWS) throw new Error(`CSV punya ${body.length} baris, maksimal ${CSV_MAX_ROWS} baris. Bagi file menjadi beberapa bagian.`);
+  // nama kolom tidak boleh kosong (server membuang kolom tanpa nama sehingga isinya bergeser)
+  const cols = Array.from({ length: width }, (_, i) => clean[0][i] || 'Kolom ' + (i + 1));
+  const rows = body.map(r => Array.from({ length: width }, (_, i) => r[i] || ''));
+  return { cols, rows: rows.length ? rows : [[], [], []], count: rows.length };
+}
+document.getElementById('csv-file').addEventListener('change', e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const msg = (t, type) => { csvMsg.className = 'alert alert-' + type + ' py-2 small mb-2'; csvMsg.textContent = t; };
+  if (/\.xlsx?$/i.test(file.name)) return msg('File Excel (.xlsx/.xls) belum bisa dibaca. Di Excel pilih File > Simpan Sebagai > CSV, lalu upload file CSV-nya.', 'warning');
+  if (!/\.(csv|txt)$/i.test(file.name)) return msg('Pilih file berformat .csv', 'warning');
+  if (file.size > 10 * 1024 * 1024) return msg('Ukuran file CSV maksimal 10MB.', 'warning');
+  const fr = new FileReader();
+  fr.onerror = () => msg('File tidak bisa dibaca.', 'danger');
+  fr.onload = () => {
+    let r;
+    try { r = csvParse(csvDecode(fr.result)); } catch (err) { return msg(err.message, 'danger'); }
+    sync();
+    if (rows.some(row => row.some(v => (v || '').trim())) && !confirm('Isi tabel saat ini akan diganti dengan isi file CSV. Lanjutkan?')) return;
+    cols = r.cols; rows = r.rows; draw();
+    msg(r.count ? `Berhasil memuat ${r.count} baris dan ${r.cols.length} kolom dari "${file.name}". Kolom dan isi masih bisa diedit.`
+      : `File "${file.name}" hanya berisi judul kolom (${r.cols.length} kolom), belum ada baris data. Silakan isi baris secara manual.`, r.count ? 'success' : 'info');
+  };
+  fr.readAsArrayBuffer(file);
 });
 function show(n) { document.getElementById('step2').classList.toggle('d-none', n !== 2); document.getElementById('step3').classList.toggle('d-none', n !== 3); window.scrollTo(0, 0); }
 function preview() {

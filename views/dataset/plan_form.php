@@ -37,12 +37,19 @@ $locked = $existing && $existing['status'] === 'approved';
       <?php if ($locked): ?><div class="mt-1">Perencanaan sudah disetujui dan tidak bisa diubah.</div><?php endif; ?>
     </div>
   <?php endif; ?>
-  <form method="post" action="index.php?route=plan&action=save" onsubmit="return confirm('Kirim perencanaan ke verifikator?')">
+  <form method="post" id="pf-form" action="index.php?route=plan&action=save" onsubmit="return confirm('Kirim perencanaan ke verifikator?')">
     <input type="hidden" name="title" value="<?php echo $h($title); ?>"><input type="hidden" name="category" value="<?php echo $h($category); ?>"><input type="hidden" name="tahun" value="<?php echo $tahun; ?>">
+    <div class="d-flex justify-content-end gap-2 mb-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="pfCollapseAll(true)"><i class="bi bi-chevron-bar-contract"></i> Ciutkan Semua</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="pfCollapseAll(false)"><i class="bi bi-chevron-bar-expand"></i> Buka Semua</button>
+    </div>
     <fieldset <?php echo $locked ? 'disabled' : ''; ?>>
     <?php foreach ($spec as $sec): ?>
-      <div class="card mb-3">
-        <div class="card-header fw-bold"><?php echo $h($sec[0]); ?></div>
+      <div class="card mb-3 pf-sec">
+        <div class="card-header fw-bold pf-head d-flex align-items-center gap-2" role="button" tabindex="0" aria-expanded="true" title="Ciutkan bagian">
+          <i class="bi bi-chevron-down"></i><span><?php echo $h($sec[0]); ?></span>
+          <span class="badge text-bg-light border pf-count ms-auto fw-medium"><?php echo count($sec[1]); ?> isian</span>
+        </div>
         <div class="card-body row g-3">
           <?php foreach ($sec[1] as $q):
             list($label, $type, $d) = $q;
@@ -73,4 +80,35 @@ $locked = $existing && $existing['status'] === 'approved';
     <?php endif; ?>
     </fieldset>
   </form>
+  <style>
+    .pf-head { cursor: pointer; user-select: none; }
+    .pf-head i { display: inline-block; transition: transform .15s; }
+    .pf-sec.pf-collapsed .pf-head i { transform: rotate(-90deg); }
+    .pf-sec.pf-collapsed .pf-head { border-bottom: 0; }
+    .pf-count { display: none; white-space: nowrap; }
+    .pf-sec.pf-collapsed .pf-count { display: inline-block; }
+    .pf-sec.pf-collapsed .card-body { display: none !important; }
+  </style>
+  <script>
+    (function () {
+      const setCollapsed = (s, on) => {
+        s.classList.toggle('pf-collapsed', on);
+        const h = s.querySelector('.pf-head');
+        h.setAttribute('aria-expanded', String(!on));
+        h.title = on ? 'Buka bagian' : 'Ciutkan bagian';
+      };
+      document.querySelectorAll('.pf-head').forEach(h => {
+        const s = h.closest('.pf-sec');
+        const toggle = () => setCollapsed(s, !s.classList.contains('pf-collapsed'));
+        h.addEventListener('click', toggle);
+        h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+      });
+      window.pfCollapseAll = on => document.querySelectorAll('.pf-sec').forEach(s => setCollapsed(s, on));
+      // Isian wajib yang tersembunyi di bagian terciut: buka bagiannya supaya pesan validasi bisa tampil
+      document.getElementById('pf-form').addEventListener('invalid', e => {
+        const s = e.target.closest('.pf-sec');
+        if (s) setCollapsed(s, false);
+      }, true);
+    })();
+  </script>
 <?php endif; ?>
