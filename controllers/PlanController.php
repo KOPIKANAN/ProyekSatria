@@ -97,7 +97,9 @@ class PlanController extends BaseController
         $jenis = in_array($_GET['jenis'] ?? '', $list, true) ? $_GET['jenis'] : $list[0];
         $custom = $this->plan->getTemplate($jenis);
         return $this->render('admin/plan_editor', ['jenisList' => $list, 'jenis' => $jenis,
-            'sections' => $custom ?: Plan::defaultSpec($jenis), 'isCustom' => (bool)$custom]);
+            'sections' => $custom ?: Plan::defaultSpec($jenis), 'isCustom' => (bool)$custom,
+            'tab' => ($_GET['tab'] ?? '') === 'csv' ? 'csv' : 'plan',
+            'csv' => $this->plan->getCsv($jenis) ?: ['cols' => ['No', 'Uraian', 'Jumlah', 'Satuan', 'Keterangan'], 'rows' => []]]);
     }
 
     public function saveTemplate()
@@ -124,5 +126,38 @@ class PlanController extends BaseController
         if (!$clean) $this->back($url, 'Minimal satu bagian berisi pertanyaan', 'error_msg');
         $this->plan->saveTemplate($jenis, $clean);
         $this->back($url, 'Isian perencanaan tersimpan');
+    }
+
+    public function saveCsv()
+    {
+        $jenis = trim($_POST['jenis'] ?? '');
+        $url = 'index.php?route=plan&action=editor&tab=csv&jenis=' . urlencode($jenis);
+        if (!in_array($jenis, $this->plan->jenisList(), true)) $this->back($url, 'Jenis data tidak valid', 'error_msg');
+        $cols = array_values(array_filter(array_map('trim', (array)($_POST['cols'] ?? [])), 'strlen'));
+        if (!$cols) $this->back($url, 'Minimal satu kolom', 'error_msg');
+        $rows = [];
+        foreach ((json_decode($_POST['rows'] ?? '[]', true) ?: []) as $r) {
+            $r = array_slice(array_pad(array_map('trim', array_map('strval', (array)$r)), count($cols), ''), 0, count($cols));
+            if (implode('', $r) !== '') $rows[] = $r;
+        }
+        $this->plan->saveCsv($jenis, $cols, $rows);
+        $this->back($url, 'Template CSV tersimpan');
+    }
+
+    // Unduh template CSV (pemisah ; agar langsung terbaca Excel Indonesia)
+    public function downloadCsv()
+    {
+        $jenis = trim($_GET['jenis'] ?? '');
+        $tpl = $this->plan->getCsv($jenis);
+        $cols = $tpl['cols'] ?? array_filter(array_map('trim', explode(',', $_GET['cols'] ?? '')), 'strlen');
+        if (!$cols) $cols = ['No', 'Uraian', 'Jumlah', 'Satuan', 'Keterangan'];
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="Template-' . preg_replace('/[^A-Za-z0-9]+/', '-', $jenis ?: 'Dataset') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, array_values($cols), ';');
+        foreach (($tpl['rows'] ?? []) as $r) fputcsv($out, $r, ';');
+        fclose($out);
+        exit;
     }
 }

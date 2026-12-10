@@ -84,6 +84,21 @@ class Plan
         return $this->pdo->prepare('DELETE FROM plan_templates WHERE jenis = ?')->execute([$jenis]);
     }
 
+    // Template CSV pelaporan per jenis data: ['cols' => [...], 'rows' => [[...]]]
+    public function getCsv($jenis)
+    {
+        $st = $this->pdo->prepare('SELECT `columns`, `rows` FROM csv_templates WHERE jenis = ?');
+        $st->execute([$jenis]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        return $r ? ['cols' => json_decode($r['columns'], true) ?: [], 'rows' => json_decode((string)$r['rows'], true) ?: []] : null;
+    }
+
+    public function saveCsv($jenis, $cols, $rows)
+    {
+        $st = $this->pdo->prepare('INSERT INTO csv_templates (jenis, `columns`, `rows`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `columns` = VALUES(`columns`), `rows` = VALUES(`rows`)');
+        return $st->execute([$jenis, json_encode(array_values($cols), JSON_UNESCAPED_UNICODE), json_encode($rows, JSON_UNESCAPED_UNICODE)]);
+    }
+
     public function find($title, $category, $tahun)
     {
         $st = $this->pdo->prepare('SELECT * FROM dataset_plans WHERE dataset_title = ? AND category = ? AND tahun = ?');

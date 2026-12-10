@@ -1,10 +1,10 @@
 <?php $h = function ($v) { return htmlspecialchars((string)$v); }; ?>
 <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
   <div>
-    <div class="page-title">Edit Alur Input Data</div>
+    <div class="page-title">Pelaporan Data</div>
     <div class="page-subtitle">Edit pertanyaan seperti di Google Form, lalu tekan Simpan. <?php echo $isCustom ? '(Template khusus)' : '(Bawaan)'; ?></div>
   </div>
-  <form method="get"><input type="hidden" name="route" value="plan"><input type="hidden" name="action" value="editor">
+  <form method="get"><input type="hidden" name="route" value="plan"><input type="hidden" name="action" value="editor"><input type="hidden" name="tab" value="<?php echo $tab; ?>">
     <select name="jenis" class="form-select" onchange="this.form.submit()">
       <?php foreach ($jenisList as $j): ?><option <?php echo $j === $jenis ? 'selected' : ''; ?>><?php echo $h($j); ?></option><?php endforeach; ?>
     </select>
@@ -12,6 +12,39 @@
 </div>
 <?php if (!empty($_GET['ok'])): ?><div class="alert alert-success"><?php echo $h($_GET['ok']); ?></div><?php endif; ?>
 <?php if (!empty($_GET['error_msg'])): ?><div class="alert alert-danger"><?php echo $h($_GET['error_msg']); ?></div><?php endif; ?>
+<?php $tu = 'index.php?route=plan&action=editor&jenis=' . urlencode($jenis); ?>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link <?php echo $tab === 'plan' ? 'active fw-semibold' : ''; ?>" href="<?php echo $tu; ?>"><i class="bi bi-ui-checks me-1"></i>Isian Perencanaan</a></li>
+  <li class="nav-item"><a class="nav-link <?php echo $tab === 'csv' ? 'active fw-semibold' : ''; ?>" href="<?php echo $tu; ?>&tab=csv"><i class="bi bi-filetype-csv me-1"></i>Template CSV</a></li>
+</ul>
+<?php if ($tab === 'csv'): ?>
+<form method="post" action="index.php?route=plan&action=save_csv" class="card shadow-sm mb-3" onsubmit="csvSync(); document.getElementById('csv-rows').value = JSON.stringify(cRows)">
+  <input type="hidden" name="jenis" value="<?php echo $h($jenis); ?>"><input type="hidden" name="rows" id="csv-rows">
+  <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+    <b class="me-auto">Template CSV &ndash; <?php echo $h($jenis); ?></b>
+    <button type="button" class="btn btn-sm btn-outline-dark" onclick="csvAdd('row')">+ Baris Contoh</button>
+    <button type="button" class="btn btn-sm btn-outline-dark" onclick="csvAdd('col')">+ Kolom</button>
+    <a class="btn btn-sm btn-outline-primary" href="index.php?route=plan&action=csv&jenis=<?php echo urlencode($jenis); ?>"><i class="bi bi-download me-1"></i>Unduh</a>
+    <button class="btn btn-sm btn-primary text-white">Simpan Template</button>
+  </div>
+  <div class="card-body">
+    <p class="small text-muted mb-2">Baris pertama = nama kolom. Baris contoh (opsional) ikut terunduh sebagai panduan pengisian. Template ini muncul di tombol <b>Template</b> pada halaman Pelaporan Data produsen untuk jenis <?php echo $h($jenis); ?>.</p>
+    <div class="table-responsive"><table class="table table-bordered table-sm mb-0" id="csv-tbl"></table></div>
+  </div>
+</form>
+<script>
+let cCols = <?php echo json_encode(array_values($csv['cols']), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>, cRows = <?php echo json_encode($csv['rows'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
+const cT = document.getElementById('csv-tbl'), cEsc = t => String(t ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+function csvSync() { cCols = [...cT.querySelectorAll('thead input')].map(i => i.value); cRows = [...cT.querySelectorAll('tbody tr')].map(tr => [...tr.querySelectorAll('input')].map(i => i.value)); }
+function csvDraw() {
+  cT.innerHTML = '<thead><tr>' + cCols.map((c, i) => `<th><div class="input-group input-group-sm"><input name="cols[]" class="form-control fw-bold" value="${cEsc(c)}"><button type="button" class="btn btn-outline-danger" onclick="csvDel('col',${i})">×</button></div></th>`).join('') + '<th></th></tr></thead><tbody>'
+    + cRows.map((r, ri) => '<tr>' + cCols.map((_, ci) => `<td><input class="form-control form-control-sm border-0" value="${cEsc(r[ci])}"></td>`).join('') + `<td><button type="button" class="btn btn-sm btn-link text-danger" onclick="csvDel('row',${ri})">×</button></td></tr>`).join('') + '</tbody>';
+}
+function csvAdd(k) { csvSync(); k === 'row' ? cRows.push([]) : cCols.push('Kolom ' + (cCols.length + 1)); csvDraw(); }
+function csvDel(k, i) { csvSync(); if (k === 'row') cRows.splice(i, 1); else if (cCols.length > 1) { cCols.splice(i, 1); cRows.forEach(r => r.splice(i, 1)); } csvDraw(); }
+csvDraw();
+</script>
+<?php else: ?>
 
 <style>
   .pe-wrap .btn { white-space: nowrap; flex-shrink: 0; }
@@ -103,3 +136,4 @@ const readQ = q => [q.querySelector('.pe-label').value.trim(), q.querySelector('
 const readAll = () => [...box.querySelectorAll('.pe-s')].map(s => [s.querySelector('.pe-title').value.trim(), [...s.querySelectorAll('.pe-q')].map(readQ).filter(q => q[0])]);
 <?php echo json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>.forEach(([t, qs]) => addSection(t, qs));
 </script>
+<?php endif; ?>

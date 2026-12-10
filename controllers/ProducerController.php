@@ -48,7 +48,8 @@ class ProducerController extends BaseController
         $rows = [];
         if ($row && $row['file_path'] && ($csv = DatasetFolder::readCsv($row['file_path']))) list($cols, $rows) = $csv;
         return $this->render('producer/report', ['f' => $f, 'tahun' => $tahun, 'row' => $row, 'cols' => $cols, 'rows' => $rows,
-            'locked' => $row && in_array($row['status'], ['approved', 'published'], true)]);
+            'locked' => $row && in_array($row['status'], ['approved', 'published'], true),
+            'tpl' => (new Plan($this->pdo))->getCsv($f['jenis']) ?: ['cols' => $f['cols'], 'rows' => []]]);
     }
 
     public function saveReport()

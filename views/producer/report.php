@@ -23,6 +23,7 @@
       <button type="button" class="btn btn-sm btn-outline-dark" onclick="addCol()">+ Kolom</button>
       <button type="button" class="btn btn-sm btn-outline-dark" onclick="document.getElementById('csv-file').click()"><i class="bi bi-upload me-1"></i>Upload CSV</button>
       <input type="file" id="csv-file" accept=".csv,.txt,text/csv" class="d-none">
+      <button type="button" class="btn btn-sm btn-warning fw-semibold shadow-sm tpl-glow" data-bs-toggle="modal" data-bs-target="#tplModal"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Template</button>
       <small class="text-muted align-self-center ms-auto">Tips: copy sel dari Excel lalu paste ke sel pertama, atau upload file CSV.</small>
     </div>
     <div id="csv-msg" role="status"></div>
@@ -42,6 +43,27 @@
 </div>
 </fieldset>
 </form>
+<style>
+  .tpl-glow{box-shadow:0 0 0 3px rgba(255,193,7,.35)!important;animation:tplPulse 2s ease-in-out infinite}
+  @keyframes tplPulse{50%{box-shadow:0 0 0 6px rgba(255,193,7,.15)!important}}
+</style>
+<div class="modal fade" id="tplModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><h6 class="modal-title fw-bold">Preview Template CSV &ndash; <?php echo $h($f['jenis']); ?></h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <p class="small text-muted">Isi data sesuai kolom berikut di Excel, simpan sebagai CSV, lalu gunakan tombol <b>Upload CSV</b>.</p>
+      <div class="table-responsive"><table class="table table-bordered table-sm mb-0">
+        <thead class="table-light"><tr><?php foreach ($tpl['cols'] as $c): ?><th><?php echo $h($c); ?></th><?php endforeach; ?></tr></thead>
+        <tbody><?php foreach ($tpl['rows'] as $r): ?><tr><?php foreach ($tpl['cols'] as $i => $c): ?><td class="text-muted"><?php echo $h($r[$i] ?? ''); ?></td><?php endforeach; ?></tr><?php endforeach; ?>
+        <?php if (!$tpl['rows']): ?><tr><td colspan="<?php echo count($tpl['cols']); ?>" class="text-center text-muted small py-3">Belum ada baris contoh &mdash; isi mulai baris kedua.</td></tr><?php endif; ?></tbody>
+      </table></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button>
+      <a class="btn btn-primary text-white" href="index.php?route=plan&action=csv&jenis=<?php echo urlencode($f['jenis']); ?>&cols=<?php echo urlencode(implode(',', $tpl['cols'])); ?>"><i class="bi bi-download me-1"></i>Download Template</a>
+    </div>
+  </div></div>
+</div>
 <script>
 let cols = <?php echo json_encode(array_values($cols), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
 let rows = <?php echo json_encode($rows ?: [[], [], []], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;

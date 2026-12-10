@@ -589,15 +589,17 @@ switch ($route) {
         $controller = new PlanController($pdo);
         if (in_array($action, ['form', 'save'], true)) checkRoles(['super_admin', 'produsen_data']);
         elseif (in_array($action, ['list', 'approve', 'revise'], true)) checkRoles(['super_admin', 'verifikator']);
-        elseif (in_array($action, ['editor', 'save_template'], true)) checkAdmin();
+        elseif (in_array($action, ['editor', 'save_template', 'save_csv'], true)) checkAdmin();
         else checkLogin();
         if ($method === 'POST') {
             if ($action === 'save') $controller->save();
             elseif ($action === 'approve') $controller->verify(true);
             elseif ($action === 'revise') $controller->verify(false);
             elseif ($action === 'save_template') $controller->saveTemplate();
+            elseif ($action === 'save_csv') $controller->saveCsv();
         } else {
-            if ($action === 'show') echo $controller->show();
+            if ($action === 'csv') $controller->downloadCsv();
+            elseif ($action === 'show') echo $controller->show();
             elseif ($action === 'list') echo $controller->index();
             elseif ($action === 'editor') echo $controller->editor();
             else echo $controller->form();
