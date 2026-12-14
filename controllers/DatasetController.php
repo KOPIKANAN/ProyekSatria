@@ -305,6 +305,141 @@ class DatasetController extends BaseController
         header('Location: index.php?route=approvals&ok=1');
         exit;
     }
+    private function requireVerifikator()
+    {
+        if (!isset($_SESSION['user']['role']) || !in_array(strtolower(trim($_SESSION['user']['role'])), ['super_admin', 'verifikator'])) {
+            header('Location: index.php?route=dashboard');
+            exit;
+        }
+    }
+    public function approvalDetail()
+    {
+        $this->requireVerifikator();
+        $id = intval($_GET['id'] ?? 0);
+        $model = new Dataset($this->pdo);
+        $dataset = $model->find($id);
+        if (!$dataset) {
+            header('Location: index.php?route=approvals');
+            exit;
+        }
+        $metaModel = new DatasetMetadata($this->pdo);
+        $meta = $metaModel->getByDataset($id);
+                // Data produsen: jawaban formulir pelaporan tersimpan di kolom report_answers.
+        $ra = json_decode((string)($dataset['report_answers'] ?? ''), true);
+        if (is_array($ra)) {
+            foreach ($ra as $label => $value) {
+                $meta[] = ['nama_field' => $label, 'nilai_field' => is_array($value) ? implode('; ', $value) : $value];
+            }
+        }
+        $uploader = null;
+        if (!empty($dataset['user_id'])) {
+            $userModel = new User($this->pdo);
+            $uploader = $userModel->find($dataset['user_id']);
+        }
+        $names = [];
+        $df = new DatasetFile($this->pdo);
+        foreach ($df->getByDataset($id) as $r) $names[] = trim((string)($r['file_path'] ?? ''));
+        $dp = new DatasetPdf($this->pdo);
+        foreach ($dp->getByDataset($id) as $r) $names[] = trim((string)($r['file_path'] ?? ''));
+        $dd = new DatasetDoc($this->pdo);
+        foreach ($dd->getByDataset($id) as $r) $names[] = trim((string)($r['file_path'] ?? ''));
+        foreach (['file_path', 'pdf_path', 'metadata_path'] as $col) {
+            $names[] = trim((string)($dataset[$col] ?? ''));
+        }
+        $files = [];
+        foreach ($names as $n) {
+            if ($n === '' || isset($files[$n])) continue;
+            $ext = strtolower(pathinfo($n, PATHINFO_EXTENSION));
+            $files[$n] = ['name' => $n, 'ext' => $ext, 'isPdf' => ($ext === 'pdf')];
+        }
+        $revModel = new Revision($this->pdo);
+        $perluRevisi = Siklus::needsRevision($dataset);
+        $activeRevision = null;
+        if ($perluRevisi) {
+            $stmt = $this->pdo->prepare('SELECT r.*, u.name AS requestor_name FROM dataset_revisions r LEFT JOIN users u ON u.id = r.requested_by WHERE r.dataset_id = ? AND r.status = ? ORDER BY r.id DESC LIMIT 1');
+            $stmt->execute([$id, 'not_revised_yet']);
+            $activeRevision = $stmt->fetch() ?: null;
+        }
+        $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM dataset_revisions WHERE dataset_id = ?');
+        $stmt->execute([$id]);
+        $pernahRevisi = intval($stmt->fetchColumn()) > 0;
+        return $this->render('admin/approval_detail', [
+            'dataset' => $dataset,
+            'meta' => $meta,
+            'uploader' => $uploader,
+            'files' => array_values($files),
+            'curKey' => Siklus::current($dataset),
+            'perluRevisi' => $perluRevisi,
+            'pernahRevisi' => $pernahRevisi,
+            'activeRevision' => $activeRevision,
+        ]);
+    }
+    public function updateStatus()
+    {
+        $this->requireVerifikator();
+        $id = intval($_POST['id'] ?? 0);
+        $stage = (string)($_POST['stage'] ?? '');
+        $stages = Siklus::stages();
+        $back = 'index.php?route=approvals&action=show&id=' . $id;
+        $model = new Dataset($this->pdo);
+        $dataset = $id > 0 ? $model->find($id) : null;
+        if (!$dataset || !isset($stages[$stage])) {
+            header('Location: index.php?route=approvals');
+            exit;
+        }
+        $revisi = !empty($_POST['perlu_revisi']) && $stage !== 'sukses';
+        $note = trim($_POST['note'] ?? '');
+        if ($revisi && $note === '') {
+            header('Location: ' . $back . '&err=' . rawurlencode('Tulis catatan revisi sebelum menyimpan.'));
+            exit;
+        }
+        $keys = array_keys($stages);
+        $idx = array_search($stage, $keys, true);
+        $changed = (Siklus::current($dataset) !== $stage) || (Siklus::needsRevision($dataset) !== $revisi) || $revisi;
+        $sets = [];
+        foreach ($keys as $i => $k) {
+            $col = $stages[$k]['col'];
+            if ($i > $idx) {
+                $sets[] = "$col = NULL";
+            } elseif ($i === $idx && $changed) {
+                $sets[] = "$col = NOW()";
+            } elseif ($k !== 'proses_peninjauan_kembali') {
+                $sets[] = "$col = COALESCE($col, NOW())";
+            }
+        }
+        $legacy = ($stage === 'sukses') ? 'approved' : ($revisi ? 'waiting_for_revision' : 'waiting_for_verification');
+        $stmt = $this->pdo->prepare('UPDATE datasets SET status_siklus = ?, status = ?, updated_at = NOW(), ' . implode(', ', $sets) . ' WHERE id = ?');
+        $stmt->execute([$stage, $legacy, $id]);
+        $revModel = new Revision($this->pdo);
+        $log = new Log($this->pdo);
+        $userId = $_SESSION['user']['id'] ?? null;
+        $active = $revModel->getActiveByDataset($id);
+        if ($stage === 'sukses') {
+            if ($active) $revModel->approve($active['id']);
+            $log->create($userId, 'dataset_approve', "dataset:$id\nstatus:$stage");
+        } elseif ($revisi) {
+            $deadlineDate = trim($_POST['deadline_date'] ?? '');
+            $deadlineTime = trim($_POST['deadline_time'] ?? '');
+            $deadlineAt = $deadlineDate !== '' ? $deadlineDate . ' ' . ($deadlineTime ?: '23:59') . ':00' : null;
+            if ($active && $active['status'] === 'not_revised_yet') {
+                $upd = $this->pdo->prepare('UPDATE dataset_revisions SET note = ?, deadline_at = ?, requested_by = ?, updated_at = NOW() WHERE id = ?');
+                $upd->execute([$note, $deadlineAt, $userId, $active['id']]);
+            } else {
+                $revModel->create([
+                    'dataset_id' => $id,
+                    'requested_by' => $userId,
+                    'note' => $note,
+                    'deadline_at' => $deadlineAt,
+                    'status' => 'not_revised_yet'
+                ]);
+            }
+            $log->create($userId, 'dataset_revise', "dataset:$id\nstatus:$stage\n$note");
+        } else {
+            $log->create($userId, 'dataset_status', "dataset:$id\nstatus:$stage");
+        }
+        header('Location: ' . $back . '&ok=1');
+        exit;
+    }
     public function submitRevision()
     {
         if (!isset($_SESSION['user']['role']) || !in_array(strtolower(trim($_SESSION['user']['role'])), ['produsen', 'produsen_data'])) {

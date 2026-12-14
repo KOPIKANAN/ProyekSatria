@@ -224,7 +224,23 @@ try {
                 $pdo->exec($c['ddl']);
             }
         }
-        
+                $checkSiklus = $pdo->prepare("SELECT COUNT(*) AS c FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'datasets' AND COLUMN_NAME = 'status_siklus'");
+        $checkSiklus->execute([DB_NAME]);
+        $rowSk = $checkSiklus->fetch();
+        if (intval($rowSk['c'] ?? 0) === 0) {
+            // Siklus status verifikasi: diunggah -> proses peninjauan -> proses verifikasi
+            // -> (proses peninjauan kembali) -> sukses.
+            $pdo->exec("ALTER TABLE datasets
+                ADD COLUMN status_siklus ENUM('diunggah','proses_peninjauan','proses_verifikasi','proses_peninjauan_kembali','sukses') NOT NULL DEFAULT 'diunggah',
+                ADD COLUMN diunggah_at DATETIME NULL,
+                ADD COLUMN peninjauan_at DATETIME NULL,
+                ADD COLUMN verifikasi_at DATETIME NULL,
+                ADD COLUMN peninjauan_kembali_at DATETIME NULL,
+                ADD COLUMN sukses_at DATETIME NULL");
+            $pdo->exec("UPDATE datasets SET diunggah_at = created_at");
+            $pdo->exec("UPDATE datasets SET status_siklus = 'sukses', sukses_at = COALESCE(updated_at, created_at) WHERE status IN ('approved','published')");
+            $pdo->exec("UPDATE datasets SET status_siklus = 'proses_verifikasi' WHERE status IN ('waiting_for_revision','revised')");
+        }
         $pdo->exec("CREATE TABLE IF NOT EXISTS dataset_metrics (
             id INT AUTO_INCREMENT PRIMARY KEY,
             dataset_id INT NOT NULL,

@@ -654,13 +654,14 @@ switch ($route) {
     case 'approvals':
         checkRoles(['super_admin', 'verifikator']);
         $controller = new DatasetController($pdo);
+        $action = isset($_GET['action']) ? $_GET['action'] : '';
         if ($method === 'POST') {
-            $action = isset($_GET['action']) ? $_GET['action'] : '';
-            if ($action === 'approve') $controller->approve();
-            elseif ($action === 'revise') $controller->revise();
+            // Tombol Setujui/Revisi di daftar sudah diganti ubah status di halaman detail (update_status).
+            if ($action === 'update_status') $controller->updateStatus();
             else echo $controller->approvals();
         } else {
-            echo $controller->approvals();
+            if ($action === 'show') echo $controller->approvalDetail();
+            else echo $controller->approvals();
         }
         break;
     case 'revisions':
