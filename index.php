@@ -1,5 +1,10 @@
 <?php
 session_start();
+
+// Token CSRF khusus formulir permohonan unduhan katalog publik.
+if (empty($_SESSION['download_request_csrf'])) {
+    $_SESSION['download_request_csrf'] = bin2hex(random_bytes(32));
+}
 require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/db.php';
@@ -147,6 +152,16 @@ switch ($route) {
     case 'catalog':
         $controller = new DashboardController($pdo);
         echo $controller->catalog();
+        break;
+    case 'download_request':
+        if ($method !== 'POST') {
+            http_response_code(405);
+            header('Allow: POST');
+            echo 'Method Not Allowed';
+            break;
+        }
+        $controller = new DownloadRequestController($pdo);
+        $controller->handle();
         break;
     case 'feedbacks':
         checkRoles(['super_admin', 'verifikator', 'produsen_data', 'produsen', 'pimpinan']);
