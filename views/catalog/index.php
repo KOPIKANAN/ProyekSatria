@@ -294,7 +294,12 @@ foreach ($grouped as $lingkup => $titles) {
 
         <div class="modal-body">
 
+          <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['download_request_csrf'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
           <input type="hidden" name="dataset_id" id="downloadDatasetId">
+          <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;">
+            <label for="downloadWebsite">Jangan isi kolom ini</label>
+            <input type="text" id="downloadWebsite" name="website" tabindex="-1" autocomplete="off">
+          </div>
 
           <div class="alert alert-info small">
             Data yang Anda isi digunakan untuk pencatatan permohonan
@@ -322,9 +327,9 @@ foreach ($grouped as $lingkup => $titles) {
           </div>
 
           <div class="mb-3">
-            <label class="form-label">Email (Opsional)</label>
+            <label class="form-label">Email <span class="text-danger">*</span></label>
             <input type="email" name="email" class="form-control"
-                   maxlength="150" placeholder="nama@email.com">
+                   maxlength="150" required autocomplete="email" placeholder="nama@email.com">
           </div>
 
           <hr>
