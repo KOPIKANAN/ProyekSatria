@@ -144,7 +144,7 @@
               </div>
               <div class="col-md-5">
                 <label class="form-label">Jumlah untuk Data Cepat</label>
-                <input type="number" name="metric_value[]" class="form-control" min="0">
+                <input type="number" name="metric_value[]" class="form-control" min="0" step="any" placeholder="Contoh: 3,91">
               </div>
               <div class="col-md-2">
                 <button type="button" class="btn btn-outline-danger w-100" onclick="removeMetricRow(this)">Hapus</button>
@@ -182,7 +182,7 @@
               </div>
               <div class="col-md-5">
                 <label class="form-label">Jumlah untuk Data Cepat</label>
-                <input type="number" name="metric_value[]" class="form-control" min="0">
+                <input type="number" name="metric_value[]" class="form-control" min="0" step="any" placeholder="Contoh: 3,91">
               </div>
               <div class="col-md-2">
                 <button type="button" class="btn btn-outline-danger w-100" onclick="removeMetricRow(this)">Hapus</button>

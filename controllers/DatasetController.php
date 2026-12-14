@@ -83,7 +83,7 @@ class DatasetController extends BaseController
     
     
     
-    private function canManageDataset($dataset)
+    public function canManageDataset($dataset)
     {
         $role = strtolower(trim($_SESSION['user']['role'] ?? ''));
         if ($role === 'super_admin') return true;
@@ -379,61 +379,86 @@ class DatasetController extends BaseController
     
     
     
-    private function parseMetricPairs($post, $files = [])
+    private function parseMetricPairs()
     {
-        $types = $post['metric_type'] ?? [];
-        $newLabels = $post['metric_type_new'] ?? [];
-        $values = $post['metric_value'] ?? [];
-        // Field ikon jenis Data Cepat baru: sama seperti form "Tambah Data
-        // Cepat Baru" di halaman Kelola Data Cepat (dashboard_metrics), yaitu
-        // pilihan sumber ikon (builtin/upload) per baris.
-        $iconSources = $post['metric_icon_source'] ?? [];
-        $iconBuiltins = $post['metric_icon_builtin'] ?? [];
+        $types = $_POST['metric_type'] ?? [];
+        $newTypes = $_POST['metric_type_new'] ?? [];
+        $values = $_POST['metric_value'] ?? [];
+        $iconSources = $_POST['metric_icon_source'] ?? [];
+        $iconBuiltins = $_POST['metric_icon_builtin'] ?? [];
+        $iconFiles = $_FILES['metric_icon_file'] ?? null;
+
         if (!is_array($types)) $types = [$types];
-        if (!is_array($newLabels)) $newLabels = [$newLabels];
+        if (!is_array($newTypes)) $newTypes = [$newTypes];
         if (!is_array($values)) $values = [$values];
         if (!is_array($iconSources)) $iconSources = [$iconSources];
         if (!is_array($iconBuiltins)) $iconBuiltins = [$iconBuiltins];
-        $validTypes = Dataset::dashboardMetricOptions();
-        $pairs = [];
-        foreach ($types as $i => $t) {
-            $t = trim((string)$t);
-            if ($t === '') continue;
-            // "__new__" berarti pengguna mengetik nama jenis Data Cepat baru
-            // di kolom teks pendamping (metric_type_new[]); daftarkan dulu
-            // sebagai jenis custom, baru pakai key hasilnya. Ikonnya diolah
-            // lewat Dataset::resolveMetricIconInput() yang sama dengan yang
-            // dipakai halaman Kelola Data Cepat, supaya perilakunya sama.
+
+        $allowed = array_keys(Dataset::dashboardMetricOptions());
+        $byType = [];
+        $iconErrors = [];
+        $count = max(count($types), count($values));
+
+        for ($i = 0; $i < $count; $i++) {
+            $t = trim((string)($types[$i] ?? ''));
+            $vRaw = trim((string)($values[$i] ?? ''));
+
+            // Normalisasi koma menjadi titik (misal "3,91" -> "3.91")
+            $vNormalized = str_replace(',', '.', $vRaw);
+
+            if ($t === '' || $vNormalized === '' || !is_numeric($vNormalized)) continue;
+
             if ($t === '__new__') {
-                $label = trim((string)($newLabels[$i] ?? ''));
-                if ($label === '') continue;
-                $uploadedFile = null;
-                if (isset($files['metric_icon_file']['name'][$i]) && $files['metric_icon_file']['error'][$i] !== UPLOAD_ERR_NO_FILE) {
-                    $uploadedFile = [
-                        'name' => $files['metric_icon_file']['name'][$i],
-                        'type' => $files['metric_icon_file']['type'][$i] ?? '',
-                        'tmp_name' => $files['metric_icon_file']['tmp_name'][$i],
-                        'error' => $files['metric_icon_file']['error'][$i],
-                        'size' => $files['metric_icon_file']['size'][$i] ?? 0,
+                $newLabel = trim((string)($newTypes[$i] ?? ''));
+                if ($newLabel === '') continue;
+
+                $uploadedIcon = null;
+                if (is_array($iconFiles) && isset($iconFiles['name'][$i])) {
+                    $uploadedIcon = [
+                        'name'     => $iconFiles['name'][$i],
+                        'type'     => $iconFiles['type'][$i] ?? '',
+                        'tmp_name' => $iconFiles['tmp_name'][$i] ?? '',
+                        'error'    => $iconFiles['error'][$i] ?? UPLOAD_ERR_NO_FILE,
+                        'size'     => $iconFiles['size'][$i] ?? 0,
                     ];
                 }
-                $iconResult = Dataset::resolveMetricIconInput($iconSources[$i] ?? 'builtin', $iconBuiltins[$i] ?? '', $uploadedFile);
-                // Bagian "Data Cepat" ini cuma pelengkap di form dataset yang
-                // sudah besar; kalau ikonnya gagal (mis. upload bermasalah),
-                // jangan sampai gagalkan penyimpanan dataset -- fallback ke
-                // ikon bawaan saja, cukup dicatat di log untuk ditelusuri.
-                if ($iconResult['error']) {
-                    error_log('parseMetricPairs: gagal olah ikon Data Cepat baru "' . $label . '": ' . $iconResult['error']);
+                $iconRes = Dataset::resolveMetricIconInput(
+                    $iconSources[$i] ?? 'builtin',
+                    $iconBuiltins[$i] ?? 'bi-graph-up',
+                    $uploadedIcon
+                );
+                if (!empty($iconRes['error'])) {
+                    $iconErrors[] = $newLabel . ': ' . $iconRes['error'];
                 }
-                $t = Dataset::addCustomMetricType($label, $iconResult['icon'], null, $iconResult['icon_type']);
-                if (!$t) continue;
-                $validTypes = Dataset::dashboardMetricOptions();
-            } elseif (!array_key_exists($t, $validTypes)) {
-                continue;
+
+                $createdKey = Dataset::addCustomMetricType(
+                    $newLabel,
+                    $iconRes['icon'],
+                    null,
+                    $iconRes['icon_type']
+                );
+                if (!$createdKey) continue;
+                $t = $createdKey;
+                if (!in_array($t, $allowed, true)) $allowed[] = $t;
             }
-            $vRaw = trim((string)($values[$i] ?? ''));
-            if ($vRaw === '') continue;
-            $pairs[] = ['metric_type' => $t, 'metric_value' => intval($vRaw)];
+
+            if (!in_array($t, $allowed, true)) continue;
+
+            // Gunakan floatval (bukan intval) agar angka desimal tetap utuh
+            $v = round(floatval($vNormalized), 4);
+            if ($v < 0) continue;
+
+            if (!isset($byType[$t])) $byType[$t] = 0.0;
+            $byType[$t] = round($byType[$t] + $v, 4);
+        }
+
+        if (!empty($iconErrors)) {
+            $_SESSION['flash_warning'] = 'Jenis Data Cepat baru berhasil dibuat dengan ikon bawaan karena: ' . implode('; ', $iconErrors);
+        }
+
+        $pairs = [];
+        foreach ($byType as $t => $v) {
+            $pairs[] = ['metric_type' => $t, 'metric_value' => $v];
         }
         return $pairs;
     }

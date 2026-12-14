@@ -35,7 +35,8 @@
         "hki",
         "kebijakan",
         "perangkat_lunak",
-        "anak_magang"
+        "indeks_inovasi_daerah",
+        "total_indeks_daya_saing_daerah"
     ],
     "dashboard_metric_known_keys": [
         "riset",
@@ -45,6 +46,8 @@
         "hki",
         "kebijakan",
         "perangkat_lunak",
+        "indeks_inovasi_daerah",
+        "total_indeks_daya_saing_daerah",
         "anak_magang"
     ],
     "koordinator_signers": {
@@ -67,5 +70,16 @@
             }
         ]
     },
-    "dashboard_metric_types_custom": []
+    "dashboard_metric_types_custom": {
+        "indeks_inovasi_daerah": {
+            "label": "Indeks Inovasi Daerah",
+            "icon": "bi-graph-up",
+            "icon_type": "bootstrap"
+        },
+        "total_indeks_daya_saing_daerah": {
+            "label": "Total Indeks Daya Saing Daerah",
+            "icon": "bi-graph-up",
+            "icon_type": "bootstrap"
+        }
+    }
 }

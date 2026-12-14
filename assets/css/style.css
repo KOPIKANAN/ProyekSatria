@@ -1,5 +1,3 @@
-
-
 :root {
   
   --brand-primary: #0a2540;
@@ -683,6 +681,9 @@ select:focus-visible {
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
   color: var(--text-body);
 }
+
+/* Sisakan ruang untuk panah dropdown (padding shorthand di atas menimpa bawaan Bootstrap) */
+.form-select { padding-right: 2.25rem; }
 
 .form-control:focus, .form-select:focus {
   border-color: var(--brand-accent);

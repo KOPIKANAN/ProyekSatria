@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 07 Des 2026 pada 06.42
+-- Waktu pembuatan: 10 Des 2026 pada 03.42
 -- Versi server: 10.4.32-MariaDB
 -- Versi PHP: 8.2.12
 
@@ -69,7 +69,7 @@ INSERT INTO `datasets` (`id`, `title`, `category`, `description`, `year`, `agenc
 (16, 'Jumlah Peneliti Berdasarkan Jenjang Jabatan', 'Sekretariat', 'Dataset Jumlah Peneliti Berdasarkan Jenjang Jabatan merupakan kumpulan data yang memuat informasi mengenai jumlah sumber daya manusia peneliti yang diklasifikasikan berdasarkan jenjang jabatan fungsionalnya. Dataset ini bertujuan untuk memberikan gambaran mengenai komposisi dan distribusi peneliti pada setiap tingkat jabatan fungsional di lingkungan Badan Riset dan Inovasi Daerah Provinsi Jawa Timur.\r\nInformasi dalam dataset ini mencakup jenjang jabatan fungsional peneliti serta jumlah peneliti pada masing-masing jenjang jabatan, seperti Peneliti Ahli Pertama, Peneliti Ahli Muda, Peneliti Ahli Madya, dan Peneliti Ahli Utama. Data tersebut dapat digunakan sebagai dasar dalam perencanaan kebutuhan sumber daya manusia, pengembangan kapasitas peneliti, serta penguatan ekosistem riset dan inovasi di daerah.\r\nDengan adanya dataset ini, diharapkan pengelolaan data sumber daya manusia bidang riset dapat dilakukan secara lebih terstruktur dan transparan, serta dapat mendukung perencanaan dan pengambilan keputusan yang berkaitan dengan pengembangan kapasitas penelitian di lingkungan Pemerintah Provinsi Jawa Timur.', 2025, 'BRIDA Jatim', 'Sub Bagian Umum dan Kepegawaian', 'Jawa Timur', '1784164934_DATASET-BRIDA-KEPEGAWAIAN-02-2025.csv', '1783924085_BRIDA-KEPEGAWAIAN-02-2025_JUMLAH_PENELITI_BERDASARKAN_PANGKAT_GOLONGAN.doc', '1787127027_BRIDA-KEPEGAWAIAN-02-2025_JUMLAH_PENELITI_BERDASARKAN_JENJANG_JABATAN.pdf', 6, NULL, '2026-07-13 06:28:05', NULL, 'waiting_for_verification', NULL, 'Tahunan', 2025, 'BRIDA Jatim', 'Tahunan', '2026-01-15', 'Dataset Jumlah Peneliti Berdasarkan Jenjang Jabatan merupakan kumpulan data yang memuat informasi mengenai jumlah sumber daya manusia peneliti yang diklasifikasikan berdasarkan jenjang jabatan fungsionalnya. Dataset ini bertujuan untuk memberikan gambaran mengenai komposisi dan distribusi peneliti pada setiap tingkat jabatan fungsional di lingkungan Badan Riset dan Inovasi Daerah Provinsi Jawa Timur.\r\nInformasi dalam dataset ini mencakup jenjang jabatan fungsional peneliti serta jumlah peneliti pada masing-masing jenjang jabatan, seperti Peneliti Ahli Pertama, Peneliti Ahli Muda, Peneliti Ahli Madya, dan Peneliti Ahli Utama. Data tersebut dapat digunakan sebagai dasar dalam perencanaan kebutuhan sumber daya manusia, pengembangan kapasitas peneliti, serta penguatan ekosistem riset dan inovasi di daerah.\r\nDengan adanya dataset ini, diharapkan pengelolaan data sumber daya manusia bidang riset dapat dilakukan secara lebih terstruktur dan transparan, serta dapat mendukung perencanaan dan pengambilan keputusan yang berkaitan dengan pengembangan kapasitas penelitian di lingkungan Pemerintah Provinsi Jawa Timur.', NULL, NULL),
 (19, 'Policy Brief', 'Litbangjirap', 'Dataset Naskah Kebijakan merupakan kumpulan data yang memuat informasi mengenai dokumen kajian atau rekomendasi kebijakan yang dihasilkan dari kegiatan riset, analisis, atau kajian strategis yang dilakukan oleh Badan Riset dan Inovasi Daerah maupun pihak terkait. Dataset ini bertujuan untuk menyediakan informasi yang terstruktur mengenai berbagai naskah kebijakan yang dapat digunakan sebagai referensi dalam proses perumusan kebijakan, pengambilan keputusan, serta penyusunan program pembangunan daerah.\r\nInformasi yang terdapat dalam dataset ini meliputi judul naskah kebijakan yang menggambarkan topik atau isu strategis yang dikaji serta jenis naskah yang menunjukkan bentuk dokumen kebijakan, seperti policy brief, policy paper, atau rekomendasi kebijakan. Dengan adanya dataset ini, diharapkan pengelolaan dan pemanfaatan dokumen kebijakan dapat dilakukan secara lebih sistematis, transparan, dan mudah diakses oleh pemangku kepentingan yang membutuhkan.\r\nDataset Naskah Kebijakan juga mendukung penguatan tata kelola pengetahuan serta optimalisasi pemanfaatan hasil riset dan inovasi dalam proses penyusunan kebijakan berbasis bukti (evidence-based policy) di lingkungan pemerintah daerah.', 2025, 'BRIDA Jatim', 'LITBANGJIRAP', 'Jawa Timur', '1784166093_DATASET-BRIDA-LITBANGJIRAP-02-2025.csv', '1783924540_BRIDA-LITBANGJIRAP-02-2025_NASKAH_KEBIJAKAN.doc', '1787127353_BRIDA-LITBANGJIRAP-02-2025_NASKAH_KEBIJAKAN.pdf', 10, NULL, '2026-07-13 06:35:40', NULL, 'waiting_for_verification', NULL, 'Tahunan', 2025, 'BRIDA Jatim', 'Tahunan', '2026-01-15', 'Dataset Naskah Kebijakan merupakan kumpulan data yang memuat informasi mengenai dokumen kajian atau rekomendasi kebijakan yang dihasilkan dari kegiatan riset, analisis, atau kajian strategis yang dilakukan oleh Badan Riset dan Inovasi Daerah maupun pihak terkait. Dataset ini bertujuan untuk menyediakan informasi yang terstruktur mengenai berbagai naskah kebijakan yang dapat digunakan sebagai referensi dalam proses perumusan kebijakan, pengambilan keputusan, serta penyusunan program pembangunan daerah.\r\nInformasi yang terdapat dalam dataset ini meliputi judul naskah kebijakan yang menggambarkan topik atau isu strategis yang dikaji serta jenis naskah yang menunjukkan bentuk dokumen kebijakan, seperti policy brief, policy paper, atau rekomendasi kebijakan. Dengan adanya dataset ini, diharapkan pengelolaan dan pemanfaatan dokumen kebijakan dapat dilakukan secara lebih sistematis, transparan, dan mudah diakses oleh pemangku kepentingan yang membutuhkan.\r\nDataset Naskah Kebijakan juga mendukung penguatan tata kelola pengetahuan serta optimalisasi pemanfaatan hasil riset dan inovasi dalam proses penyusunan kebijakan berbasis bukti (evidence-based policy) di lingkungan pemerintah daerah.', 'kebijakan', 10),
 (20, 'Daftar Hasil Riset Yang Dilakukan', 'Litbangjirap', 'Dataset Daftar Hasil Riset yang Dilakukan merupakan kumpulan data yang memuat informasi mengenai kegiatan penelitian atau kajian yang telah dilaksanakan oleh Badan Riset dan Inovasi Daerah Provinsi Jawa Timur maupun hasil kolaborasi dengan perangkat daerah, perguruan tinggi, lembaga penelitian, serta mitra terkait lainnya. Dataset ini bertujuan untuk mendokumentasikan berbagai kegiatan riset yang telah dilakukan sehingga dapat menjadi sumber informasi dan referensi dalam pengembangan kebijakan maupun perencanaan program pembangunan daerah.\r\nDataset ini memuat informasi dasar terkait hasil riset, seperti judul riset, tahun pelaksanaan, pelaksana kegiatan, serta ringkasan hasil penelitian. Informasi tersebut disusun secara terstruktur agar memudahkan proses penelusuran, pengelolaan, dan pemanfaatan data oleh pemangku kepentingan.\r\nDengan adanya dataset ini, diharapkan pengelolaan data hasil penelitian dapat dilakukan secara lebih sistematis, transparan, dan terdokumentasi dengan baik. Selain itu, dataset ini juga mendukung penguatan tata kelola data riset dan inovasi serta mendorong pemanfaatan hasil penelitian sebagai dasar dalam pengambilan keputusan dan penyusunan kebijakan berbasis bukti di lingkungan Pemerintah Provinsi Jawa Timur.', 2025, 'BRIDA Jatim', 'LITBANGJIRAP', 'Jawa Timur', '1784166071_DATASET-BRIDA-LITBANGJIRAP-01-2025.csv', '1783924653_BRIDA-LITBANGJIRAP-01-2025_DAFTAR_HASIL_RISET_YANG_DILAKUKAN.doc', '1787127309_BRIDA-LITBANGJIRAP-01-2025_Daftar_Hasil_Riset_Yang_Dilakukan.pdf', 10, NULL, '2026-07-13 06:37:33', NULL, 'waiting_for_verification', NULL, 'Tahunan', 2025, 'BRIDA Jatim', 'Tahunan', '2026-01-15', 'Dataset Daftar Hasil Riset yang Dilakukan merupakan kumpulan data yang memuat informasi mengenai kegiatan penelitian atau kajian yang telah dilaksanakan oleh Badan Riset dan Inovasi Daerah Provinsi Jawa Timur maupun hasil kolaborasi dengan perangkat daerah, perguruan tinggi, lembaga penelitian, serta mitra terkait lainnya. Dataset ini bertujuan untuk mendokumentasikan berbagai kegiatan riset yang telah dilakukan sehingga dapat menjadi sumber informasi dan referensi dalam pengembangan kebijakan maupun perencanaan program pembangunan daerah.\r\nDataset ini memuat informasi dasar terkait hasil riset, seperti judul riset, tahun pelaksanaan, pelaksana kegiatan, serta ringkasan hasil penelitian. Informasi tersebut disusun secara terstruktur agar memudahkan proses penelusuran, pengelolaan, dan pemanfaatan data oleh pemangku kepentingan.\r\nDengan adanya dataset ini, diharapkan pengelolaan data hasil penelitian dapat dilakukan secara lebih sistematis, transparan, dan terdokumentasi dengan baik. Selain itu, dataset ini juga mendukung penguatan tata kelola data riset dan inovasi serta mendorong pemanfaatan hasil penelitian sebagai dasar dalam pengambilan keputusan dan penyusunan kebijakan berbasis bukti di lingkungan Pemerintah Provinsi Jawa Timur.', 'riset', 27),
-(21, 'Indeks Inovasi Daerah', 'Invensi Inovasi', 'Dataset Indeks Inovasi Daerah merupakan kumpulan data yang memuat informasi mengenai hasil pengukuran tingkat inovasi pada pemerintah daerah berdasarkan indikator-indikator yang telah ditetapkan dalam penilaian Indeks Inovasi Daerah. Dataset ini bertujuan untuk memberikan gambaran mengenai kinerja dan perkembangan inovasi yang dilakukan oleh pemerintah daerah dalam rangka meningkatkan kualitas pelayanan publik, tata kelola pemerintahan, serta daya saing daerah.\r\nInformasi yang terdapat dalam dataset ini mencakup data terkait nilai indeks inovasi, kategori atau predikat inovasi daerah, serta informasi wilayah dan tahun penilaian. Data tersebut digunakan untuk memantau perkembangan inovasi daerah dari waktu ke waktu serta menjadi dasar dalam perencanaan, evaluasi, dan pengambilan kebijakan terkait pengembangan inovasi di daerah.\r\nDengan adanya dataset ini, diharapkan pemantauan dan pengelolaan data inovasi daerah dapat dilakukan secara lebih sistematis, transparan, dan terukur. Selain itu, dataset ini juga mendukung upaya peningkatan budaya inovasi di lingkungan pemerintah daerah serta mendorong terciptanya pelayanan publik yang lebih efektif, efisien, dan berkualitas.', 2025, 'BRIDA Jatim', 'Invensi dan Inovasi', 'Surabaya, Jawa Timur', '1787130327_DATASET-BRIDA-INVENSIINOVASI-06-2025.csv', '1787130327_BRIDA-INVENSIINOVASI-06-2025_INDEKS_INOVASI_DAERAH.doc', '1787130327_BRIDA-INVENSIINOVASI-06-2025_INDEKS_INOVASI_DAERAH.pdf', 8, NULL, '2026-07-13 06:39:00', NULL, 'waiting_for_verification', NULL, 'Tahunan', 2025, 'BRIDA Jatim', 'Tahunan', '2026-01-15', 'Dataset Indeks Inovasi Daerah merupakan kumpulan data yang memuat informasi mengenai hasil pengukuran tingkat inovasi pada pemerintah daerah berdasarkan indikator-indikator yang telah ditetapkan dalam penilaian Indeks Inovasi Daerah. Dataset ini bertujuan untuk memberikan gambaran mengenai kinerja dan perkembangan inovasi yang dilakukan oleh pemerintah daerah dalam rangka meningkatkan kualitas pelayanan publik, tata kelola pemerintahan, serta daya saing daerah.\r\nInformasi yang terdapat dalam dataset ini mencakup data terkait nilai indeks inovasi, kategori atau predikat inovasi daerah, serta informasi wilayah dan tahun penilaian. Data tersebut digunakan untuk memantau perkembangan inovasi daerah dari waktu ke waktu serta menjadi dasar dalam perencanaan, evaluasi, dan pengambilan kebijakan terkait pengembangan inovasi di daerah.\r\nDengan adanya dataset ini, diharapkan pemantauan dan pengelolaan data inovasi daerah dapat dilakukan secara lebih sistematis, transparan, dan terukur. Selain itu, dataset ini juga mendukung upaya peningkatan budaya inovasi di lingkungan pemerintah daerah serta mendorong terciptanya pelayanan publik yang lebih efektif, efisien, dan berkualitas.', NULL, NULL),
+(21, 'Indeks Inovasi Daerah', 'Invensi Inovasi', 'Dataset Indeks Inovasi Daerah merupakan kumpulan data yang memuat informasi mengenai hasil pengukuran tingkat inovasi pada pemerintah daerah berdasarkan indikator-indikator yang telah ditetapkan dalam penilaian Indeks Inovasi Daerah. Dataset ini bertujuan untuk memberikan gambaran mengenai kinerja dan perkembangan inovasi yang dilakukan oleh pemerintah daerah dalam rangka meningkatkan kualitas pelayanan publik, tata kelola pemerintahan, serta daya saing daerah.\r\nInformasi yang terdapat dalam dataset ini mencakup data terkait nilai indeks inovasi, kategori atau predikat inovasi daerah, serta informasi wilayah dan tahun penilaian. Data tersebut digunakan untuk memantau perkembangan inovasi daerah dari waktu ke waktu serta menjadi dasar dalam perencanaan, evaluasi, dan pengambilan kebijakan terkait pengembangan inovasi di daerah.\r\nDengan adanya dataset ini, diharapkan pemantauan dan pengelolaan data inovasi daerah dapat dilakukan secara lebih sistematis, transparan, dan terukur. Selain itu, dataset ini juga mendukung upaya peningkatan budaya inovasi di lingkungan pemerintah daerah serta mendorong terciptanya pelayanan publik yang lebih efektif, efisien, dan berkualitas.', 2025, 'BRIDA Jatim', 'Invensi dan Inovasi', 'Surabaya, Jawa Timur', '1787130327_DATASET-BRIDA-INVENSIINOVASI-06-2025.csv', '1787130327_BRIDA-INVENSIINOVASI-06-2025_INDEKS_INOVASI_DAERAH.doc', '1787130327_BRIDA-INVENSIINOVASI-06-2025_INDEKS_INOVASI_DAERAH.pdf', 8, 'sekretariat', '2026-07-13 06:39:00', NULL, 'waiting_for_verification', NULL, 'Tahunan', 2025, 'BRIDA Jatim', 'Tahunan', '2026-01-15', 'Dataset Indeks Inovasi Daerah merupakan kumpulan data yang memuat informasi mengenai hasil pengukuran tingkat inovasi pada pemerintah daerah berdasarkan indikator-indikator yang telah ditetapkan dalam penilaian Indeks Inovasi Daerah. Dataset ini bertujuan untuk memberikan gambaran mengenai kinerja dan perkembangan inovasi yang dilakukan oleh pemerintah daerah dalam rangka meningkatkan kualitas pelayanan publik, tata kelola pemerintahan, serta daya saing daerah.\r\nInformasi yang terdapat dalam dataset ini mencakup data terkait nilai indeks inovasi, kategori atau predikat inovasi daerah, serta informasi wilayah dan tahun penilaian. Data tersebut digunakan untuk memantau perkembangan inovasi daerah dari waktu ke waktu serta menjadi dasar dalam perencanaan, evaluasi, dan pengambilan kebijakan terkait pengembangan inovasi di daerah.\r\nDengan adanya dataset ini, diharapkan pemantauan dan pengelolaan data inovasi daerah dapat dilakukan secara lebih sistematis, transparan, dan terukur. Selain itu, dataset ini juga mendukung upaya peningkatan budaya inovasi di lingkungan pemerintah daerah serta mendorong terciptanya pelayanan publik yang lebih efektif, efisien, dan berkualitas.', NULL, NULL),
 (22, 'Daftar Publikasi Ilmiah', 'Litbangjirap', 'Dataset Publikasi Jurnal merupakan kumpulan data yang memuat informasi mengenai karya ilmiah hasil penelitian yang telah dipublikasikan dalam jurnal ilmiah. Dataset ini bertujuan untuk mendokumentasikan serta menyediakan informasi terkait hasil penelitian yang telah dipublikasikan sehingga dapat dimanfaatkan sebagai sumber referensi ilmiah, bahan pengembangan penelitian lanjutan, serta pendukung penyusunan kebijakan berbasis bukti.\r\nInformasi yang terdapat dalam dataset ini mencakup data terkait judul artikel, nama penulis, nama jurnal, tahun publikasi, serta informasi lain yang berkaitan dengan publikasi ilmiah. Data tersebut disusun secara terstruktur untuk memudahkan proses pengelolaan, pencarian, dan pemanfaatan karya ilmiah oleh peneliti, akademisi, maupun pemangku kepentingan lainnya.\r\nDengan adanya dataset ini, diharapkan pengelolaan dan dokumentasi publikasi ilmiah dapat dilakukan secara lebih sistematis dan mudah diakses. Selain itu, dataset ini juga mendukung penguatan diseminasi hasil penelitian serta peningkatan pemanfaatan karya ilmiah dalam pengembangan ilmu pengetahuan, teknologi, dan kebijakan di lingkungan Pemerintah Provinsi Jawa Timur.', 2025, 'BRIDA Jatim', 'Invensi dan Inovasi', 'Jawa Timur', '1787130770_DATASET-BRIDA-INVENSIINOVASI-09-2025.csv', '1787130770_BRIDA-INVENSIINOVASI-09-2025_Daftar_Publikasi_Ilmiah.doc', '1787130770_BRIDA-INVENSIINOVASI-09-2025_Daftar_Publikasi_Ilmiah.pdf', 8, NULL, '2026-07-13 06:40:04', NULL, 'waiting_for_verification', NULL, 'Tahunan', 2025, 'BRIDA Jatim', 'Tahunan', '2026-01-15', 'Dataset Publikasi Jurnal merupakan kumpulan data yang memuat informasi mengenai karya ilmiah hasil penelitian yang telah dipublikasikan dalam jurnal ilmiah. Dataset ini bertujuan untuk mendokumentasikan serta menyediakan informasi terkait hasil penelitian yang telah dipublikasikan sehingga dapat dimanfaatkan sebagai sumber referensi ilmiah, bahan pengembangan penelitian lanjutan, serta pendukung penyusunan kebijakan berbasis bukti.\r\nInformasi yang terdapat dalam dataset ini mencakup data terkait judul artikel, nama penulis, nama jurnal, tahun publikasi, serta informasi lain yang berkaitan dengan publikasi ilmiah. Data tersebut disusun secara terstruktur untuk memudahkan proses pengelolaan, pencarian, dan pemanfaatan karya ilmiah oleh peneliti, akademisi, maupun pemangku kepentingan lainnya.\r\nDengan adanya dataset ini, diharapkan pengelolaan dan dokumentasi publikasi ilmiah dapat dilakukan secara lebih sistematis dan mudah diakses. Selain itu, dataset ini juga mendukung penguatan diseminasi hasil penelitian serta peningkatan pemanfaatan karya ilmiah dalam pengembangan ilmu pengetahuan, teknologi, dan kebijakan di lingkungan Pemerintah Provinsi Jawa Timur.', 'publikasi', 8),
 (26, 'Perjanjian Kerjasama', 'Sekretariat', 'Dataset Perjanjian Kerja Sama memuat informasi mengenai kerja sama yang dilakukan oleh Badan Riset dan Inovasi Daerah (BRIDA) Provinsi Jawa Timur dengan berbagai mitra, seperti perguruan tinggi, lembaga penelitian, perangkat daerah, instansi pemerintah, maupun pihak swasta dalam bidang riset dan inovasi. Data dalam dataset ini mencakup informasi terkait nama mitra kerja sama, jenis kerja sama, ruang lingkup kegiatan, periode pelaksanaan, serta status pelaksanaan kerja sama. Dataset ini bertujuan untuk mendokumentasikan dan memantau pelaksanaan kolaborasi riset dan inovasi guna mendukung pengembangan ilmu pengetahuan, teknologi, dan inovasi daerah di Provinsi Jawa Timur.', 2025, 'BRIDA Jatim - Sungram', 'Tim Kerja Penyusunan Program dan Anggaran', 'Surabaya, Jawa Timur', '1787127206_DATASET-BRIDA-SUNGRAM-02-2025.csv', '1787127206_BRIDA-SUNGRAM-02-2025_Perjanjian_Kerjasama.doc', '1787127206_BRIDA-SUNGRAM-02-2025_Perjanjian_Kerjasama.pdf', 6, NULL, '2026-07-13 06:46:59', '2026-07-13 08:05:00', 'approved', NULL, 'Tahunan', 2025, 'BRIDA Jatim - Sungram', 'Tahunan', '2026-01-15', 'Dataset Perjanjian Kerja Sama memuat informasi mengenai kerja sama yang dilakukan oleh Badan Riset dan Inovasi Daerah (BRIDA) Provinsi Jawa Timur dengan berbagai mitra, seperti perguruan tinggi, lembaga penelitian, perangkat daerah, instansi pemerintah, maupun pihak swasta dalam bidang riset dan inovasi. Data dalam dataset ini mencakup informasi terkait nama mitra kerja sama, jenis kerja sama, ruang lingkup kegiatan, periode pelaksanaan, serta status pelaksanaan kerja sama. Dataset ini bertujuan untuk mendokumentasikan dan memantau pelaksanaan kolaborasi riset dan inovasi guna mendukung pengembangan ilmu pengetahuan, teknologi, dan inovasi daerah di Provinsi Jawa Timur.', 'kegiatan', 2),
 (27, 'Data Analis Kebijakan BRIDA Jawa Timur', 'Sekretariat', '---', 2026, 'BRIDA Jatim', 'Sub Bagian Umum dan Kepegawaian', 'Surabaya, Jawa Timur', '1784098739_DATASET-BRIDA-KEPEGAWAIAN-03-2026.csv', '1784098739_BRIDA-KEPEGAWAIAN-03-2026_DATA_ANALIS_KEBIJAKAN_BRIDA_PROVINSI_JAWA_TIMUR_TAHUN_2026.doc', '1787119578_BRIDA-KEPEGAWAIAN-03-2026_DATA_ANALIS_KEBIJAKAN_BRIDA_PROVINSI_JAWA_TIMUR_TAHUN_2026.pdf', 6, NULL, '2026-07-15 06:58:59', '2026-07-29 08:38:15', 'waiting_for_revision', NULL, 'Tahunan', 2026, 'BRIDA Jatim', 'Tahunan', '2026-07-15', '---', NULL, NULL),
@@ -161,6 +161,49 @@ INSERT INTO `dataset_files` (`id`, `dataset_id`, `file_path`, `created_at`) VALU
 (43, 39, '1787130621_DATASET-BRIDA-INVENSIINOVASI-09-2025.csv', '2026-08-19 09:10:21'),
 (44, 22, '1787130770_DATASET-BRIDA-INVENSIINOVASI-09-2025.csv', '2026-08-19 09:12:50'),
 (45, 40, '1787130962_DATASET-BRIDA-INVENSIINOVASI-10-2025.csv', '2026-08-19 09:16:02');
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `dataset_folders`
+--
+
+CREATE TABLE `dataset_folders` (
+  `id` int(11) NOT NULL,
+  `name` varchar(200) NOT NULL,
+  `category` varchar(100) NOT NULL,
+  `jenis` varchar(50) NOT NULL DEFAULT 'Data Statistik',
+  `columns` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `dataset_folders`
+--
+
+INSERT INTO `dataset_folders` (`id`, `name`, `category`, `jenis`, `columns`) VALUES
+(1, 'Policy Paper', 'Litbangjirap', 'Data Statistik', NULL),
+(2, 'Sosialisasi dan Diseminasi', 'Invensi Inovasi', 'Data Statistik', NULL),
+(3, 'Apresiasi Riset dan Inovasi', 'Invensi Inovasi', 'Data Statistik', NULL),
+(4, 'Perangkat Lunak', 'Invensi Inovasi', 'Data Statistik', NULL),
+(5, 'Jumlah Peneliti Berdasarkan Jenis Kelamin', 'Invensi Inovasi', 'Data Statistik', NULL),
+(6, 'Hak Kekayaan Intelektual', 'Invensi Inovasi', 'Data Statistik', NULL),
+(7, 'Jumlah Peneliti Berdasarkan Jenjang Jabatan', 'Sekretariat', 'Data Statistik', NULL),
+(8, 'Policy Brief', 'Litbangjirap', 'Data Statistik', NULL),
+(9, 'Daftar Hasil Riset Yang Dilakukan', 'Litbangjirap', 'Data Statistik', NULL),
+(10, 'Indeks Inovasi Daerah', 'Invensi Inovasi', 'Data Statistik', NULL),
+(11, 'Daftar Publikasi Ilmiah', 'Litbangjirap', 'Data Statistik', NULL),
+(12, 'Perjanjian Kerjasama', 'Sekretariat', 'Data Statistik', NULL),
+(13, 'Data Analis Kebijakan BRIDA Jawa Timur', 'Sekretariat', 'Data Statistik', NULL),
+(14, 'Anggaran Riset Jawa Timur', 'Sekretariat', 'Data Statistik', NULL),
+(15, 'Daftar Inovasi Daerah Dengan Kematangan Tinggi', 'Invensi Inovasi', 'Data Statistik', NULL),
+(16, 'Daftar Inovasi Daerah', 'Invensi Inovasi', 'Data Statistik', NULL),
+(17, 'Daftar Hasil Riset dan Inovasi Yang Daftarkan HKI', 'Invensi Inovasi', 'Data Statistik', NULL),
+(18, 'Daftar Publikasi pada Jurnal Ilmiah', 'Litbangjirap', 'Data Statistik', NULL),
+(19, 'Daftar Repositori Ilmiah', 'Invensi Inovasi', 'Data Statistik', NULL),
+(20, 'Daftar Inovasi yang dikirim dalam IGA', 'Invensi Inovasi', 'Data Statistik', NULL),
+(21, 'Daftar Rekomendasi Kebijakan yang Dimanfaatkan', 'Litbangjirap', 'Data Statistik', NULL),
+(22, 'Daftar Replikasi Inovasi BRIDA', 'Invensi Inovasi', 'Data Statistik', NULL),
+(23, 'Anak Magang', 'Sekretariat', 'Data Statistik', NULL);
 
 -- --------------------------------------------------------
 
@@ -416,7 +459,8 @@ INSERT INTO `dataset_metrics` (`id`, `dataset_id`, `metric_type`, `metric_value`
 (62, 9, 'perangkat_lunak', 2),
 (66, 37, 'inovasi', 653),
 (67, 22, 'publikasi', 8),
-(68, 45, 'anak_magang', 76);
+(68, 45, 'anak_magang', 76),
+(69, 21, 'indeks_inovasi_daerah', 9084);
 
 -- --------------------------------------------------------
 
@@ -479,6 +523,26 @@ INSERT INTO `dataset_pdfs` (`id`, `dataset_id`, `file_path`, `created_at`) VALUE
 (17, 39, '1787130621_BRIDA-INVENSIINOVASI-08-2025_Daftar_Publikasi_pada_Jurnal_Ilmiah.pdf', '2026-08-19 09:10:21'),
 (18, 22, '1787130770_BRIDA-INVENSIINOVASI-09-2025_Daftar_Publikasi_Ilmiah.pdf', '2026-08-19 09:12:50'),
 (19, 40, '1787130962_BRIDA-INVENSIINOVASI-10-2025_Daftar_Repositori_Ilmiah.pdf', '2026-08-19 09:16:02');
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `dataset_plans`
+--
+
+CREATE TABLE `dataset_plans` (
+  `id` int(11) NOT NULL,
+  `dataset_title` varchar(200) NOT NULL,
+  `category` varchar(100) NOT NULL,
+  `jenis` varchar(50) DEFAULT NULL,
+  `tahun` int(11) NOT NULL,
+  `answers` longtext NOT NULL,
+  `status` varchar(30) NOT NULL DEFAULT 'waiting_for_verification',
+  `revision_note` text DEFAULT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT NULL ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -555,15 +619,6 @@ CREATE TABLE `download_logs` (
   `user_id` int(11) DEFAULT NULL,
   `downloaded_at` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data untuk tabel `download_logs`
---
-
-INSERT INTO `download_logs` (`id`, `file_name`, `user_id`, `downloaded_at`) VALUES
-(1, '1787127420_BRIDA-LITBANGJIRAP-03-2025_RISET_KEBIJAKAN.pdf', 10, '2026-12-07 11:14:27'),
-(2, '1783924580_BRIDA-LITBANGJIRAP-03-2025_RISET_KEBIJAKAN.doc', 10, '2026-12-07 11:14:52'),
-(3, '1787127420_BRIDA-LITBANGJIRAP-03-2025_RISET_KEBIJAKAN.pdf', 10, '2026-12-07 11:14:54');
 
 -- --------------------------------------------------------
 
@@ -1276,22 +1331,38 @@ INSERT INTO `logs` (`id`, `user_id`, `action`, `details`, `created_at`) VALUES
 (583, 1, 'signature_update', 'Dicky Bayu Nur Rachman, S.I.P., Ramadhani Ahmad, Magang, Ga tau siapa dia pokoknya lah; Sekretariat: Dr. Cicilia Rita Juliana Martin, SKM. MM; Invensi dan Inovasi: ROSAN DASTIMI, S.Sos., M.M.; Penelitian, Pengembangan, Pengkajian, Penerapan: Dr. Ir. Wiwik Heny Winarsih, M.Si.', '2026-08-27 02:31:21'),
 (584, 1, 'signature_update', 'Dicky Bayu Nur Rachman, S.I.P., Dr. KH. Ramadhani Ahmad, S.Kom., M.Kom., LC., MA, Magang, Ga tau siapa dia pokoknya lah; Sekretariat: Dr. Cicilia Rita Juliana Martin, SKM. MM; Invensi dan Inovasi: ROSAN DASTIMI, S.Sos., M.M.; Penelitian, Pengembangan, Pengkajian, Penerapan: ', '2026-08-27 02:31:33'),
 (585, 1, 'signature_update', 'Dicky Bayu Nur Rachman, S.I.P., Dr. KH. Ramadhani Ahmad, S.Kom., M.Kom., LC., MA., Mahasiswa, Magang, Ga tau siapa dia pokoknya lah; Sekretariat: Dr. Cicilia Rita Juliana Martin, SKM. MM; Invensi dan Inovasi: ROSAN DASTIMI, S.Sos., M.M.; Penelitian, Pengembangan, Pengkajian, Penerapan: ', '2026-08-27 02:35:53'),
-(586, 1, 'login', 'admin@satria.local', '2026-12-07 01:53:44'),
-(587, 1, 'logout', '', '2026-12-07 02:36:18'),
-(588, 10, 'login', 'litbang@satria.local', '2026-12-07 02:36:40'),
-(589, 10, 'logout', '', '2026-12-07 02:37:45'),
-(590, 1, 'login', 'admin@satria.local', '2026-12-07 02:43:18'),
-(591, 1, 'logout', '', '2026-12-07 03:27:15'),
-(592, 1, 'login', 'admin@satria.local', '2026-12-07 03:27:25'),
-(593, 1, 'logout', '', '2026-12-07 03:27:35'),
-(594, 1, 'login', 'admin@satria.local', '2026-12-07 04:01:35'),
-(595, 1, 'logout', '', '2026-12-07 04:02:05'),
-(596, 1, 'login', 'admin@satria.local', '2026-12-07 04:08:06'),
-(597, 1, 'logout', '', '2026-12-07 04:09:08'),
-(598, 10, 'login', 'litbang@satria.local', '2026-12-07 04:09:19'),
-(599, 10, 'logout', '', '2026-12-07 04:15:24'),
-(600, 1, 'login', 'admin@satria.local', '2026-12-07 05:20:20'),
-(601, 1, 'signature_update', 'Dicky Bayu Nur Rachman, S.I.P., Dr. KH. Ramadhani Ahmad, S.Kom., M.Kom., LC., MA., Mahasiswa, Magang, Ga tau siapa dia pokoknya lah; Sekretariat: Dr. Cicilia Rita Juliana Martin, SKM. MM; Invensi dan Inovasi: ROSAN DASTIMI, S.Sos., M.M.', '2026-12-07 05:22:49');
+(586, 1, 'login', 'admin@satria.local', '2026-12-07 01:29:12'),
+(587, 1, 'logout', '', '2026-12-07 01:32:04'),
+(588, 1, 'login', 'admin@satria.local', '2026-12-07 01:32:37'),
+(589, 1, 'logout', '', '2026-12-07 01:38:13'),
+(590, 1, 'login', 'admin@satria.local', '2026-12-07 01:44:48'),
+(591, 1, 'logout', '', '2026-12-07 01:45:59'),
+(592, 1, 'login', 'admin@satria.local', '2026-12-07 01:46:10'),
+(593, 1, 'logout', '', '2026-12-07 01:46:23'),
+(594, 10, 'login', 'litbang@satria.local', '2026-12-07 01:46:29'),
+(595, 10, 'logout', '', '2026-12-07 01:46:58'),
+(596, 1, 'login', 'admin@satria.local', '2026-12-07 01:47:02'),
+(597, 1, 'logout', '', '2026-12-07 01:50:10'),
+(598, 5, 'login', 'verifikator@satria.local', '2026-12-07 01:50:27'),
+(599, 5, 'logout', '', '2026-12-07 02:02:49'),
+(600, 1, 'login', 'admin@satria.local', '2026-12-07 02:03:27'),
+(601, 1, 'login', 'admin@satria.local', '2026-12-07 02:19:31'),
+(602, 1, 'logout', '', '2026-12-07 03:50:21'),
+(603, 10, 'login', 'litbang@satria.local', '2026-12-07 03:50:29'),
+(604, 10, 'logout', '', '2026-12-07 04:18:28'),
+(605, 1, 'login', 'admin@satria.local', '2026-12-07 04:18:35'),
+(606, 1, 'login', 'admin@satria.local', '2026-12-07 05:48:35'),
+(607, 1, 'logout', '', '2026-12-07 07:05:47'),
+(608, 1, 'login', 'admin@satria.local', '2026-12-07 07:11:26'),
+(609, 1, 'login', 'admin@satria.local', '2026-12-08 03:41:11'),
+(610, 1, 'login', 'admin@satria.local', '2026-12-10 01:12:16'),
+(611, 1, 'logout', '', '2026-12-10 01:33:30'),
+(612, 10, 'login', 'litbang@satria.local', '2026-12-10 01:33:34'),
+(613, 10, 'logout', '', '2026-12-10 02:19:58'),
+(614, 1, 'login', 'admin@satria.local', '2026-12-10 02:20:23'),
+(615, 1, 'dataset_update', '21', '2026-12-10 02:25:02'),
+(616, 1, 'logout', '', '2026-12-10 02:29:43'),
+(617, 1, 'login', 'admin@satria.local', '2026-12-10 02:40:15');
 
 -- --------------------------------------------------------
 
@@ -1405,6 +1476,18 @@ CREATE TABLE `peneliti` (
   `institution` varchar(150) DEFAULT NULL,
   `field` varchar(100) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `plan_templates`
+--
+
+CREATE TABLE `plan_templates` (
+  `jenis` varchar(50) NOT NULL,
+  `sections` longtext NOT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -1856,18 +1939,6 @@ CREATE TABLE `site_visits` (
   `created_at` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data untuk tabel `site_visits`
---
-
-INSERT INTO `site_visits` (`id`, `visit_date`, `session_id`, `user_id`, `created_at`) VALUES
-(1, '2026-12-07', 'v8ik83nc91tunj1qd2pm6n19uh', NULL, '2026-12-07 11:00:50'),
-(6, '2026-12-07', 'kd5r6d6ja2tl6osvsr4sj30mhl', 1, '2026-12-07 11:01:35'),
-(38, '2026-12-07', 'jl3sfo6ugfpuf8pil4j7snno2c', 1, '2026-12-07 11:08:06'),
-(50, '2026-12-07', 'uv7brm0cfe6nn352l1ljrqjmlt', 10, '2026-12-07 11:09:19'),
-(89, '2026-12-07', 'fp1mu6roeep5hc1qsvbqvf0bkf', NULL, '2026-12-07 11:20:09'),
-(100, '2026-12-07', '41og1sh32ar2pq3p24jav3bg46', 1, '2026-12-07 12:20:20');
-
 -- --------------------------------------------------------
 
 --
@@ -1924,6 +1995,13 @@ ALTER TABLE `dataset_files`
   ADD KEY `fk_dataset_files_dataset` (`dataset_id`);
 
 --
+-- Indeks untuk tabel `dataset_folders`
+--
+ALTER TABLE `dataset_folders`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_folder` (`name`,`category`);
+
+--
 -- Indeks untuk tabel `dataset_metadata`
 --
 ALTER TABLE `dataset_metadata`
@@ -1952,6 +2030,14 @@ ALTER TABLE `dataset_notification_reads`
 ALTER TABLE `dataset_pdfs`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_dataset_pdfs_dataset` (`dataset_id`);
+
+--
+-- Indeks untuk tabel `dataset_plans`
+--
+ALTER TABLE `dataset_plans`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uniq_plan` (`dataset_title`,`category`,`tahun`),
+  ADD KEY `idx_status` (`status`);
 
 --
 -- Indeks untuk tabel `dataset_revisions`
@@ -2057,6 +2143,12 @@ ALTER TABLE `peneliti`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indeks untuk tabel `plan_templates`
+--
+ALTER TABLE `plan_templates`
+  ADD PRIMARY KEY (`jenis`);
+
+--
 -- Indeks untuk tabel `publikasi`
 --
 ALTER TABLE `publikasi`
@@ -2147,6 +2239,12 @@ ALTER TABLE `dataset_files`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
 
 --
+-- AUTO_INCREMENT untuk tabel `dataset_folders`
+--
+ALTER TABLE `dataset_folders`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=62;
+
+--
 -- AUTO_INCREMENT untuk tabel `dataset_metadata`
 --
 ALTER TABLE `dataset_metadata`
@@ -2156,7 +2254,7 @@ ALTER TABLE `dataset_metadata`
 -- AUTO_INCREMENT untuk tabel `dataset_metrics`
 --
 ALTER TABLE `dataset_metrics`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=69;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=70;
 
 --
 -- AUTO_INCREMENT untuk tabel `dataset_notification_reads`
@@ -2169,6 +2267,12 @@ ALTER TABLE `dataset_notification_reads`
 --
 ALTER TABLE `dataset_pdfs`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+
+--
+-- AUTO_INCREMENT untuk tabel `dataset_plans`
+--
+ALTER TABLE `dataset_plans`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT untuk tabel `dataset_revisions`
@@ -2192,7 +2296,7 @@ ALTER TABLE `document_deadlines`
 -- AUTO_INCREMENT untuk tabel `download_logs`
 --
 ALTER TABLE `download_logs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT untuk tabel `feedbacks`
@@ -2222,7 +2326,7 @@ ALTER TABLE `inovasi`
 -- AUTO_INCREMENT untuk tabel `kategori_dataset`
 --
 ALTER TABLE `kategori_dataset`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19099;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19867;
 
 --
 -- AUTO_INCREMENT untuk tabel `kegiatan`
@@ -2234,7 +2338,7 @@ ALTER TABLE `kegiatan`
 -- AUTO_INCREMENT untuk tabel `logs`
 --
 ALTER TABLE `logs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=602;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=618;
 
 --
 -- AUTO_INCREMENT untuk tabel `metadata`
@@ -2300,7 +2404,7 @@ ALTER TABLE `sicakab_triwulan`
 -- AUTO_INCREMENT untuk tabel `site_visits`
 --
 ALTER TABLE `site_visits`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=113;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT untuk tabel `users`
@@ -2439,3 +2543,15 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- Template CSV Pelaporan Data per jenis data (jalankan sekali)
+CREATE TABLE IF NOT EXISTS `csv_templates` (
+  `jenis` varchar(50) NOT NULL,
+  `columns` text NOT NULL,
+  `rows` longtext DEFAULT NULL,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`jenis`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Simpan isian tambahan formulir Pelaporan Data (jalankan sekali)
+ALTER TABLE `datasets` ADD COLUMN IF NOT EXISTS `report_answers` longtext DEFAULT NULL;

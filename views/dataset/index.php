@@ -80,6 +80,7 @@
                     <?php endif; ?>
                     <?php if ($themeManageable): ?>
                       <a class="btn btn-sm btn-outline-primary" href="index.php?route=dataset&action=years&title=<?php echo urlencode($themeTitle); ?>&category=<?php echo urlencode($categoryName); ?>&dataset_action=edit">Edit</a>
+                      <a class="btn btn-sm btn-outline-secondary" href="index.php?route=plan&title=<?php echo urlencode($themeTitle); ?>&category=<?php echo urlencode($categoryName); ?>"><i class="bi bi-journal-text me-1"></i>Perencanaan</a>
                       <form method="post" action="index.php?route=dataset&action=delete_theme" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus tema \'<?php echo htmlspecialchars($themeTitle, ENT_QUOTES); ?>\' beserta seluruh datanya?')">
                         <input type="hidden" name="title" value="<?php echo htmlspecialchars($themeTitle); ?>">
                         <input type="hidden" name="category" value="<?php echo htmlspecialchars($categoryName); ?>">
