@@ -9,6 +9,23 @@ require_once __DIR__ . '/middleware/auth.php';
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/config/db.php';
 
+// Catat kunjungan harian (1 kali per sesi per hari, abaikan request API)
+$currentRouteCheck = isset($_GET['route']) ? trim($_GET['route']) : 'home';
+if (strpos($currentRouteCheck, 'api/') !== 0 && session_id() !== '') {
+    try {
+        $visitStmt = $pdo->prepare(
+            "INSERT IGNORE INTO site_visits (visit_date, session_id, user_id, created_at)
+             VALUES (CURDATE(), ?, ?, NOW())"
+        );
+        $visitStmt->execute([
+            session_id(),
+            isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] : null
+        ]);
+    } catch (\Throwable $e) {
+        // Abaikan jika gagal agar halaman tetap tampil normal
+    }
+}
+
 spl_autoload_register(function ($class) {
     $paths = [
         __DIR__ . '/controllers/' . $class . '.php',
@@ -482,6 +499,16 @@ switch ($route) {
             'zip'  => 'application/zip',
         ];
         $mime = $mimeMap[$ext] ?? 'application/octet-stream';
+
+        // Catat log unduhan user internal/login
+        try {
+            $logStmt = $pdo->prepare('INSERT INTO download_logs (file_name, user_id, downloaded_at) VALUES (?, ?, NOW())');
+            $logStmt->execute([
+                basename($filePath),
+                isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] : null
+            ]);
+        } catch (\Throwable $e) {}
+
         header('Content-Type: ' . $mime);
         header('Content-Disposition: attachment; filename="' . basename($filePath) . '"');
         header('Content-Length: ' . filesize($filePath));
@@ -502,6 +529,16 @@ switch ($route) {
             echo 'Anda tidak memiliki akses untuk mengunduh data ini';
             break;
         }
+
+        // Catat log unduhan Word-to-PDF
+        try {
+            $logStmt = $pdo->prepare('INSERT INTO download_logs (file_name, user_id, downloaded_at) VALUES (?, ?, NOW())');
+            $logStmt->execute([
+                basename($filePath),
+                isset($_SESSION['user']['id']) ? (int)$_SESSION['user']['id'] : null
+            ]);
+        } catch (\Throwable $e) {}
+        
         $vendor = __DIR__ . '/vendor/autoload.php';
         if (file_exists($vendor)) { require_once $vendor; }
         $extDl = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
