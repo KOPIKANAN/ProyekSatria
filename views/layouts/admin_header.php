@@ -162,8 +162,8 @@ function linkActive($route, $actions = [])
           <a class="nav-link<?php echo linkActive('catalog'); ?>" href="index.php?route=catalog"><i class="bi bi-collection"></i>Katalog Data</a>
           <a class="nav-link<?php echo linkActive('users'); ?>" href="index.php?route=users"><i class="bi bi-people"></i>Manajemen User</a>
           <a class="nav-link<?php echo linkActive('guidebook'); ?>" href="index.php?route=guidebook"><i class="bi bi-file-earmark-pdf"></i>Guide Book</a>
-          <!-- TAMBAHAN KELOLA POLICY BRIEF (Khusus Admin) -->
-          <a class="nav-link<?php echo linkActive('policy-brief-admin'); ?>" href="index.php?route=policy-brief-admin"><i class="bi bi-journal-richtext"></i>Kelola Policy Brief</a>
+          <!-- TAMBAHAN KELOLA PUBLIKASI RISET DAN INOVASI (Khusus Admin) -->
+          <a class="nav-link<?php echo linkActive('policy-brief-admin'); ?>" href="index.php?route=policy-brief-admin"><i class="bi bi-journal-richtext"></i>Kelola Publikasi Riset dan Inovasi</a>
           <a class="nav-link<?php echo linkActive('tanda-tangan'); ?>" href="index.php?route=tanda-tangan"><i class="bi bi-pen"></i>Tanda Tangan</a>
           <a class="nav-link<?php echo linkActive('pesan-masuk'); ?>" href="index.php?route=pesan-masuk"><i class="bi bi-envelope"></i>Pesan Masuk</a>
           <a class="nav-link<?php echo linkActive('logs'); ?>" href="index.php?route=logs"><i class="bi bi-clipboard-check"></i>Log Aktivitas</a>

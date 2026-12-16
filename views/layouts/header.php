@@ -48,8 +48,8 @@ $role = $roleRaw ? strtolower(trim($roleRaw)) : null;
           <li class="nav-item"><a class="nav-link" href="index.php?route=about"><i class="bi bi-info-circle me-1"></i>Tentang</a></li>
           <li class="nav-item"><a class="nav-link" href="index.php?route=dashboard"><i class="bi bi-graph-up-arrow me-1"></i>Dashboard</a></li>
           <li class="nav-item"><a class="nav-link" href="index.php?route=catalog"><i class="bi bi-collection me-1"></i>Katalog Data</a></li>
-          <li class="nav-item"><a class="nav-link" href="index.php?route=contact"><i class="bi bi-envelope me-1"></i>Kontak</a></li>
           <li class="nav-item"><a class="nav-link" href="index.php?route=policy-brief"><i class="bi bi-journal-richtext me-1"></i>Policy Brief</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.php?route=contact"><i class="bi bi-envelope me-1"></i>Kontak</a></li>
           <?php if ($isLogged && ($role === 'super_admin' || in_array($role, ['produsen_data', 'produsen']))): ?>
             <li class="nav-item"><a class="nav-link" href="index.php?route=dataset"><i class="bi bi-database me-1"></i>Manajemen Dataset</a></li>
           <?php endif; ?>
