@@ -73,7 +73,7 @@ class PlanController extends BaseController
         $p = $this->plan->findById(intval($_GET['id'] ?? 0));
         if (!$p) $this->back('index.php?route=dataset', 'Perencanaan tidak ditemukan', 'error_msg');
         return $this->render('dataset/plan_show', ['p' => $p, 'answers' => json_decode($p['answers'], true) ?: [],
-            'canVerify' => in_array($this->role(), ['super_admin', 'verifikator'], true)]);
+            'canVerify' => ($this->role() === 'verifikator')]);
     }
 
     public function index()

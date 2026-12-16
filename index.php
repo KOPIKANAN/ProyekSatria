@@ -640,7 +640,7 @@ switch ($route) {
         $action = $_GET['action'] ?? 'form';
         $controller = new PlanController($pdo);
         if (in_array($action, ['form', 'save'], true)) checkRoles(['super_admin', 'produsen_data']);
-        elseif (in_array($action, ['list', 'approve', 'revise'], true)) checkRoles(['super_admin', 'verifikator']);
+        elseif (in_array($action, ['list', 'approve', 'revise'], true)) checkRoles(['verifikator']);
         elseif (in_array($action, ['editor', 'save_template', 'save_csv'], true)) checkAdmin();
         else checkLogin();
         if ($method === 'POST') {
@@ -658,7 +658,6 @@ switch ($route) {
         }
         break;
     case 'users':
-        
         checkAdmin();
         $controller = new UserController($pdo);
         if ($method === 'POST') {
@@ -684,8 +683,7 @@ switch ($route) {
             echo $controller->form();
         }
         break;
-
-        case 'policy-brief':
+    case 'policy-brief':
         $controller = new PolicyBriefController($pdo);
         $action = $_GET['action'] ?? 'index';
         if ($action === 'download') {
@@ -726,7 +724,7 @@ switch ($route) {
         echo $controller->inbox();
         break;
     case 'approvals':
-        checkRoles(['super_admin', 'verifikator']);
+        checkRoles(['verifikator']);
         $controller = new DatasetController($pdo);
         $action = isset($_GET['action']) ? $_GET['action'] : '';
         if ($method === 'POST') {

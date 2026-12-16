@@ -244,7 +244,7 @@ class DatasetController extends BaseController
     }
     public function approvals()
     {
-        if (!isset($_SESSION['user']['role']) || !in_array(strtolower(trim($_SESSION['user']['role'])), ['super_admin', 'verifikator'])) {
+        if (!isset($_SESSION['user']['role']) || strtolower(trim($_SESSION['user']['role'])) !== 'verifikator') {
             header('Location: index.php?route=dashboard');
             exit;
         }
@@ -254,7 +254,7 @@ class DatasetController extends BaseController
     }
     public function approve()
     {
-        if (!isset($_SESSION['user']['role']) || !in_array(strtolower(trim($_SESSION['user']['role'])), ['super_admin', 'verifikator'])) {
+        if (!isset($_SESSION['user']['role']) || strtolower(trim($_SESSION['user']['role'])) !== 'verifikator') {
             header('Location: index.php?route=dashboard');
             exit;
         }
@@ -276,7 +276,7 @@ class DatasetController extends BaseController
     }
     public function revise()
     {
-        if (!isset($_SESSION['user']['role']) || !in_array(strtolower(trim($_SESSION['user']['role'])), ['super_admin', 'verifikator'])) {
+        if (!isset($_SESSION['user']['role']) || strtolower(trim($_SESSION['user']['role'])) !== 'verifikator') {
             header('Location: index.php?route=dashboard');
             exit;
         }
@@ -307,7 +307,7 @@ class DatasetController extends BaseController
     }
     private function requireVerifikator()
     {
-        if (!isset($_SESSION['user']['role']) || !in_array(strtolower(trim($_SESSION['user']['role'])), ['super_admin', 'verifikator'])) {
+        if (!isset($_SESSION['user']['role']) || strtolower(trim($_SESSION['user']['role'])) !== 'verifikator') {
             header('Location: index.php?route=dashboard');
             exit;
         }
