@@ -129,6 +129,8 @@ function linkActive($route, $actions = [])
         <?php if (in_array($role, ['produsen', 'produsen_data'])): ?>
           <a class="nav-link<?php echo linkActive('dashboard'); ?>" href="index.php?route=dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a>
           <a class="nav-link<?php echo linkActive('catalog'); ?>" href="index.php?route=catalog"><i class="bi bi-collection"></i>Katalog Data</a>
+          <!-- TAMBAHAN POLICY BRIEF (Produsen/Litbang) -->
+          <a class="nav-link<?php echo linkActive('policy-brief'); ?>" href="index.php?route=policy-brief"><i class="bi bi-journal-richtext"></i>Policy Brief</a>
           <a class="nav-link<?php echo linkActive('input', ['', 'report']); ?>" href="index.php?route=input"><i class="bi bi-plus-square"></i>Input Dataset</a>
           <a class="nav-link<?php echo linkActive('input', ['mine']); ?>" href="index.php?route=input&action=mine"><i class="bi bi-send-check"></i>Data Terkirim</a>
           <a class="nav-link<?php echo linkActive('revisions'); ?>" href="index.php?route=revisions"><i class="bi bi-arrow-repeat"></i>Revisi</a>
@@ -136,11 +138,15 @@ function linkActive($route, $actions = [])
         <?php elseif ($role === 'pimpinan'): ?>
           <a class="nav-link<?php echo linkActive('dashboard'); ?>" href="index.php?route=dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a>
           <a class="nav-link<?php echo linkActive('catalog'); ?>" href="index.php?route=catalog"><i class="bi bi-collection"></i>Katalog Data</a>
+          <!-- TAMBAHAN POLICY BRIEF (Pimpinan) -->
+          <a class="nav-link<?php echo linkActive('policy-brief'); ?>" href="index.php?route=policy-brief"><i class="bi bi-journal-richtext"></i>Policy Brief</a>
           <a class="nav-link<?php echo linkActive('feedbacks'); ?>" href="index.php?route=feedbacks"><i class="bi bi-chat-left-text"></i>Feedback</a>
           <a class="nav-link<?php echo linkActive('si-cakab-evaluasi'); ?>" href="index.php?route=si-cakab-evaluasi"><i class="bi bi-clipboard-data"></i>Evaluasi SI-CAKAB</a>
         <?php elseif ($role === 'verifikator'): ?>
           <a class="nav-link<?php echo linkActive('dashboard'); ?>" href="index.php?route=dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a>
           <a class="nav-link<?php echo linkActive('catalog'); ?>" href="index.php?route=catalog"><i class="bi bi-collection"></i>Katalog Data</a>
+          <!-- TAMBAHAN POLICY BRIEF (Verifikator) -->
+          <a class="nav-link<?php echo linkActive('policy-brief'); ?>" href="index.php?route=policy-brief"><i class="bi bi-journal-richtext"></i>Policy Brief</a>
           <a class="nav-link<?php echo linkActive('approvals'); ?>" href="index.php?route=approvals"><i class="bi bi-check2-circle"></i>Verifikasi Dataset</a>
           <a class="nav-link<?php echo linkActive('plan'); ?>" href="index.php?route=plan&action=list"><i class="bi bi-journal-check"></i>Verifikasi Perencanaan</a>
           <a class="nav-link<?php echo linkActive('feedbacks'); ?>" href="index.php?route=feedbacks"><i class="bi bi-chat-left-text"></i>Feedback</a>
@@ -148,7 +154,7 @@ function linkActive($route, $actions = [])
         <?php elseif ($role === 'super_admin'): ?>
           <a class="nav-link<?php echo linkActive('dashboard'); ?>" href="index.php?route=dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a>
           <a class="nav-link<?php echo linkActive('dataset'); ?>" href="index.php?route=dataset"><i class="bi bi-database"></i>Manajemen Dataset</a>
-                    <a class="nav-link<?php echo linkActive('plan', ['editor']); ?>" href="index.php?route=plan&action=editor"><i class="bi bi-ui-checks"></i>Edit Alur Input Data</a>
+          <a class="nav-link<?php echo linkActive('plan', ['editor']); ?>" href="index.php?route=plan&action=editor"><i class="bi bi-ui-checks"></i>Edit Alur Input Data</a>
           <a class="nav-link<?php echo linkActive('plan', ['list', 'show']); ?>" href="index.php?route=plan&action=list"><i class="bi bi-journal-check"></i>Verifikasi</a>
           <a class="nav-link<?php echo linkActive('approvals'); ?>" href="index.php?route=approvals"><i class="bi bi-check2-circle"></i>Approvals</a>
           <a class="nav-link<?php echo linkActive('feedbacks'); ?>" href="index.php?route=feedbacks"><i class="bi bi-chat-left-text"></i>Feedback</a>
@@ -157,6 +163,8 @@ function linkActive($route, $actions = [])
           <a class="nav-link<?php echo linkActive('catalog'); ?>" href="index.php?route=catalog"><i class="bi bi-collection"></i>Katalog Data</a>
           <a class="nav-link<?php echo linkActive('users'); ?>" href="index.php?route=users"><i class="bi bi-people"></i>Manajemen User</a>
           <a class="nav-link<?php echo linkActive('guidebook'); ?>" href="index.php?route=guidebook"><i class="bi bi-file-earmark-pdf"></i>Guide Book</a>
+          <!-- TAMBAHAN KELOLA POLICY BRIEF (Khusus Admin) -->
+          <a class="nav-link<?php echo linkActive('policy-brief-admin'); ?>" href="index.php?route=policy-brief-admin"><i class="bi bi-journal-richtext"></i>Kelola Policy Brief</a>
           <a class="nav-link<?php echo linkActive('tanda-tangan'); ?>" href="index.php?route=tanda-tangan"><i class="bi bi-pen"></i>Tanda Tangan</a>
           <a class="nav-link<?php echo linkActive('pesan-masuk'); ?>" href="index.php?route=pesan-masuk"><i class="bi bi-envelope"></i>Pesan Masuk</a>
           <a class="nav-link<?php echo linkActive('logs'); ?>" href="index.php?route=logs"><i class="bi bi-clipboard-check"></i>Log Aktivitas</a>

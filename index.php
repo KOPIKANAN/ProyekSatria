@@ -684,6 +684,28 @@ switch ($route) {
             echo $controller->form();
         }
         break;
+
+        case 'policy-brief':
+        $controller = new PolicyBriefController($pdo);
+        $action = $_GET['action'] ?? 'index';
+        if ($action === 'download') {
+            $controller->download();
+        } else {
+            echo $controller->index();
+        }
+        break;
+    case 'policy-brief-admin':
+        checkAdmin();
+        $controller = new PolicyBriefController($pdo);
+        $action = $_GET['action'] ?? 'manage';
+        if ($method === 'POST' && $action === 'save') {
+            $controller->save();
+        } elseif ($method === 'POST' && $action === 'delete') {
+            $controller->delete();
+        } else {
+            echo $controller->manage();
+        }
+        break;
     case 'tanda-tangan':
         checkAdmin();
         $controller = new SignatureController($pdo);

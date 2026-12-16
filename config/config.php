@@ -22,6 +22,9 @@ if (!is_dir(UPLOAD_SICAKAB_PATH)) mkdir(UPLOAD_SICAKAB_PATH, 0777, true);
 define('UPLOAD_GUIDEBOOK_PATH', __DIR__ . '/../uploads/guidebook');
 if (!is_dir(UPLOAD_GUIDEBOOK_PATH)) mkdir(UPLOAD_GUIDEBOOK_PATH, 0777, true);
 
+define('UPLOAD_POLICY_BRIEF_PATH', __DIR__ . '/../uploads/policy_brief');
+if (!is_dir(UPLOAD_POLICY_BRIEF_PATH)) mkdir(UPLOAD_POLICY_BRIEF_PATH, 0777, true);
+
 // Ikon custom hasil upload admin untuk jenis "Data Cepat" (kartu KPI dashboard).
 // Jenis bawaan tetap pakai ikon Bootstrap Icons (lihat Dataset::dashboardMetricMeta()).
 define('UPLOAD_METRIC_ICONS_PATH', __DIR__ . '/../uploads/metric_icons');
