@@ -11,7 +11,7 @@
   <div class="page-title"><?php echo htmlspecialchars($title); ?></div>
   <div class="page-subtitle">Pilih tahun untuk melihat <?php echo strtolower($actionLabel); ?> data.</div>
 </div>
-<a href="index.php?route=dataset" class="btn btn-secondary mb-3"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+
 <div class="card mb-3">
   <div class="card-header d-flex justify-content-between align-items-center">
     <strong><i class="bi bi-folder2 me-2"></i><?php echo htmlspecialchars($title); ?></strong>

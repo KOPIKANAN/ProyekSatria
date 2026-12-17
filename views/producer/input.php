@@ -9,6 +9,47 @@
   body::-webkit-scrollbar {
     display: none; /* Chrome, Safari, Opera, Edge baru */
   }
+
+  /* Transisi & efek interaktif kartu folder */
+  .folder-box {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.22s ease,
+                border-color 0.22s ease,
+                background-color 0.22s ease;
+  }
+  .folder-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(10, 37, 64, 0.08);
+    border-color: #cbd5e1 !important;
+  }
+  .folder-box:active {
+    transform: scale(0.985);
+  }
+  .folder-box.border-dark {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(10, 37, 64, 0.14);
+    border-color: #0a2540 !important;
+  }
+
+  /* Animasi muncul halus untuk tombol Perencanaan / Pelaporan & pesan */
+  @keyframes actSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .act-anim {
+    animation: actSlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .act-anim .btn-zoom:nth-child(2) {
+    opacity: 0;
+    animation: actSlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+  }
+
   .btn-zoom {
     transition: transform 0.2s ease !important;
   }
@@ -42,7 +83,7 @@
   <div class="row g-3" id="cards">
     <?php foreach ($folders as $f): ?>
       <div class="col-md-6 col-lg-4 fcard" data-name="<?php echo $h(strtolower($f['name'])); ?>" data-jenis="<?php echo $h($f['jenis']); ?>">
-        <div class="border border-2 rounded-3 p-3 h-100" role="button" onclick="pick(this, <?php echo (int)$f['id']; ?>, <?php echo $h(json_encode([$f['name'], $f['category']])); ?>)">
+        <div class="border border-2 rounded-3 p-3 h-100 folder-box" role="button" onclick="pick(this, <?php echo (int)$f['id']; ?>, <?php echo $h(json_encode([$f['name'], $f['category']])); ?>)">
           <span class="badge bg-light text-dark border"><?php echo $h($f['jenis'] . ' • ' . $f['category']); ?></span>
           <div class="fw-bold mt-2"><?php echo $h($f['name']); ?></div>
           <small class="text-muted">Kolom: <?php echo $h(implode(', ', $f['cols'])); ?></small>
@@ -71,9 +112,9 @@ function pick(el, id, [name, cat], force = false) {
   if (cur) { cur.classList.remove('border-dark'); cur.querySelector('.act').innerHTML = ''; }
   cur = el; el.classList.add('border-dark');
   const t = $('f-tahun').value, act = el.querySelector('.act');
-  if (!t) { act.innerHTML = '<small class="text-danger fw-semibold">Pilih tahun dulu di kolom Tahun di atas.</small>'; $('f-tahun').focus(); return; }
+  if (!t) { act.innerHTML = '<div class="act-anim"><small class="text-danger fw-semibold">Pilih tahun dulu di kolom Tahun di atas.</small></div>'; $('f-tahun').focus(); return; }
   const e = encodeURIComponent;
-  act.innerHTML = `<div class="d-grid gap-2">
+  act.innerHTML = `<div class="d-grid gap-2 act-anim">
     <a class="btn btn-sm btn-primary text-white fw-semibold btn-zoom" href="index.php?route=plan&title=${e(name)}&category=${e(cat)}&tahun=${t}" onclick="event.stopPropagation()">Perencanaan</a>
     <a class="btn btn-sm btn-outline-primary fw-semibold btn-zoom" href="index.php?route=input&action=report&folder=${id}&tahun=${t}" onclick="event.stopPropagation()">Pelaporan Data</a>
   </div>`;
