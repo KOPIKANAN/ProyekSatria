@@ -148,11 +148,11 @@ $deadlineValue = ($perluRevisi && $activeRevision && !empty($activeRevision['dea
         <?php foreach ($visible as $p => $k): ?>
           <?php
           $i = array_search($k, $keys, true);
-          if ($i < $curIdx) $state = 'done';
+          if ($k === 'diunggah' || $i < $curIdx) $state = 'done';
           elseif ($i > $curIdx) $state = 'pend';
           else $state = ($k === 'sukses') ? 'done' : ($perluRevisi ? 'warn' : 'act');
           $last = ($p === count($visible) - 1);
-          $time = ($state === 'pend') ? '' : Siklus::formatTime($dataset[$stages[$k]['col']] ?? '');
+          $time = ($state === 'pend') ? '' : Siklus::formatTime(($dataset[$stages[$k]['col']] ?? '') ?: ($k === 'diunggah' ? ($dataset['created_at'] ?? '') : ''));
           $tagText = '';
           if ($state === 'warn') $tagText = 'Perlu revisi';
           elseif ($state === 'act') $tagText = 'Sedang berjalan';
@@ -203,7 +203,7 @@ $deadlineValue = ($perluRevisi && $activeRevision && !empty($activeRevision['dea
           <div class="mb-3">
             <label class="form-label fw-semibold" for="stage">Tahap status</label>
             <select name="stage" id="stage" class="form-select">
-              <?php foreach ($stages as $k => $s): ?>
+              <?php foreach ($stages as $k => $s): if ($k === 'diunggah') continue; ?>
                 <option value="<?php echo $e($k); ?>"<?php echo $k === $curKey ? ' selected' : ''; ?>><?php echo $e($s['label']); ?></option>
               <?php endforeach; ?>
             </select>

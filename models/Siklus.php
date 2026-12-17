@@ -12,7 +12,7 @@ class Siklus
             'proses_peninjauan' => ['label' => 'Proses peninjauan', 'col' => 'peninjauan_at', 'desc' => 'Kelengkapan berkas diperiksa.'],
             'proses_verifikasi' => ['label' => 'Proses verifikasi', 'col' => 'verifikasi_at', 'desc' => 'Isi berkas dicocokkan dengan metadata.'],
             'proses_peninjauan_kembali' => ['label' => 'Proses peninjauan kembali', 'col' => 'peninjauan_kembali_at', 'desc' => 'Produsen memperbaiki berkas, lalu ditinjau ulang.'],
-            'sukses' => ['label' => 'Sukses', 'col' => 'sukses_at', 'desc' => 'Dataset terverifikasi dan tampil di katalog.'],
+            'sukses' => ['label' => 'Disetujui', 'col' => 'sukses_at', 'desc' => 'Dataset terverifikasi dan tampil di katalog.'],
         ];
     }
 
@@ -36,7 +36,7 @@ class Siklus
     {
         $key = self::current($dataset);
         $label = self::stages()[$key]['label'];
-        if ($key === 'sukses') return ['label' => 'Sukses', 'class' => 'bg-success'];
+        if ($key === 'sukses') return ['label' => 'Disetujui', 'class' => 'bg-success'];
         if (self::needsRevision($dataset)) return ['label' => 'Perlu revisi · ' . $label, 'class' => 'bg-warning text-dark'];
         $map = [
             'diunggah' => 'bg-secondary',
