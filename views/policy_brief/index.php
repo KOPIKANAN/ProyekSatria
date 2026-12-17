@@ -1,176 +1,126 @@
 <style>
-  .pb-list-scroll {
-    max-height: 540px;
-    overflow-y: auto;
-  }
-  .pb-list-item {
-    display: block;
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
-    margin-bottom: 10px;
-    text-decoration: none;
-    color: #1e293b;
-    background: #fff;
-    transition: all .18s ease;
-  }
-  .pb-list-item:hover {
-    border-color: var(--brand-primary, #0a2540);
-    background: #f8fafc;
-    color: #0a2540;
-  }
-  .pb-list-item.active {
-    background: #0a2540;
-    border-color: #0a2540;
-    color: #fff;
-  }
-  .pb-list-item.active .text-muted {
-    color: rgba(255, 255, 255, 0.75) !important;
-  }
-  .pb-filter-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .pb-filter-btn {
-    font-size: 0.74rem;
-    font-weight: 500;
-    padding: 4px 10px;
-    border-radius: 20px;
-    border: 1px solid #cbd5e1;
-    background: #f8fafc;
-    color: #475569;
+  .pb-grid-card {
     cursor: pointer;
-    transition: all 0.15s ease;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
   }
-  .pb-filter-btn:hover {
-    border-color: #0a2540;
-    color: #0a2540;
+  .pb-grid-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(10, 37, 64, 0.12);
+    border-color: var(--brand-primary, #0a2540);
   }
-  .pb-filter-btn.active {
-    background: #0a2540;
-    border-color: #0a2540;
-    color: #fff;
+  .pb-grid-cover {
+    position: relative;
+    background: #f1f5f9;
+    aspect-ratio: 3 / 4;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid #e2e8f0;
   }
-  .pb-cover-box {
+  .pb-grid-cover img,
+  .pb-grid-cover canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .pb-grid-title {
+    font-weight: 700;
+    font-size: .92rem;
+    line-height: 1.38;
+    color: #0f172a;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .pb-modal-cover-box {
     position: relative;
     background: #f1f5f9;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    min-height: 460px;
+    min-height: 400px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     padding: 10px;
   }
-  .pb-cover-box img,
-  .pb-cover-box canvas {
+  .pb-modal-cover-box img,
+  .pb-modal-cover-box canvas {
     width: 100%;
     height: auto;
-    max-height: 540px;
+    max-height: 520px;
     object-fit: contain;
     display: block;
     border-radius: 6px;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     background: #fff;
-    cursor: zoom-in;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  .pb-cover-box img:hover,
-  .pb-cover-box canvas:hover {
-    transform: scale(1.015);
-    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
   }
   .pb-download-fab {
     position: absolute;
     right: 16px;
     bottom: 16px;
-    box-shadow: 0 6px 18px rgba(10, 37, 64, 0.25);
+    box-shadow: 0 6px 18px rgba(10, 37, 64, 0.28);
     border-radius: 10px;
     padding: 10px 16px;
     font-weight: 600;
     z-index: 5;
   }
-  /* Custom PDF Viewer dengan Sidebar Halaman */
-  .pb-pdf-viewer {
-    display: flex;
-    height: 82vh;
-    background: #e2e8f0;
-  }
-  .pb-pdf-thumbs {
-    width: 175px;
-    flex-shrink: 0;
-    background: #1e293b;
-    overflow-y: auto;
-    padding: 14px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    border-right: 1px solid #334155;
-  }
-  .pb-thumb-item {
-    cursor: pointer;
-    text-align: center;
-    padding: 6px;
-    border-radius: 8px;
-    border: 2px solid transparent;
-    transition: all 0.15s ease;
-  }
-  .pb-thumb-item:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-  .pb-thumb-item.active {
-    border-color: #38bdf8;
-    background: rgba(56, 189, 248, 0.15);
-  }
-  .pb-thumb-item canvas {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 4px;
-    background: #fff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  }
-  .pb-thumb-label {
-    color: #cbd5e1;
-    font-size: 0.75rem;
-    margin-top: 6px;
-    font-weight: 500;
-  }
-  .pb-thumb-item.active .pb-thumb-label {
+  .pb-btn-cari {
+    background-color: #0a2540;
+    border-color: #0a2540;
     color: #fff;
     font-weight: 600;
   }
-  .pb-pdf-pages {
-    flex-grow: 1;
-    overflow-y: auto;
-    padding: 24px 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    scroll-behavior: smooth;
-  }
-  .pb-pdf-pages canvas {
-    max-width: 100%;
-    height: auto !important;
-    background: #fff;
-    border-radius: 4px;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
-  }
-  @media (max-width: 768px) {
-    .pb-pdf-thumbs {
-      width: 110px;
-      padding: 10px 8px;
-    }
+  .pb-btn-cari:hover {
+    background-color: #13385f;
+    border-color: #13385f;
+    color: #fff;
   }
 </style>
 
+<!-- BANNER FULL-WIDTH (Sama seperti halaman Katalog Data) -->
 <div class="page-header mb-4">
+  <nav class="breadcrumb" aria-label="breadcrumb">
+    <span class="breadcrumb-item"><a href="index.php?route=home">Beranda</a></span>
+    <span class="breadcrumb-item active">Policy Brief</span>
+  </nav>
   <div class="page-title">Policy Brief</div>
-  <div class="page-subtitle">Ringkasan kebijakan berbasis riset dan inovasi daerah BRIDA Provinsi Jawa Timur.</div>
+  <div class="page-subtitle">Koleksi ringkasan kebijakan berbasis riset dan inovasi daerah BRIDA Provinsi Jawa Timur.</div>
 </div>
+
+<!-- BARIS SEARCH & FILTER BIDANG FULL-WIDTH -->
+<?php if (!empty($items)): ?>
+  <form id="pbFilterForm" class="row g-2 mb-4" onsubmit="return false;">
+    <div class="col-md-6">
+      <input type="text" id="pbSearchInput" class="form-control" placeholder="Cari judul, penulis, bidang, atau tahun...">
+    </div>
+    <div class="col-md-4">
+      <select id="pbBidangFilter" class="form-select">
+        <option value="">Semua Bidang</option>
+        <option value="litbangjirap">Litbangjirap</option>
+        <option value="inovasi">Inovasi</option>
+        <option value="sekretariat">Sekretariat</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" id="pbSearchBtn" class="btn pb-btn-cari">
+        <i class="bi bi-search me-1"></i>Cari
+      </button>
+    </div>
+  </form>
+<?php endif; ?>
 
 <?php if (empty($items)): ?>
   <div class="card">
@@ -180,365 +130,263 @@
     </div>
   </div>
 <?php else: ?>
-  <div class="row g-4 align-items-stretch">
-    <!-- KOLOM 1 (KIRI): LIST POLICY BRIEF + PENCARIAN & FILTER BIDANG -->
-    <div class="col-lg-4">
-      <div class="card h-100">
-        <div class="card-header fw-semibold">
-          <i class="bi bi-list-ul me-1"></i>Daftar Policy Brief
-        </div>
-        <div class="card-body p-3 d-flex flex-column">
-          <!-- Kotak Pencarian Judul -->
-          <div class="input-group input-group-sm mb-2">
-            <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
-            <input type="text" id="pbSearchInput" class="form-control border-start-0 ps-0"
-                   placeholder="Cari judul policy brief..." autocomplete="off">
-            <button type="button" id="pbClearSearch" class="btn btn-outline-secondary d-none" title="Hapus pencarian">
-              <i class="bi bi-x"></i>
-            </button>
-          </div>
-
-          <!-- Filter Per Bidang (3 Bidang + Semua) -->
-          <div class="pb-filter-pills mb-3" id="pbBidangFilter">
-            <button type="button" class="pb-filter-btn active" data-bidang="">Semua</button>
-            <button type="button" class="pb-filter-btn" data-bidang="litbangjirap">Litbangjirap</button>
-            <button type="button" class="pb-filter-btn" data-bidang="inovasi">Inovasi</button>
-            <button type="button" class="pb-filter-btn" data-bidang="sekretariat">Sekretariat</button>
-          </div>
-
-          <!-- Daftar Item Policy Brief -->
-          <div class="pb-list-scroll flex-grow-1" id="pbListContainer">
-            <?php foreach ($items as $item): ?>
-              <?php
-                $isActive = ($selected && (int)$selected['id'] === (int)$item['id']);
-                $itemTitleLower = strtolower(trim((string)($item['title'] ?? '')));
-                $itemBidangLower = strtolower(trim((string)($item['bidang'] ?? '')));
-              ?>
-              <a href="index.php?route=policy-brief&id=<?php echo (int)$item['id']; ?>"
-                 class="pb-list-item<?php echo $isActive ? ' active' : ''; ?>"
-                 data-title="<?php echo htmlspecialchars($itemTitleLower); ?>"
-                 data-bidang="<?php echo htmlspecialchars($itemBidangLower); ?>">
-                <div class="fw-semibold small mb-1" style="line-height:1.4;">
-                  <?php echo htmlspecialchars($item['title']); ?>
-                </div>
-                <div class="text-muted" style="font-size:.75rem;">
-                  <?php if (!empty($item['year'])): ?>
-                    <span><i class="bi bi-calendar3 me-1"></i><?php echo htmlspecialchars($item['year']); ?></span>
-                  <?php endif; ?>
-                  <?php if (!empty($item['bidang'])): ?>
-                    <span class="ms-2">• <?php echo htmlspecialchars($item['bidang']); ?></span>
-                  <?php endif; ?>
-                </div>
-              </a>
-            <?php endforeach; ?>
-
-            <div id="pbEmptyFilterMsg" class="text-center text-muted small py-4 d-none">
-              <i class="bi bi-inbox fs-4 d-block mb-1"></i>
-              Tidak ada Policy Brief yang sesuai.
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- KOLOM 2 (TENGAH): PREVIEW SAMPUL (HALAMAN 1 PDF) + TOMBOL DOWNLOAD -->
-    <div class="col-lg-4">
-      <div class="card h-100">
-        <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
-          <span><i class="bi bi-file-earmark-richtext me-1"></i>Preview Sampul</span>
-          <span class="badge bg-light text-secondary fw-normal border" style="font-size:.72rem;">
-            <i class="bi bi-zoom-in me-1"></i>Klik sampul untuk baca
-          </span>
-        </div>
-        <div class="card-body d-flex flex-column">
-          <div class="pb-cover-box flex-grow-1">
-            <?php if (!empty($selected['cover_path']) && is_file(__DIR__ . '/../../' . $selected['cover_path'])): ?>
-              <img src="<?php echo htmlspecialchars($selected['cover_path']); ?>"
-                   alt="Sampul <?php echo htmlspecialchars($selected['title']); ?>"
-                   role="button" data-bs-toggle="modal" data-bs-target="#pbPreviewModal"
-                   title="Klik untuk memperbesar / membaca dokumen">
-            <?php elseif (!empty($selected['pdf_path']) && is_file(__DIR__ . '/../../' . $selected['pdf_path'])): ?>
-              <div id="pdfCoverLoading" class="text-center text-muted small py-5">
+  <div class="row g-4" id="pbGrid">
+    <?php foreach ($items as $item): ?>
+      <?php
+        $hasCoverImg = !empty($item['cover_path']) && is_file(__DIR__ . '/../../' . $item['cover_path']);
+        $hasPdfFile  = !empty($item['pdf_path']) && is_file(__DIR__ . '/../../' . $item['pdf_path']);
+        $bidangLower = strtolower(trim((string)($item['bidang'] ?? '')));
+        $searchBlob  = strtolower(trim(implode(' ', [
+          $item['title'] ?? '',
+          $item['author'] ?? '',
+          $item['bidang'] ?? '',
+          $item['year'] ?? '',
+          $item['keywords'] ?? '',
+        ])));
+        $payload = [
+          'id'             => (int)$item['id'],
+          'title'          => (string)($item['title'] ?? ''),
+          'summary'        => (string)($item['summary'] ?? ''),
+          'recommendation' => (string)($item['recommendation'] ?? ''),
+          'author'         => (string)($item['author'] ?? 'Tim Riset BRIDA Jatim'),
+          'bidang'         => (string)($item['bidang'] ?? '-'),
+          'year'           => (string)($item['year'] ?? '-'),
+          'keywords'       => (string)($item['keywords'] ?? '-'),
+          'cover_url'      => $hasCoverImg ? (string)$item['cover_path'] : '',
+          'pdf_url'        => $hasPdfFile ? (string)$item['pdf_path'] : '',
+          'download_url'   => 'index.php?route=policy-brief&action=download&id=' . (int)$item['id'],
+        ];
+      ?>
+      <div class="col-6 col-md-4 col-lg-3 pb-grid-col"
+           data-search="<?php echo htmlspecialchars($searchBlob, ENT_QUOTES, 'UTF-8'); ?>"
+           data-bidang="<?php echo htmlspecialchars($bidangLower, ENT_QUOTES, 'UTF-8'); ?>">
+        <div class="pb-grid-card"
+             role="button"
+             tabindex="0"
+             data-pb='<?php echo htmlspecialchars(json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8'); ?>'
+             onclick="openPolicyBriefModal(this)">
+          <div class="pb-grid-cover">
+            <?php if ($hasCoverImg): ?>
+              <img src="<?php echo htmlspecialchars($item['cover_path']); ?>" alt="Sampul <?php echo htmlspecialchars($item['title']); ?>">
+            <?php elseif ($hasPdfFile): ?>
+              <div class="pb-card-loader text-center text-muted small p-3">
                 <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
-                <div>Memuat sampul halaman 1...</div>
+                <div>Memuat sampul...</div>
               </div>
-              <canvas id="pdfCoverCanvas" class="d-none"
-                      data-pdf-url="<?php echo htmlspecialchars($selected['pdf_path']); ?>"
-                      role="button" data-bs-toggle="modal" data-bs-target="#pbPreviewModal"
-                      title="Klik untuk membaca dokumen PDF"></canvas>
+              <canvas class="pb-grid-canvas d-none" data-pdf-url="<?php echo htmlspecialchars($item['pdf_path']); ?>"></canvas>
             <?php else: ?>
-              <div class="text-center p-4 text-muted">
-                <i class="bi bi-file-earmark-pdf-fill text-danger" style="font-size:4rem;"></i>
-                <div class="fw-semibold mt-2 text-dark"><?php echo htmlspecialchars($selected['title']); ?></div>
-                <div class="small mt-1">Dokumen PDF tidak ditemukan</div>
+              <div class="text-center p-3 text-muted">
+                <i class="bi bi-file-earmark-pdf-fill text-danger" style="font-size:3rem;"></i>
+                <div class="small mt-1">PDF belum tersedia</div>
               </div>
             <?php endif; ?>
-
-            <!-- Tombol Download di pojok kanan bawah kotak sampul -->
-            <a href="index.php?route=policy-brief&action=download&id=<?php echo (int)$selected['id']; ?>"
-               class="btn btn-primary pb-download-fab" title="Unduh Dokumen PDF Policy Brief">
-              <i class="bi bi-download me-1"></i>Unduh PDF
-            </a>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- KOLOM 3 (KANAN): KOTAK SUMMARY & DETAIL KEBIJAKAN -->
-    <div class="col-lg-4 d-flex flex-column gap-4">
-      <div class="card">
-        <div class="card-header fw-semibold py-3">
-          <i class="bi bi-card-text me-1"></i>Summary Kebijakan
-        </div>
-        <div class="card-body p-4">
-          <h5 class="fw-bold mb-3"><?php echo htmlspecialchars(trim($selected['title'])); ?></h5>
-          <div class="text-secondary" style="line-height:1.65; white-space:pre-line;"><?php echo htmlspecialchars(trim($selected['summary'])); ?></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header fw-semibold py-3">
-          <i class="bi bi-lightbulb me-1"></i>Rekomendasi &amp; Implikasi Kebijakan
-        </div>
-        <div class="card-body p-4">
-          <?php if (!empty(trim((string)$selected['recommendation']))): ?>
-            <div class="text-secondary" style="line-height:1.65; white-space:pre-line;"><?php echo htmlspecialchars(trim($selected['recommendation'])); ?></div>
-          <?php else: ?>
-            <span class="text-muted small">Tidak ada catatan rekomendasi tambahan.</span>
-          <?php endif; ?>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header fw-semibold">
-          <i class="bi bi-info-circle me-1"></i>Informasi Dokumen
-        </div>
-        <div class="card-body">
-          <div class="row g-2 small">
-            <div class="col-sm-6">
-              <div class="text-muted">Penulis / Tim Penyusun</div>
-              <div class="fw-semibold"><?php echo htmlspecialchars($selected['author'] ?: 'Tim Riset BRIDA Jatim'); ?></div>
-            </div>
-            <div class="col-sm-6">
-              <div class="text-muted">Tahun Terbit</div>
-              <div class="fw-semibold"><?php echo htmlspecialchars($selected['year'] ?: '-'); ?></div>
-            </div>
-            <div class="col-sm-6 mt-2">
-              <div class="text-muted">Bidang / Lingkup</div>
-              <div class="fw-semibold"><?php echo htmlspecialchars($selected['bidang'] ?: '-'); ?></div>
-            </div>
-            <div class="col-sm-6 mt-2">
-              <div class="text-muted">Kata Kunci</div>
-              <div class="fw-semibold"><?php echo htmlspecialchars($selected['keywords'] ?: '-'); ?></div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="pb-grid-title"><?php echo htmlspecialchars($item['title']); ?></div>
+            <div class="mt-auto text-muted small d-flex flex-wrap align-items-center gap-2" style="font-size:.78rem;">
+              <?php if (!empty($item['year'])): ?>
+                <span><i class="bi bi-calendar3 me-1"></i><?php echo htmlspecialchars($item['year']); ?></span>
+              <?php endif; ?>
+              <?php if (!empty($item['bidang'])): ?>
+                <span class="badge bg-light text-dark border fw-normal"><?php echo htmlspecialchars($item['bidang']); ?></span>
+              <?php endif; ?>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    <?php endforeach; ?>
   </div>
 
-  <!-- MODAL PREVIEW POP-UP DOKUMEN POLICY BRIEF -->
-  <div class="modal fade" id="pbPreviewModal" tabindex="-1" aria-labelledby="pbPreviewModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-      <div class="modal-content border-0 shadow-lg" style="border-radius: 14px; overflow: hidden;">
-        <div class="modal-header bg-light">
-          <h5 class="modal-title fw-bold fs-6" id="pbPreviewModalLabel">
-            <i class="bi bi-file-earmark-pdf text-danger me-2"></i><?php echo htmlspecialchars(trim($selected['title'])); ?>
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-        </div>
-        <div class="modal-body p-0">
-          <?php if (!empty($selected['pdf_path']) && is_file(__DIR__ . '/../../' . $selected['pdf_path'])): ?>
-            <div class="pb-pdf-viewer" id="pbCustomPdfViewer" data-pdf-url="<?php echo htmlspecialchars($selected['pdf_path']); ?>">
-              <!-- Sidebar Kiri: Daftar Thumbnail Halaman -->
-              <div class="pb-pdf-thumbs" id="pbPdfThumbs"></div>
-              <!-- Area Kanan: Konten Halaman PDF -->
-              <div class="pb-pdf-pages" id="pbPdfPages">
-                <div id="pbModalPdfLoading" class="text-center text-muted my-auto py-5">
-                  <div class="spinner-border text-primary mb-2" role="status"></div>
-                  <div class="fw-semibold">Memuat halaman dokumen...</div>
-                </div>
-              </div>
-            </div>
-          <?php elseif (!empty($selected['cover_path']) && is_file(__DIR__ . '/../../' . $selected['cover_path'])): ?>
-            <div class="d-flex align-items-center justify-content-center bg-dark p-3" style="height: 82vh;">
-              <img src="<?php echo htmlspecialchars($selected['cover_path']); ?>" class="img-fluid rounded" style="max-height: 100%;" alt="Sampul">
-            </div>
-          <?php else: ?>
-            <div class="d-flex align-items-center justify-content-center bg-dark text-white" style="height: 82vh;">
-              Dokumen tidak tersedia untuk pratinjau.
-            </div>
-          <?php endif; ?>
-        </div>
-      </div>
+  <div id="pbNoResult" class="card d-none mt-3">
+    <div class="card-body text-center py-4 text-muted">
+      <i class="bi bi-search fs-3 d-block mb-2"></i>
+      Tidak ada Policy Brief yang cocok dengan pencarian Anda.
     </div>
   </div>
 <?php endif; ?>
 
+<!-- MODAL POP-UP DETAIL POLICY BRIEF -->
+<div class="modal fade" id="pbDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+    <div class="modal-content" style="border-radius:16px;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="pbModalTitle">Detail Policy Brief</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="row g-4 align-items-start">
+          <!-- Kolom Kiri Pop-up: Preview Sampul + Tombol Unduh -->
+          <div class="col-lg-5">
+            <div class="pb-modal-cover-box">
+              <div id="pbModalCoverLoader" class="text-center text-muted small py-5 d-none">
+                <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
+                <div>Memuat sampul halaman 1...</div>
+              </div>
+              <img id="pbModalCoverImg" class="d-none" alt="Sampul Policy Brief">
+              <canvas id="pbModalCoverCanvas" class="d-none"></canvas>
+              <a id="pbModalDownloadBtn" href="#" class="btn btn-primary pb-download-fab">
+                <i class="bi bi-download me-1"></i>Unduh PDF
+              </a>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan Pop-up: Summary, Rekomendasi, Metadata -->
+          <div class="col-lg-7 d-flex flex-column gap-3">
+            <div class="card">
+              <div class="card-header fw-semibold">
+                <i class="bi bi-card-text me-1"></i>Summary Kebijakan
+              </div>
+              <div class="card-body">
+                <p id="pbModalSummary" class="mb-0 text-secondary" style="line-height:1.7; white-space:pre-line;"></p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header fw-semibold">
+                <i class="bi bi-lightbulb me-1"></i>Rekomendasi &amp; Implikasi Kebijakan
+              </div>
+              <div class="card-body">
+                <p id="pbModalRecommendation" class="mb-0 text-secondary" style="line-height:1.65; white-space:pre-line;"></p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header fw-semibold">
+                <i class="bi bi-info-circle me-1"></i>Informasi Dokumen
+              </div>
+              <div class="card-body">
+                <div class="row g-2 small">
+                  <div class="col-sm-6">
+                    <div class="text-muted">Penulis / Tim Penyusun</div>
+                    <div class="fw-semibold" id="pbModalAuthor"></div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="text-muted">Tahun Terbit</div>
+                    <div class="fw-semibold" id="pbModalYear"></div>
+                  </div>
+                  <div class="col-sm-6 mt-2">
+                    <div class="text-muted">Bidang / Lingkup</div>
+                    <div class="fw-semibold" id="pbModalBidang"></div>
+                  </div>
+                  <div class="col-sm-6 mt-2">
+                    <div class="text-muted">Kata Kunci</div>
+                    <div class="fw-semibold" id="pbModalKeywords"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  var canvas = document.getElementById('pdfCoverCanvas');
-  var loader = document.getElementById('pdfCoverLoading');
-  if (canvas && typeof pdfjsLib !== 'undefined') {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    var pdfUrl = canvas.getAttribute('data-pdf-url');
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
-    pdfjsLib.getDocument(pdfUrl).promise.then(function (pdf) {
-      return pdf.getPage(1); // Ambil halaman pertama saja sebagai cover
-    }).then(function (page) {
-      var viewport = page.getViewport({ scale: 1.5 });
-      var context = canvas.getContext('2d');
-      canvas.height = viewport.height;
-      canvas.width = viewport.width;
+function renderPdfFirstPage(url, canvas, loader, scale) {
+  if (!url || !canvas || typeof pdfjsLib === 'undefined') return;
+  if (loader) loader.classList.remove('d-none');
+  canvas.classList.add('d-none');
 
-      return page.render({
-        canvasContext: context,
-        viewport: viewport
-      }).promise;
-    }).then(function () {
-      if (loader) loader.classList.add('d-none');
-      canvas.classList.remove('d-none');
-    }).catch(function () {
-      if (loader) {
-        loader.innerHTML = '<i class="bi bi-file-earmark-pdf-fill text-danger" style="font-size:3.5rem;"></i><div class="mt-2">Pratinjau sampul tidak tersedia</div>';
-      }
-    });
+  pdfjsLib.getDocument(url).promise.then(function (pdf) {
+    return pdf.getPage(1);
+  }).then(function (page) {
+    var viewport = page.getViewport({ scale: scale || 0.8 });
+    canvas.height = viewport.height;
+    canvas.width = viewport.width;
+    return page.render({
+      canvasContext: canvas.getContext('2d'),
+      viewport: viewport
+    }).promise;
+  }).then(function () {
+    if (loader) loader.classList.add('d-none');
+    canvas.classList.remove('d-none');
+  }).catch(function () {
+    if (loader) {
+      loader.innerHTML = '<i class="bi bi-file-earmark-pdf-fill text-danger" style="font-size:2.5rem;"></i><div class="small mt-1">Sampul tidak tersedia</div>';
+    }
+  });
+}
+
+function openPolicyBriefModal(cardEl) {
+  var raw = cardEl.getAttribute('data-pb');
+  if (!raw) return;
+  var data = JSON.parse(raw);
+
+  document.getElementById('pbModalTitle').textContent = data.title || 'Detail Policy Brief';
+  document.getElementById('pbModalSummary').textContent = data.summary || '-';
+  document.getElementById('pbModalRecommendation').textContent = data.recommendation || 'Tidak ada catatan rekomendasi tambahan.';
+  document.getElementById('pbModalAuthor').textContent = data.author || 'Tim Riset BRIDA Jatim';
+  document.getElementById('pbModalYear').textContent = data.year || '-';
+  document.getElementById('pbModalBidang').textContent = data.bidang || '-';
+  document.getElementById('pbModalKeywords').textContent = data.keywords || '-';
+  document.getElementById('pbModalDownloadBtn').setAttribute('href', data.download_url || '#');
+
+  var img = document.getElementById('pbModalCoverImg');
+  var canvas = document.getElementById('pbModalCoverCanvas');
+  var loader = document.getElementById('pbModalCoverLoader');
+
+  img.classList.add('d-none');
+  canvas.classList.add('d-none');
+  loader.classList.add('d-none');
+
+  if (data.cover_url) {
+    img.src = data.cover_url;
+    img.classList.remove('d-none');
+  } else if (data.pdf_url) {
+    renderPdfFirstPage(data.pdf_url, canvas, loader, 1.3);
   }
 
-  // Fitur Pencarian Judul & Filter Bidang pada Daftar Policy Brief
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('pbDetailModal')).show();
+}
+
+function applyPbFilters() {
   var searchInput = document.getElementById('pbSearchInput');
-  var clearBtn = document.getElementById('pbClearSearch');
-  var filterBtns = document.querySelectorAll('#pbBidangFilter .pb-filter-btn');
-  var listItems = document.querySelectorAll('#pbListContainer .pb-list-item');
-  var emptyMsg = document.getElementById('pbEmptyFilterMsg');
-  var selectedBidang = '';
+  var bidangFilter = document.getElementById('pbBidangFilter');
+  var noResult = document.getElementById('pbNoResult');
 
-  function applyPbFilter() {
-    var keyword = searchInput ? searchInput.value.toLowerCase().trim() : '';
-    if (clearBtn) {
-      clearBtn.classList.toggle('d-none', keyword === '');
-    }
+  var q = searchInput ? searchInput.value.toLowerCase().trim() : '';
+  var b = bidangFilter ? bidangFilter.value.toLowerCase().trim() : '';
+  var cols = document.querySelectorAll('.pb-grid-col');
+  var visible = 0;
 
-    var visibleCount = 0;
-    listItems.forEach(function (item) {
-      var title = item.getAttribute('data-title') || '';
-      var bidang = item.getAttribute('data-bidang') || '';
-
-      var matchTitle = (keyword === '' || title.indexOf(keyword) !== -1);
-      var matchBidang = (selectedBidang === '' || bidang === selectedBidang);
-
-      if (matchTitle && matchBidang) {
-        item.classList.remove('d-none');
-        visibleCount++;
-      } else {
-        item.classList.add('d-none');
-      }
-    });
-
-    if (emptyMsg) {
-      emptyMsg.classList.toggle('d-none', visibleCount > 0);
-    }
-  }
-
-  if (searchInput) {
-    searchInput.addEventListener('input', applyPbFilter);
-  }
-  if (clearBtn) {
-    clearBtn.addEventListener('click', function () {
-      searchInput.value = '';
-      applyPbFilter();
-      searchInput.focus();
-    });
-  }
-  filterBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      filterBtns.forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      selectedBidang = (btn.getAttribute('data-bidang') || '').toLowerCase();
-      applyPbFilter();
-    });
+  cols.forEach(function (col) {
+    var hay = col.getAttribute('data-search') || '';
+    var colBidang = col.getAttribute('data-bidang') || '';
+    var matchQuery = (q === '' || hay.indexOf(q) !== -1);
+    var matchBidang = (b === '' || colBidang === b);
+    var show = matchQuery && matchBidang;
+    col.classList.toggle('d-none', !show);
+    if (show) visible++;
   });
 
-  // Render Custom PDF Viewer dengan Sidebar Halaman di dalam Modal Pop-up
-  var previewModal = document.getElementById('pbPreviewModal');
-  var modalRendered = false;
-  if (previewModal && typeof pdfjsLib !== 'undefined') {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    previewModal.addEventListener('shown.bs.modal', function () {
-      if (modalRendered) return;
-      var viewer = document.getElementById('pbCustomPdfViewer');
-      if (!viewer) return;
-      modalRendered = true;
-
-      var modalPdfUrl = viewer.getAttribute('data-pdf-url');
-      var thumbsContainer = document.getElementById('pbPdfThumbs');
-      var pagesContainer = document.getElementById('pbPdfPages');
-      var modalLoader = document.getElementById('pbModalPdfLoading');
-
-      pdfjsLib.getDocument(modalPdfUrl).promise.then(function (pdf) {
-        if (modalLoader) modalLoader.remove();
-
-        for (var pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          (function (num) {
-            var thumbItem = document.createElement('div');
-            thumbItem.className = 'pb-thumb-item' + (num === 1 ? ' active' : '');
-            thumbItem.setAttribute('data-page', num);
-
-            var thumbCanvas = document.createElement('canvas');
-            var thumbLabel = document.createElement('div');
-            thumbLabel.className = 'pb-thumb-label';
-            thumbLabel.textContent = num;
-            thumbItem.appendChild(thumbCanvas);
-            thumbItem.appendChild(thumbLabel);
-            thumbsContainer.appendChild(thumbItem);
-
-            var mainCanvas = document.createElement('canvas');
-            mainCanvas.id = 'pb-page-' + num;
-            pagesContainer.appendChild(mainCanvas);
-
-            thumbItem.addEventListener('click', function () {
-              document.querySelectorAll('.pb-thumb-item').forEach(function (el) {
-                el.classList.remove('active');
-              });
-              thumbItem.classList.add('active');
-              mainCanvas.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-
-            pdf.getPage(num).then(function (page) {
-              var thumbVp = page.getViewport({ scale: 0.35 });
-              thumbCanvas.width = thumbVp.width;
-              thumbCanvas.height = thumbVp.height;
-              page.render({ canvasContext: thumbCanvas.getContext('2d'), viewport: thumbVp });
-
-              var mainVp = page.getViewport({ scale: 1.5 });
-              mainCanvas.width = mainVp.width;
-              mainCanvas.height = mainVp.height;
-              page.render({ canvasContext: mainCanvas.getContext('2d'), viewport: mainVp });
-            });
-          })(pageNum);
-        }
-
-        pagesContainer.addEventListener('scroll', function () {
-          var canvases = pagesContainer.querySelectorAll('canvas');
-          var currentNum = 1;
-          var containerTop = pagesContainer.getBoundingClientRect().top;
-          canvases.forEach(function (c, idx) {
-            var rect = c.getBoundingClientRect();
-            if (rect.top - containerTop <= 150) {
-              currentNum = idx + 1;
-            }
-          });
-          document.querySelectorAll('.pb-thumb-item').forEach(function (el) {
-            el.classList.toggle('active', parseInt(el.getAttribute('data-page'), 10) === currentNum);
-          });
-        });
-      }).catch(function () {
-        if (modalLoader) {
-          modalLoader.innerHTML = '<div class="text-danger fw-semibold">Gagal memuat dokumen PDF.</div>';
-        }
-      });
-    });
+  if (noResult) {
+    noResult.classList.toggle('d-none', visible > 0);
   }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  // Render semua thumbnail cover PDF di grid
+  document.querySelectorAll('.pb-grid-canvas').forEach(function (canvas) {
+    var loader = canvas.parentElement.querySelector('.pb-card-loader');
+    renderPdfFirstPage(canvas.getAttribute('data-pdf-url'), canvas, loader, 0.7);
+  });
+
+  // Event filter & search real-time
+  var searchInput = document.getElementById('pbSearchInput');
+  var bidangFilter = document.getElementById('pbBidangFilter');
+  var filterForm = document.getElementById('pbFilterForm');
+
+  if (searchInput) searchInput.addEventListener('input', applyPbFilters);
+  if (bidangFilter) bidangFilter.addEventListener('change', applyPbFilters);
+  if (filterForm) filterForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    applyPbFilters();
+  });
 });
 </script>
