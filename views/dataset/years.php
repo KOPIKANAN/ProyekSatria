@@ -63,6 +63,7 @@
                     <?php endif; ?>
                     <?php if ($itemManageable): ?>
                       <a class="btn btn-sm btn-outline-primary" href="index.php?route=dataset&action=edit&id=<?php echo intval($d['id']); ?>">Edit</a>
+                      <a class="btn btn-sm btn-outline-secondary" href="index.php?route=plan&title=<?php echo urlencode($title); ?>&category=<?php echo urlencode($category); ?>"><i class="bi bi-journal-text me-1"></i>Perencanaan</a>
                       <form method="post" action="index.php?route=dataset&action=delete" class="d-inline">
                         <input type="hidden" name="id" value="<?php echo intval($d['id']); ?>">
                         <input type="hidden" name="title" value="<?php echo htmlspecialchars($title); ?>">

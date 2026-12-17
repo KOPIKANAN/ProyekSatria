@@ -12,18 +12,24 @@
     <a class="btn btn-primary" href="index.php?route=dataset&action=create"><i class="bi bi-plus-circle me-1"></i>Tambah Dataset</a>
   </div>
 </div>
-<form class="row g-2 mb-3" method="get" action="index.php">
+<form class="row g-2 mb-3 align-items-center" method="get" action="index.php">
   <input type="hidden" name="route" value="dataset">
-  <div class="col-12 col-md-5"><input type="text" name="q" value="<?php echo htmlspecialchars($search ?? ''); ?>" class="form-control" placeholder="Cari"></div>
+  <div class="col-12 col-md-8">
+    <div class="input-group">
+      <input type="text" name="q" value="<?php echo htmlspecialchars($search ?? ''); ?>" class="form-control" placeholder="Cari">
+      <button class="btn btn-outline-secondary" type="submit" title="Cari">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </div>
   <div class="col-12 col-md-4">
-    <select name="category" class="form-select">
-      <option value="">Semua Lingkup</option>
+    <select name="category" class="form-select" onchange="this.form.submit()">
+      <option value="" <?php echo (($category ?? '') === '') ? 'selected' : ''; ?>>Semua</option>
       <?php foreach (['Sekretariat', 'Invensi Inovasi', 'Litbangjirap', 'Lainnya'] as $lingkupOpt): ?>
         <option value="<?php echo htmlspecialchars($lingkupOpt); ?>" <?php echo (($category ?? '') === $lingkupOpt) ? 'selected' : ''; ?>><?php echo htmlspecialchars($lingkupOpt); ?></option>
       <?php endforeach; ?>
     </select>
   </div>
-  <div class="col-12 col-md-3"><button class="btn btn-secondary w-100" type="submit">Filter</button></div>
 </form>
 <?php $canManageItem = $canManageItem ?? function ($d) { return false; }; ?>
 <?php $__role = strtolower(trim($_SESSION['user']['role'] ?? '')); $canEvaluasiDataset = in_array($__role, ['pimpinan', 'super_admin'], true); ?>
@@ -51,17 +57,14 @@
         <table class="table table-sm table-striped align-middle mb-0">
           <thead>
             <tr>
-              <th style="width:50%">Nama Dataset</th>
-              <th style="width:15%">Jumlah Data</th>
-              <th style="width:35%">Aksi</th>
+              <th style="width:65%">Nama Dataset</th>
+              <th style="width:15%" class="text-center">Jumlah Data</th>
+              <th style="width:20%" class="text-center">Aksi</th>
             </tr>
           </thead>
           <tbody>
             <?php foreach ($themes as $themeTitle => $items): ?>
               <?php
-                
-                
-                
                 $themeManageable = false;
                 foreach ($items as $it) {
                     if ($canManageItem($it)) { $themeManageable = true; break; }
@@ -69,28 +72,9 @@
               ?>
               <tr>
                 <td><?php echo htmlspecialchars($themeTitle); ?></td>
-                <td><?php echo count($items); ?> data</td>
-                <td>
-                  <div class="d-flex gap-1 flex-wrap">
-                    <a class="btn btn-sm btn-outline-dark" href="index.php?route=dataset&action=years&title=<?php echo urlencode($themeTitle); ?>&category=<?php echo urlencode($categoryName); ?>&dataset_action=detail">Detail</a>
-                    <?php if ($canEvaluasiDataset): ?>
-                      <a class="btn btn-sm btn-outline-success" href="index.php?route=dataset&action=years&title=<?php echo urlencode($themeTitle); ?>&category=<?php echo urlencode($categoryName); ?>&dataset_action=detail" title="Berikan evaluasi/feedback untuk data pada tema ini">
-                        <i class="bi bi-clipboard-check me-1"></i>Evaluasi
-                      </a>
-                    <?php endif; ?>
-                    <?php if ($themeManageable): ?>
-                      <a class="btn btn-sm btn-outline-primary" href="index.php?route=dataset&action=years&title=<?php echo urlencode($themeTitle); ?>&category=<?php echo urlencode($categoryName); ?>&dataset_action=edit">Edit</a>
-                      <a class="btn btn-sm btn-outline-secondary" href="index.php?route=plan&title=<?php echo urlencode($themeTitle); ?>&category=<?php echo urlencode($categoryName); ?>"><i class="bi bi-journal-text me-1"></i>Perencanaan</a>
-                      <form method="post" action="index.php?route=dataset&action=delete_theme" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus tema \'<?php echo htmlspecialchars($themeTitle, ENT_QUOTES); ?>\' beserta seluruh datanya?')">
-                        <input type="hidden" name="title" value="<?php echo htmlspecialchars($themeTitle); ?>">
-                        <input type="hidden" name="category" value="<?php echo htmlspecialchars($categoryName); ?>">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
-                      </form>
-                    <?php else: ?>
-                      <a class="btn btn-sm btn-outline-primary disabled" href="#" tabindex="-1" aria-disabled="true" title="Hanya divisi pemilik data yang dapat mengubah">Edit</a>
-                      <button class="btn btn-sm btn-outline-danger" type="button" disabled title="Hanya divisi pemilik data yang dapat menghapus">Hapus</button>
-                    <?php endif; ?>
-                  </div>
+                <td class="text-center"><?php echo count($items); ?> data</td>
+                <td class="text-center">
+                  <a class="btn btn-sm btn-outline-dark" href="index.php?route=dataset&action=years&title=<?php echo urlencode($themeTitle); ?>&category=<?php echo urlencode($categoryName); ?>&dataset_action=detail">Detail</a>
                 </td>
               </tr>
             <?php endforeach; ?>
