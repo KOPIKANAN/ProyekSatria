@@ -1,16 +1,14 @@
 <style>
-  /* Menyembunyikan tampilan scrollbar tapi halaman tetap bisa di-scroll & tidak bergeser */
   html, body {
     overflow-y: auto;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE & Edge lama */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
   html::-webkit-scrollbar,
   body::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera, Edge baru */
+    display: none;
   }
 
-  /* Transisi & efek interaktif kartu folder */
   .folder-box {
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
                 box-shadow 0.22s ease,
@@ -31,16 +29,9 @@
     border-color: #0a2540 !important;
   }
 
-  /* Animasi muncul halus untuk tombol Perencanaan / Pelaporan & pesan */
   @keyframes actSlideIn {
-    from {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
   .act-anim {
     animation: actSlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -61,24 +52,22 @@
   }
 </style>
 
-<?php $h = function ($v) { return htmlspecialchars((string)$v); }; $y = (int)date('Y'); ?>
+<?php $h = function ($v) { return htmlspecialchars((string)$v); }; ?>
 <?php if (!empty($_GET['error_msg'])): ?><div class="alert alert-danger"><?php echo $h($_GET['error_msg']); ?></div><?php endif; ?>
 <div class="card shadow-sm mb-3"><div class="card-body">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <div><h5 class="fw-bold mb-0">Pilih Folder Dataset</h5><small class="text-muted">Pilih tahun, lalu pilih folder dataset tujuan Anda.</small></div>
+    <div><h5 class="fw-bold mb-0">Pilih Folder Dataset</h5><small class="text-muted">Pilih folder dataset tujuan Anda.</small></div>
     <a class="btn btn-outline-dark" href="index.php?route=input&action=mine">Data Terkirim</a>
   </div>
   <div class="row g-2 mb-3">
-    <div class="col-md-6">
+    <div class="col-md-8">
       <div class="position-relative">
         <input id="f-q" class="form-control" placeholder="Cari nama data..." style="padding-right:2.5rem">
         <i class="bi bi-search position-absolute top-50 translate-middle-y" style="right:14px;opacity:.7;pointer-events:none"></i>
       </div>
     </div>
-    <div class="col-md-3"><select id="f-jenis" class="form-select"><option value="">Semua Jenis Data</option>
+    <div class="col-md-4"><select id="f-jenis" class="form-select"><option value="">Semua Jenis Data</option>
       <?php foreach ($jenisList as $j): ?><option><?php echo $h($j); ?></option><?php endforeach; ?></select></div>
-    <div class="col-md-3"><select id="f-tahun" class="form-select border-warning fw-semibold"><option value="">Pilih Tahun *</option>
-      <?php for ($t = $y - 2; $t <= $y + 4; $t++): ?><option><?php echo $t; ?></option><?php endfor; ?></select></div>
   </div>
   <div class="row g-3" id="cards">
     <?php foreach ($folders as $f): ?>
@@ -102,8 +91,8 @@ function filt() {
 }
 ['f-q', 'f-jenis'].forEach(id => $(id).oninput = filt);
 let cur = null;
-function pick(el, id, [name, cat], force = false) {
-  if (cur === el && !force) {
+function pick(el, id, [name, cat]) {
+  if (cur === el) {
     el.classList.remove('border-dark');
     el.querySelector('.act').innerHTML = '';
     cur = null;
@@ -111,12 +100,11 @@ function pick(el, id, [name, cat], force = false) {
   }
   if (cur) { cur.classList.remove('border-dark'); cur.querySelector('.act').innerHTML = ''; }
   cur = el; el.classList.add('border-dark');
-  const t = $('f-tahun').value, act = el.querySelector('.act');
-  if (!t) { act.innerHTML = '<div class="act-anim"><small class="text-danger fw-semibold">Pilih tahun dulu di kolom Tahun di atas.</small></div>'; $('f-tahun').focus(); return; }
+  const act = el.querySelector('.act');
   const e = encodeURIComponent;
   act.innerHTML = `<div class="d-grid gap-2 act-anim">
-    <a class="btn btn-sm btn-primary text-white fw-semibold btn-zoom" href="index.php?route=plan&title=${e(name)}&category=${e(cat)}&tahun=${t}" onclick="event.stopPropagation()">Perencanaan</a>
-    <a class="btn btn-sm btn-outline-primary fw-semibold btn-zoom" href="index.php?route=input&action=report&folder=${id}&tahun=${t}" onclick="event.stopPropagation()">Pelaporan Data</a>
+    <a class="btn btn-sm btn-primary text-white fw-semibold btn-zoom" href="index.php?route=plan&title=${e(name)}&category=${e(cat)}" onclick="event.stopPropagation()">Perencanaan</a>
+    <a class="btn btn-sm btn-outline-primary fw-semibold btn-zoom" href="index.php?route=input&action=years&folder=${id}" onclick="event.stopPropagation()">Pelaporan Data</a>
   </div>`;
   act.querySelectorAll('.btn-zoom').forEach(b => {
     const s = getComputedStyle(b);
@@ -125,9 +113,4 @@ function pick(el, id, [name, cat], force = false) {
     b.style.setProperty('color', s.color, 'important');
   });
 }
-$('f-tahun').onchange = () => {
-  if (!cur) return;
-  const fn = cur.getAttribute('onclick').replace(/\)$/, ', true)');
-  new Function('el', fn).call(cur, cur);
-};
 </script>

@@ -628,14 +628,15 @@ switch ($route) {
         }
         break;
     case 'input':
-        checkProdusen();
-        $action = $_GET['action'] ?? '';
-        $controller = new ProducerController($pdo);
-        if ($method === 'POST' && $action === 'save_report') $controller->saveReport();
-        elseif ($action === 'report') echo $controller->report();
-        elseif ($action === 'mine') echo $controller->mine();
-        else echo $controller->input();
-        break;
+            checkProdusen();
+            $action = $_GET['action'] ?? '';
+            $controller = new ProducerController($pdo);
+            if ($method === 'POST' && $action === 'save_report') $controller->saveReport();
+            elseif ($action === 'years') echo $controller->years();
+            elseif ($action === 'report') echo $controller->report();
+            elseif ($action === 'mine') echo $controller->mine();
+            else echo $controller->input();
+            break;
     case 'plan':
         $action = $_GET['action'] ?? 'form';
         $controller = new PlanController($pdo);

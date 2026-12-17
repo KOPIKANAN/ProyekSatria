@@ -3,16 +3,27 @@
 <div class="d-flex justify-content-between align-items-start mb-3">
   <div><h5 class="fw-bold mb-0">Pelaporan Data &ndash; <?php echo $h($f['name']); ?></h5>
     <small class="text-muted"><?php echo $h($f['jenis'] . ' • ' . $f['category']); ?> &middot; Tahun <?php echo $tahun; ?></small></div>
-  <a class="btn btn-secondary" href="index.php?route=input">&larr; Kembali</a>
+  
 </div>
 <?php if ($row): ?><div class="alert alert-<?php echo $row['status'] === 'waiting_for_revision' ? 'danger' : 'secondary'; ?> py-2">
-  Data tahun ini sudah pernah dikirim (status: <?php echo $h($row['status']); ?>). <?php echo $locked ? 'Data sudah terverifikasi dan terkunci.' : 'Perubahan akan menimpa data sebelumnya.'; ?></div><?php endif; ?>
+  Data tahun ini sudah pernah dikirim (status: <?php echo $h($row['status']); ?>). <?php echo $locked ? 'Data sudah terverifikasi / diarsipkan dan terkunci.' : 'Perubahan akan menyimpan versi baru dan mengarsipkan data sebelumnya.'; ?></div><?php endif; ?>
 
 <form method="post" action="index.php?route=input&action=save_report" enctype="multipart/form-data" id="rf">
 <input type="hidden" name="folder" value="<?php echo (int)$f['id']; ?>"><input type="hidden" name="tahun" value="<?php echo $tahun; ?>"><input type="hidden" name="rows" id="rows-json">
 <fieldset <?php echo $locked ? 'disabled' : ''; ?>>
 <div id="step2">
-  <?php $ra = json_decode((string)($row['report_answers'] ?? ''), true) ?: []; $fileUsed = false; ?>
+  <?php
+    $ra = json_decode((string)($row['report_answers'] ?? ''), true) ?: [];
+    $fileUsed = false;
+    $specLabels = ['Nama PIC', 'Deskripsi'];
+    foreach ($rspec as $sec) {
+      foreach ($sec[1] as $q) $specLabels[] = $q[0];
+    }
+    $extraMeta = [];
+    foreach ($ra as $rk => $rv) {
+      if (!in_array($rk, $specLabels, true)) $extraMeta[$rk] = $rv;
+    }
+  ?>
   <?php foreach ($rspec as $sec): ?>
   <div class="card shadow-sm mb-3">
     <?php if (count($rspec) > 1 || $sec[0] !== 'Informasi Pelaporan'): ?><div class="card-header fw-bold"><?php echo $h($sec[0]); ?></div><?php endif; ?>
@@ -41,6 +52,30 @@
     </div>
   </div>
   <?php endforeach; ?>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <div>
+        <span class="fw-bold">Metadata Tambahan</span>
+        <small class="text-muted d-block">Tambahkan atau ubah metadata khusus untuk isi pelaporan ini.</small>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-dark" onclick="addMeta()"><i class="bi bi-plus-lg me-1"></i>Tambah Metadata</button>
+    </div>
+    <div class="card-body" id="extra-meta-list">
+      <?php if (!$extraMeta): ?>
+        <div class="text-muted small" id="extra-meta-empty">Belum ada metadata tambahan. Klik <b>+ Tambah Metadata</b> jika diperlukan.</div>
+      <?php else: ?>
+        <?php foreach ($extraMeta as $mk => $mv): ?>
+        <div class="row g-2 mb-2 meta-row align-items-center">
+          <div class="col-md-4"><input type="text" name="ra_extra_k[]" class="form-control form-control-sm" placeholder="Nama Metadata (mis. Sumber Dana)" value="<?php echo $h($mk); ?>"></div>
+          <div class="col-md-7"><input type="text" name="ra_extra_v[]" class="form-control form-control-sm" placeholder="Isi / Nilai Metadata" value="<?php echo $h($mv); ?>"></div>
+          <div class="col-md-1 text-end"><button type="button" class="btn btn-sm btn-outline-danger" onclick="delMeta(this)">&times;</button></div>
+        </div>
+        <?php endforeach; ?>
+      <?php endif; ?>
+    </div>
+  </div>
+
   <div class="card shadow-sm mb-3"><div class="card-body">
     <div class="d-flex flex-wrap gap-2 mb-2">
       <button type="button" class="btn btn-sm btn-outline-dark" onclick="addRow()">+ Baris</button>
@@ -51,14 +86,15 @@
       <small class="text-muted align-self-center ms-auto">Tips: copy sel dari Excel lalu paste ke sel pertama, atau upload file CSV.</small>
     </div>
     <div id="csv-msg" role="status"></div>
-    <div class="table-responsive"><table class="table table-bordered table-sm mb-0" id="tbl"></table></div>
+    <div class="table-responsive tbl-scroll"><table class="table table-bordered table-sm mb-0" id="tbl"></table></div>
   </div></div>
   <div class="text-end mb-4"><button type="button" class="btn btn-dark" onclick="preview()">Lanjut: Preview &rarr;</button></div>
 </div>
 <div id="step3" class="d-none">
   <div class="card shadow-sm mb-3"><div class="card-body">
     <h6 class="fw-bold">Konfirmasi Data</h6><p class="small mb-2" id="pv-info"></p>
-    <div class="table-responsive"><table class="table table-sm table-striped mb-0" id="pv"></table></div>
+    <div id="pv-meta" class="small mb-3"></div>
+    <div class="table-responsive tbl-scroll"><table class="table table-sm table-striped mb-0" id="pv"></table></div>
   </div></div>
   <div class="d-flex justify-content-between mb-4">
     <button type="button" class="btn btn-outline-secondary" onclick="show(2)">&larr; Kembali Edit</button>
@@ -70,6 +106,8 @@
 <style>
   .tpl-glow{box-shadow:0 0 0 3px rgba(255,193,7,.35)!important;animation:tplPulse 2s ease-in-out infinite}
   @keyframes tplPulse{50%{box-shadow:0 0 0 6px rgba(255,193,7,.15)!important}}
+  .tbl-scroll{max-height:540px;overflow:auto}
+  .tbl-scroll thead th{position:sticky;top:0;z-index:2;background:#f8fafc;box-shadow:inset 0 -1px 0 #dee2e6}
 </style>
 <div class="modal fade" id="tplModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
@@ -92,6 +130,27 @@
 let cols = <?php echo json_encode(array_values($cols), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
 let rows = <?php echo json_encode($rows ?: [[], [], []], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>;
 const tbl = document.getElementById('tbl'), esc = t => String(t ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+
+function addMeta() {
+  const list = document.getElementById('extra-meta-list');
+  const empty = document.getElementById('extra-meta-empty');
+  if (empty) empty.remove();
+  const row = document.createElement('div');
+  row.className = 'row g-2 mb-2 meta-row align-items-center';
+  row.innerHTML = `<div class="col-md-4"><input type="text" name="ra_extra_k[]" class="form-control form-control-sm" placeholder="Nama Metadata (mis. Sumber Dana)"></div>
+    <div class="col-md-7"><input type="text" name="ra_extra_v[]" class="form-control form-control-sm" placeholder="Isi / Nilai Metadata"></div>
+    <div class="col-md-1 text-end"><button type="button" class="btn btn-sm btn-outline-danger" onclick="delMeta(this)">&times;</button></div>`;
+  list.appendChild(row);
+  row.querySelector('input').focus();
+}
+function delMeta(btn) {
+  btn.closest('.meta-row').remove();
+  const list = document.getElementById('extra-meta-list');
+  if (!list.querySelector('.meta-row')) {
+    list.innerHTML = '<div class="text-muted small" id="extra-meta-empty">Belum ada metadata tambahan. Klik <b>+ Tambah Metadata</b> jika diperlukan.</div>';
+  }
+}
+
 function sync() {
   cols = [...tbl.querySelectorAll('thead input')].map(i => i.value);
   rows = [...tbl.querySelectorAll('tbody tr')].map(tr => [...tr.querySelectorAll('input')].map(i => i.value));
@@ -120,14 +179,14 @@ function csvDecode(buf) {
   if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(b);
   if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(b);
   try { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
-  catch (e) { return new TextDecoder('windows-1252').decode(b); } // CSV "ANSI" dari Excel
+  catch (e) { return new TextDecoder('windows-1252').decode(b); }
 }
 function csvParse(text) {
   text = text.replace(/^\uFEFF/, '');
   let d = null;
   const sep = text.match(/^sep=(.)\r?\n/i);
   if (sep) { d = sep[1]; text = text.slice(sep[0].length); }
-  if (!d) { // pemisah = yang paling sering muncul di baris pertama (di luar tanda kutip)
+  if (!d) {
     const n = { ';': 0, ',': 0, '\t': 0 }; let q = false;
     for (const c of text) {
       if (c === '"') q = !q;
@@ -149,7 +208,7 @@ function csvParse(text) {
     else f += c;
   }
   if (f !== '' || row.length) { row.push(f); out.push(row); }
-  const clean = out.map(r => r.map(v => v.replace(/\s*[\r\n]+\s*/g, ' ').trim())).filter(r => r.some(v => v !== '')); // sel tabel satu baris
+  const clean = out.map(r => r.map(v => v.replace(/\s*[\r\n]+\s*/g, ' ').trim())).filter(r => r.some(v => v !== ''));
   if (!clean.length) throw new Error('File CSV kosong.');
   const last = r => { let i = r.length - 1; while (i >= 0 && r[i] === '') i--; return i; };
   const body = clean.slice(1);
@@ -157,7 +216,6 @@ function csvParse(text) {
   body.forEach(r => { width = Math.max(width, last(r) + 1); });
   if (width > CSV_MAX_COLS) throw new Error(`CSV punya ${width} kolom, maksimal ${CSV_MAX_COLS} kolom.`);
   if (body.length > CSV_MAX_ROWS) throw new Error(`CSV punya ${body.length} baris, maksimal ${CSV_MAX_ROWS} baris. Bagi file menjadi beberapa bagian.`);
-  // nama kolom tidak boleh kosong (server membuang kolom tanpa nama sehingga isinya bergeser)
   const cols = Array.from({ length: width }, (_, i) => clean[0][i] || 'Kolom ' + (i + 1));
   const rows = body.map(r => Array.from({ length: width }, (_, i) => r[i] || ''));
   return { cols, rows: rows.length ? rows : [[], [], []], count: rows.length };
@@ -191,6 +249,13 @@ function preview() {
   if (!filled.length) return alert('Isi minimal satu baris data.');
   document.getElementById('rows-json').value = JSON.stringify(filled);
   document.getElementById('pv-info').textContent = `Tahun <?php echo $tahun; ?> · ${picEl ? 'PIC: ' + picEl.value + ' · ' : ''}${filled.length} baris`;
+  const metas = [...document.querySelectorAll('.meta-row')].map(r => {
+    const inp = r.querySelectorAll('input');
+    return [inp[0].value.trim(), inp[1].value.trim()];
+  }).filter(([k, v]) => k && v);
+  document.getElementById('pv-meta').innerHTML = metas.length
+    ? '<b>Metadata Tambahan:</b><ul class="mb-0 mt-1">' + metas.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('') + '</ul>'
+    : '';
   document.getElementById('pv').innerHTML = '<thead><tr>' + cols.map(c => `<th>${esc(c)}</th>`).join('') + '</tr></thead><tbody>' + filled.map(r => '<tr>' + cols.map((_, i) => `<td>${esc(r[i])}</td>`).join('') + '</tr>').join('') + '</tbody>';
   show(3);
 }

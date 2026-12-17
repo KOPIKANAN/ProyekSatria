@@ -38,17 +38,45 @@ class ProducerController extends BaseController
         return $this->render('producer/input', ['folders' => $this->myFolders(), 'jenisList' => Plan::JENIS]);
     }
 
+    public function years()
+    {
+        $f = $this->folders->find(intval($_GET['folder'] ?? 0));
+        if (!$f || !$this->allowed($f)) $this->back('index.php?route=input', 'Folder dataset tidak ditemukan atau tidak memiliki akses');
+        $st = $this->pdo->prepare('SELECT * FROM datasets WHERE title = ? AND category = ? ORDER BY tahun_data DESC, id DESC');
+        $st->execute([$f['name'], $f['category']]);
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        $list = [];
+        foreach ($rows as $d) {
+            $csv = !empty($d['file_path']) ? DatasetFolder::readCsv($d['file_path']) : null;
+            $list[] = [
+                'id' => (int)$d['id'],
+                'tahun' => (int)($d['tahun_data'] ?: $d['year']),
+                'status' => $d['status'],
+                'isi' => $csv ? count($csv[1]) . ' baris' : '-',
+                'locked' => in_array($d['status'], ['approved', 'published', 'archived'], true),
+            ];
+        }
+        return $this->render('producer/years', ['f' => $f, 'list' => $list]);
+    }
+
     public function report()
     {
         $f = $this->folders->find(intval($_GET['folder'] ?? 0));
         $tahun = intval($_GET['tahun'] ?? 0);
         if (!$f || !$this->allowed($f) || $tahun < 2000) $this->back('index.php?route=input', 'Pilih folder dan tahun terlebih dahulu');
-        $row = $this->findReport($f, $tahun);
+        $reqId = intval($_GET['id'] ?? 0);
+        if ($reqId > 0) {
+            $st = $this->pdo->prepare('SELECT * FROM datasets WHERE id = ? AND title = ? AND category = ? AND tahun_data = ? LIMIT 1');
+            $st->execute([$reqId, $f['name'], $f['category'], $tahun]);
+            $row = $st->fetch(PDO::FETCH_ASSOC) ?: null;
+        } else {
+            $row = $this->findReport($f, $tahun);
+        }
         $cols = $f['cols'];
         $rows = [];
         if ($row && $row['file_path'] && ($csv = DatasetFolder::readCsv($row['file_path']))) list($cols, $rows) = $csv;
         return $this->render('producer/report', ['f' => $f, 'tahun' => $tahun, 'row' => $row, 'cols' => $cols, 'rows' => $rows,
-            'locked' => $row && in_array($row['status'], ['approved', 'published'], true),
+            'locked' => $row && in_array($row['status'], ['approved', 'published', 'archived'], true),
             'tpl' => (new Plan($this->pdo))->getCsv($f['jenis']) ?: ['cols' => $f['cols'], 'rows' => []],
             'rspec' => (new Plan($this->pdo))->reportSpec($f['jenis'])]);
     }
@@ -84,27 +112,37 @@ class ProducerController extends BaseController
         $desc = trim($_POST['description'] ?? '');
         $isPdf = $pdf && substr($pdf, -4) === '.pdf';
         $u = $_SESSION['user'];
+
+        // Jika sudah ada data di tahun yang sama, arsipkan data lama lalu buat baris baru
+        $pdfPath = $isPdf ? $pdf : ($row['pdf_path'] ?? '');
+        $metaPath = ($pdf && !$isPdf) ? $pdf : ($row['metadata_path'] ?? '');
         if ($row) {
-            $this->pdo->prepare("UPDATE datasets SET file_path = ?, researcher = ?, description = ?, deskripsi = ?, jenis_data = ?, status = 'waiting_for_verification'"
-                . ($pdf ? ($isPdf ? ', pdf_path = ?' : ', metadata_path = ?') : '') . ' WHERE id = ?')
-                ->execute(array_merge([$file, $pic, $desc, $desc, $f['jenis']], $pdf ? [$pdf] : [], [$row['id']]));
-            $id = $row['id'];
-        } else {
-            $this->pdo->prepare("INSERT INTO datasets (title, category, description, deskripsi, year, tahun_data, researcher, file_path, pdf_path, metadata_path, user_id, target_divisi, status, jenis_data)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'waiting_for_verification', ?)")
-                ->execute([$f['name'], $f['category'], $desc, $desc, $tahun, $tahun, $pic, $file, $isPdf ? $pdf : '', $pdf && !$isPdf ? $pdf : '', $u['id'], ($u['divisi'] ?? '') ?: null, $f['jenis']]);
-            $id = $this->pdo->lastInsertId();
+            $this->pdo->prepare("UPDATE datasets SET status = 'archived' WHERE id = ?")->execute([$row['id']]);
         }
+        $this->pdo->prepare("INSERT INTO datasets (title, category, description, deskripsi, year, tahun_data, researcher, file_path, pdf_path, metadata_path, user_id, target_divisi, status, jenis_data)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'waiting_for_verification', ?)")
+            ->execute([$f['name'], $f['category'], $desc, $desc, $tahun, $tahun, $pic, $file, $pdfPath, $metaPath, $u['id'], ($u['divisi'] ?? '') ?: null, $f['jenis']]);
+        $id = $this->pdo->lastInsertId();
+
         (new DatasetFile($this->pdo))->addMany(intval($id), [$file]);
         $ra = [];
         foreach ((array)($_POST['ra'] ?? []) as $k => $v) {
             $v = is_array($v) ? implode('; ', array_map('trim', $v)) : trim($v);
             if ($v !== '') $ra[$k] = $v;
         }
+        $extraKeys = (array)($_POST['ra_extra_k'] ?? []);
+        $extraVals = (array)($_POST['ra_extra_v'] ?? []);
+        foreach ($extraKeys as $idx => $ek) {
+            $ek = trim((string)$ek);
+            $ev = trim((string)($extraVals[$idx] ?? ''));
+            if ($ek !== '' && $ev !== '') {
+                $ra[$ek] = $ev;
+            }
+        }
         $this->pdo->prepare('UPDATE datasets SET report_answers = ? WHERE id = ?')->execute([$ra ? json_encode($ra, JSON_UNESCAPED_UNICODE) : null, $id]);
         $this->folders->saveColumns($f['id'], $cols);
         (new Log($this->pdo))->create($u['id'], $row ? 'dataset_update' : 'dataset_create', $f['name'] . ' ' . $tahun);
-        header('Location: index.php?route=input&action=mine&ok=' . rawurlencode('Data berhasil dikirim, menunggu verifikator'));
+        header('Location: index.php?route=input&action=mine&ok=' . rawurlencode($row ? 'Data baru berhasil dikirim, versi lama diarsipkan' : 'Data berhasil dikirim, menunggu verifikator'));
         exit;
     }
 
@@ -120,7 +158,7 @@ class ProducerController extends BaseController
             $csv = $d['file_path'] ? DatasetFolder::readCsv($d['file_path']) : null;
             $items[] = ['f' => $f, 'kind' => 'report', 'title' => $f['name'] . ' ' . $d['tahun_data'], 'desc' => $d['description'], 'tahun' => (int)$d['tahun_data'],
                 'isi' => $csv ? count($csv[1]) . ' baris' : '-', 'status' => $d['status'],
-                'url' => 'index.php?route=input&action=report&folder=' . $f['id'] . '&tahun=' . (int)$d['tahun_data']];
+                'url' => 'index.php?route=input&action=report&folder=' . $f['id'] . '&tahun=' . (int)$d['tahun_data'] . ($d['status'] === 'archived' ? '&id=' . (int)$d['id'] : '')];
         }
         foreach ($this->pdo->query('SELECT * FROM dataset_plans ORDER BY tahun DESC')->fetchAll(PDO::FETCH_ASSOC) as $p) {
             if (!isset($byKey[$p['dataset_title'] . '|' . $p['category']])) continue;
