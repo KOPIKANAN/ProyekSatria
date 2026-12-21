@@ -8,7 +8,7 @@ $locked = $existing && $existing['status'] === 'approved';
     <div class="page-title">Perencanaan Dataset</div>
     <div class="page-subtitle"><?php echo $h($title); ?> &middot; <?php echo $h($category); ?> &middot; <?php echo $h($jenis); ?></div>
   </div>
-  <a class="btn btn-secondary" href="index.php?route=<?php echo in_array(strtolower($_SESSION['user']['role'] ?? ''), ['produsen', 'produsen_data'], true) ? 'input' : 'dataset'; ?>"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+  
 </div>
 <?php if (!empty($_GET['ok'])): ?><div class="alert alert-success"><?php echo $h($_GET['ok']); ?></div><?php endif; ?>
 <?php if (!empty($_GET['error_msg'])): ?><div class="alert alert-danger"><?php echo $h($_GET['error_msg']); ?></div><?php endif; ?>

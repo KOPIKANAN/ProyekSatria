@@ -112,14 +112,19 @@ function catalogPreview($datasets) {
   <?php endif; ?>
 <?php endif; ?>
 
-<form class="row g-2 mb-3" method="get" action="index.php">
+<form class="row g-2 mb-3 align-items-center" method="get" action="index.php" id="catalogFilterForm">
   <input type="hidden" name="route" value="catalog">
-  <div class="col-md-6">
-    <input type="text" name="q" value="<?php echo htmlspecialchars($search); ?>" class="form-control" placeholder="Cari data riset atau inovasi...">
+  <div class="col-md-8">
+    <div class="input-group">
+      <input type="text" name="q" id="catalogSearchInput" value="<?php echo htmlspecialchars($search); ?>" class="form-control border-end-0" placeholder="Cari" autocomplete="off">
+      <button class="btn btn-outline-secondary bg-white border-start-0" type="submit" title="Cari" style="border-color: var(--bs-border-color, #dee2e6);">
+        <i class="bi bi-search text-muted"></i>
+      </button>
+    </div>
   </div>
   <div class="col-md-4">
-    <select name="category" class="form-select">
-      <option value="">Semua Bidang</option>
+    <select name="category" id="catalogCategorySelect" class="form-select">
+      <option value="">Semua</option>
       <?php
       $kategoriModel = new Kategori($this->pdo);
       $kats = $kategoriModel->all();
@@ -129,9 +134,6 @@ function catalogPreview($datasets) {
       }
       ?>
     </select>
-  </div>
-  <div class="col-md-2">
-    <button class="btn btn-primary w-100" type="submit"><i class="bi bi-search me-1"></i>Cari</button>
   </div>
 </form>
 
@@ -641,4 +643,27 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 });
+
+document.addEventListener('DOMContentLoaded', function() {
+  var filterForm = document.getElementById('catalogFilterForm');
+  var searchInput = document.getElementById('catalogSearchInput');
+  var catSelect = document.getElementById('catalogCategorySelect');
+  var debounceTimer;
+
+  if (filterForm && searchInput) {
+    searchInput.addEventListener('input', function() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function() {
+        filterForm.submit();
+      }, 400);
+    });
+  }
+
+  if (filterForm && catSelect) {
+    catSelect.addEventListener('change', function() {
+      filterForm.submit();
+    });
+  }
+});
+
 </script>

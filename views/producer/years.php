@@ -23,11 +23,20 @@ $stMap = [
 <div class="card mb-3">
   <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
     <strong><i class="bi bi-folder2 me-2"></i><?php echo $h($f['name']); ?></strong>
-    <div class="d-flex align-items-center gap-2">
-      <span class="badge bg-secondary"><?php echo count($list); ?> data</span>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <span class="badge bg-secondary" id="yearsDataCount"><?php echo count($list); ?> data</span>
       <button type="button" class="btn btn-sm btn-primary text-white" data-bs-toggle="modal" data-bs-target="#addYearModal">
         <i class="bi bi-plus-circle me-1"></i>Tambah Tahun Baru
       </button>
+      <?php if (!empty($list)): ?>
+        <select id="statusFilter" class="form-select form-select-sm w-auto" aria-label="Filter status">
+          <option value="">Semua Status</option>
+          <option value="Menunggu Verifikator">Menunggu Verifikator</option>
+          <option value="Perlu Revisi">Perlu Revisi</option>
+          <option value="Terverifikasi">Terverifikasi</option>
+          <option value="Diarsipkan (Lama)">Diarsipkan (Lama)</option>
+        </select>
+      <?php endif; ?>
     </div>
   </div>
   <div class="card-body">
@@ -35,13 +44,13 @@ $stMap = [
       <div class="alert alert-info mb-0">Belum ada data pelaporan untuk folder ini. Klik <b>+ Tambah Tahun Baru</b> untuk mulai mengisi.</div>
     <?php else: ?>
       <div class="table-responsive">
-        <table class="table table-sm table-striped align-middle mb-0">
-          <thead>
+        <table class="table table-sm table-striped align-middle mb-0" id="yearsTable">
+          <thead class="text-center">
             <tr>
               <th>Tahun</th>
               <th>Isi</th>
               <th>Status</th>
-              <th>Aksi</th>
+              <th style="padding-right: 5rem;">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -50,25 +59,30 @@ $stMap = [
               $reportUrl = 'index.php?route=input&action=report&folder=' . (int)$f['id'] . '&tahun=' . (int)$item['tahun']
                 . ($item['status'] === 'archived' ? '&id=' . (int)$item['id'] : '');
             ?>
-              <tr>
-                <td><i class="bi bi-calendar3 me-1"></i><?php echo (int)$item['tahun']; ?></td>
-                <td><?php echo $h($item['isi']); ?></td>
-                <td><span class="badge bg-<?php echo $badge[1]; ?>"><?php echo $h($badge[0]); ?></span></td>
-                <td class="d-flex gap-2 flex-wrap align-items-center">
-                  <?php if ($item['locked']): ?>
-                    <a class="btn btn-sm btn-outline-dark" href="<?php echo $reportUrl; ?>">Detail</a>
-                  <?php else: ?>
-                    <a class="btn btn-sm btn-outline-primary" href="<?php echo $reportUrl; ?>">Edit</a>
-                  <?php endif; ?>
-                  <a class="btn btn-sm btn-outline-secondary" href="index.php?route=plan&title=<?php echo urlencode($f['name']); ?>&category=<?php echo urlencode($f['category']); ?>&tahun=<?php echo (int)$item['tahun']; ?>">
-                    <i class="bi bi-journal-text me-1"></i>Perencanaan
-                  </a>
-                  <?php if ($item['locked']): ?>
-                    <span class="small text-muted fst-italic ms-auto">Terkunci</span>
-                  <?php endif; ?>
+              <tr data-status="<?php echo $h($badge[0]); ?>">
+                <td class="text-center"><i class="bi bi-calendar3 me-1"></i><?php echo (int)$item['tahun']; ?></td>
+                <td class="text-center"><?php echo $h($item['isi']); ?></td>
+                <td class="text-center"><span class="badge bg-<?php echo $badge[1]; ?>"><?php echo $h($badge[0]); ?></span></td>
+                <td>
+                  <div class="d-flex gap-2 flex-wrap align-items-center justify-content-center position-relative" style="padding-right: 5rem;">
+                    <?php if ($item['locked']): ?>
+                      <a class="btn btn-sm btn-outline-dark text-center" style="min-width: 76px;" href="<?php echo $reportUrl; ?>">Detail</a>
+                    <?php else: ?>
+                      <a class="btn btn-sm btn-outline-primary text-center" style="min-width: 76px;" href="<?php echo $reportUrl; ?>">Edit</a>
+                    <?php endif; ?>
+                    <a class="btn btn-sm btn-outline-secondary" href="index.php?route=plan&title=<?php echo urlencode($f['name']); ?>&category=<?php echo urlencode($f['category']); ?>&tahun=<?php echo (int)$item['tahun']; ?>">
+                      <i class="bi bi-journal-text me-1"></i>Perencanaan
+                    </a>
+                    <?php if ($item['locked']): ?>
+                      <span class="small text-muted fst-italic position-absolute end-0">Terkunci <i class="bi bi-lock-fill ms-1"></i></span>
+                    <?php endif; ?>
+                  </div>
                 </td>
               </tr>
             <?php endforeach; ?>
+            <tr id="yearsEmptyRow" style="display:none;">
+              <td colspan="4" class="text-center text-muted py-3">Tidak ada data dengan status yang dipilih.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -101,3 +115,28 @@ $stMap = [
     </form>
   </div>
 </div>
+
+<script>
+(function () {
+  var select = document.getElementById('statusFilter');
+  var table = document.getElementById('yearsTable');
+  var countBadge = document.getElementById('yearsDataCount');
+  var emptyRow = document.getElementById('yearsEmptyRow');
+  if (!select || !table) return;
+
+  select.addEventListener('change', function () {
+    var val = this.value;
+    var rows = table.querySelectorAll('tbody tr[data-status]');
+    var visible = 0;
+
+    rows.forEach(function (row) {
+      var match = (val === '' || row.getAttribute('data-status') === val);
+      row.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+
+    if (countBadge) countBadge.textContent = visible + ' data';
+    if (emptyRow) emptyRow.style.display = visible === 0 ? '' : 'none';
+  });
+})();
+</script>
