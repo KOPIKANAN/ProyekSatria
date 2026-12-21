@@ -151,23 +151,53 @@ class ProducerController extends BaseController
         $folders = $this->myFolders();
         $items = [];
         $byKey = [];
-        foreach ($folders as $f) $byKey[$f['name'] . '|' . $f['category']] = $f;
-        foreach ($this->pdo->query("SELECT id, title, category, tahun_data, description, status, file_path FROM datasets ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC) as $d) {
-            if (!isset($byKey[$d['title'] . '|' . $d['category']])) continue;
-            $f = $byKey[$d['title'] . '|' . $d['category']];
-            $csv = $d['file_path'] ? DatasetFolder::readCsv($d['file_path']) : null;
-            $items[] = ['f' => $f, 'kind' => 'report', 'title' => $f['name'] . ' ' . $d['tahun_data'], 'desc' => $d['description'], 'tahun' => (int)$d['tahun_data'],
-                'isi' => $csv ? count($csv[1]) . ' baris' : '-', 'status' => $d['status'],
-                'url' => 'index.php?route=input&action=report&folder=' . $f['id'] . '&tahun=' . (int)$d['tahun_data'] . ($d['status'] === 'archived' ? '&id=' . (int)$d['id'] : '')];
+        $makeKey = function ($title, $category) {
+            return strtolower(trim((string)$title)) . '|' . strtolower(trim((string)$category));
+        };
+
+        foreach ($folders as $f) {
+            $byKey[$makeKey($f['name'], $f['category'])] = $f;
         }
-        foreach ($this->pdo->query('SELECT * FROM dataset_plans ORDER BY tahun DESC')->fetchAll(PDO::FETCH_ASSOC) as $p) {
-            if (!isset($byKey[$p['dataset_title'] . '|' . $p['category']])) continue;
-            $f = $byKey[$p['dataset_title'] . '|' . $p['category']];
-            $items[] = ['f' => $f, 'kind' => 'plan', 'title' => 'Perencanaan ' . $p['tahun'] . ' - ' . $f['name'], 'desc' => $p['revision_note'] ? 'Catatan revisi: ' . $p['revision_note'] : '',
-                'tahun' => (int)$p['tahun'], 'isi' => '-', 'status' => $p['status'],
-                'url' => 'index.php?route=plan&title=' . urlencode($f['name']) . '&category=' . urlencode($f['category']) . '&tahun=' . $p['tahun']];
+
+        foreach ($this->pdo->query("SELECT * FROM datasets ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC) as $d) {
+            $key = $makeKey($d['title'] ?? '', $d['category'] ?? '');
+            if (!isset($byKey[$key])) continue;
+            $f = $byKey[$key];
+            $csv = !empty($d['file_path']) ? DatasetFolder::readCsv($d['file_path']) : null;
+            $items[] = [
+                'f' => $f,
+                'kind' => 'report',
+                'title' => $f['name'] . ' ' . $d['tahun_data'],
+                'desc' => $d['description'] ?? '',
+                'tahun' => (int)$d['tahun_data'],
+                'isi' => $csv ? count($csv[1]) . ' baris' : '-',
+                'status' => $d['status'],
+                'created_at' => $d['updated_at'] ?? $d['created_at'] ?? '',
+                'url' => 'index.php?route=input&action=report&folder=' . $f['id'] . '&tahun=' . (int)$d['tahun_data'] . ($d['status'] === 'archived' ? '&id=' . (int)$d['id'] : ''),
+            ];
         }
-        usort($items, function ($a, $b) { return $b['tahun'] - $a['tahun']; });
+
+        foreach ($this->pdo->query('SELECT * FROM dataset_plans ORDER BY tahun DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC) as $p) {
+            $key = $makeKey($p['dataset_title'] ?? '', $p['category'] ?? '');
+            if (!isset($byKey[$key])) continue;
+            $f = $byKey[$key];
+            $items[] = [
+                'f' => $f,
+                'kind' => 'plan',
+                'title' => 'Perencanaan ' . $p['tahun'] . ' - ' . $f['name'],
+                'desc' => !empty($p['revision_note']) ? 'Catatan revisi: ' . $p['revision_note'] : '',
+                'tahun' => (int)$p['tahun'],
+                'isi' => '-',
+                'status' => $p['status'],
+                'created_at' => $p['updated_at'] ?? $p['created_at'] ?? '',
+                'url' => 'index.php?route=plan&title=' . urlencode($f['name']) . '&category=' . urlencode($f['category']) . '&tahun=' . (int)$p['tahun'],
+            ];
+        }
+
+        usort($items, function ($a, $b) {
+            return $b['tahun'] - $a['tahun'];
+        });
+
         return $this->render('producer/mine', ['items' => $items, 'jenisList' => Plan::JENIS]);
     }
 }

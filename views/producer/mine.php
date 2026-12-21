@@ -11,6 +11,9 @@ $st = [
   .mine-head h5{font-weight:700;margin:0 0 2px}
   .btn-navy{background:#10253f!important;color:#fff!important;border:1px solid #10253f!important;border-radius:10px;font-weight:600;padding:8px 16px;white-space:nowrap}
   .btn-navy:hover{background:#1a385c!important}
+  .mine-tabs .btn{background:#fff;color:#10253f;border:1px solid #10253f;font-weight:600;font-size:.875rem;padding:8px 18px;box-shadow:none}
+  .mine-tabs .btn:hover{background:#f1f5f9;color:#10253f}
+  .mine-tabs .btn.active{background:#10253f;color:#fff;border-color:#10253f}
   .mine-filter .form-select{min-width:180px;padding-right:2.5rem;border-radius:10px}
   .mine-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden}
   .mine-table{margin:0}
@@ -33,6 +36,13 @@ $st = [
   <div><h5>Data Terkirim</h5><small class="text-muted">Update data yang sudah dikirim. Data yang sudah <b>Terverifikasi</b> atau <b>Diarsipkan</b> terkunci.</small></div>
   <a class="btn btn-navy" href="index.php?route=input"><i class="bi bi-plus-lg me-1"></i>Input Dataset Baru</a>
 </div>
+
+<div class="btn-group mine-tabs mb-3" role="group" aria-label="Filter kegiatan">
+  <button type="button" class="btn active" data-kind="">Semua</button>
+  <button type="button" class="btn" data-kind="report">Pelaporan Data</button>
+  <button type="button" class="btn" data-kind="plan">Perencanaan</button>
+</div>
+
 <div class="mine-filter d-flex flex-wrap gap-2 mb-3">
   <select id="m-tahun" class="form-select w-auto"><option value="">Semua Tahun</option><?php for ($t = 2020; $t <= 2030; $t++): ?><option value="<?php echo $t; ?>"><?php echo $t; ?></option><?php endfor; ?></select>
   <select id="m-jenis" class="form-select w-auto"><option value="">Semua Jenis Data</option><?php foreach ($jenisList as $j): ?><option><?php echo $h($j); ?></option><?php endforeach; ?></select>
@@ -51,7 +61,7 @@ $st = [
       $rawDate = $it['created_at'] ?? $it['updated_at'] ?? $it['tanggal'] ?? $it['uploaded_at'] ?? '';
       $ts = $rawDate ? (int)strtotime((string)$rawDate) : 0;
     ?>
-      <tr class="mrow" data-idx="<?php echo $idx; ?>" data-tahun="<?php echo $it['tahun']; ?>" data-jenis="<?php echo $h($it['f']['jenis']); ?>" data-ts="<?php echo $ts; ?>">
+      <tr class="mrow" data-idx="<?php echo $idx; ?>" data-kind="<?php echo $h($it['kind']); ?>" data-tahun="<?php echo $it['tahun']; ?>" data-jenis="<?php echo $h($it['f']['jenis']); ?>" data-ts="<?php echo $ts; ?>">
         <td>
           <div class="m-folder"><?php echo $h($it['f']['jenis'] . ' • ' . $it['f']['name']); ?></div>
           <div class="m-title"><?php echo $h($it['title']); ?></div>
@@ -73,17 +83,23 @@ $st = [
         </td>
       </tr>
     <?php endforeach; ?>
-    <?php if (!$items): ?><tr><td colspan="6" class="text-center text-muted py-5">Belum ada data terkirim.</td></tr><?php endif; ?>
+    <?php if (!$items): ?>
+      <tr><td colspan="6" class="text-center text-muted py-5">Belum ada data terkirim.</td></tr>
+    <?php else: ?>
+      <tr id="m-empty-filter" style="display:none;"><td colspan="6" class="text-center text-muted py-5">Tidak ada data yang cocok dengan filter.</td></tr>
+    <?php endif; ?>
     </tbody>
   </table>
 </div>
 <script>
+let activeKind = '';
 const mf = () => {
   const t = document.getElementById('m-tahun').value;
   const j = document.getElementById('m-jenis').value;
   const s = document.getElementById('m-sort').value;
   const tbody = document.getElementById('m-tbody');
   const rows = Array.from(tbody.querySelectorAll('.mrow'));
+  const emptyRow = document.getElementById('m-empty-filter');
 
   rows.sort((a, b) => {
     const tsA = parseInt(a.dataset.ts, 10) || 0;
@@ -94,13 +110,32 @@ const mf = () => {
     return s === 'newest' ? iA - iB : iB - iA;
   });
 
+  let visible = 0;
   rows.forEach(r => {
+    const okK = !activeKind || r.dataset.kind === activeKind;
     const okT = !t || r.dataset.tahun === t;
     const okJ = !j || r.dataset.jenis === j;
-    r.style.display = (okT && okJ) ? '' : 'none';
+    const show = okK && okT && okJ;
+    r.style.display = show ? '' : 'none';
+    if (show) visible++;
     tbody.appendChild(r);
   });
+
+  if (emptyRow) {
+    emptyRow.style.display = visible === 0 ? '' : 'none';
+    tbody.appendChild(emptyRow);
+  }
 };
+
+document.querySelectorAll('.mine-tabs .btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mine-tabs .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeKind = btn.dataset.kind || '';
+    mf();
+  });
+});
+
 document.getElementById('m-tahun').onchange = mf;
 document.getElementById('m-jenis').onchange = mf;
 document.getElementById('m-sort').onchange = mf;
