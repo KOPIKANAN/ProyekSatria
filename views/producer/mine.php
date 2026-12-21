@@ -11,19 +11,40 @@ $st = [
   .mine-head h5{font-weight:700;margin:0 0 2px}
   .btn-navy{background:#10253f!important;color:#fff!important;border:1px solid #10253f!important;border-radius:10px;font-weight:600;padding:8px 16px;white-space:nowrap}
   .btn-navy:hover{background:#1a385c!important}
-  .mine-tabs .btn{background:#fff;color:#10253f;border:1px solid #10253f;font-weight:600;font-size:.875rem;padding:8px 18px;box-shadow:none}
-  .mine-tabs .btn:hover{background:#f1f5f9;color:#10253f}
-  .mine-tabs .btn.active{background:#10253f;color:#fff;border-color:#10253f}
+
+  /* Tab dengan animasi slide indikator navy */
+  .mine-tabs{position:relative;display:inline-flex;background:#fff;border:1px solid #10253f;border-radius:10px;overflow:hidden;padding:0;margin-bottom:16px}
+  .mine-tabs .tab-slider{position:absolute;top:0;bottom:0;left:0;background:#10253f;transition:transform .28s cubic-bezier(.4,0,.2,1),width .28s cubic-bezier(.4,0,.2,1);z-index:0}
+  .mine-tabs .tab-btn{position:relative;z-index:1;background:transparent;color:#10253f;border:0;border-right:1px solid #10253f;font-weight:600;font-size:.875rem;padding:8px 18px;cursor:pointer;white-space:nowrap;transition:color .2s ease}
+  .mine-tabs .tab-btn:last-of-type{border-right:0}
+  .mine-tabs .tab-btn:hover:not(.active){background:rgba(16,37,63,.06)}
+  .mine-tabs .tab-btn.active{color:#fff}
+
   .mine-filter .form-select{min-width:180px;padding-right:2.5rem;border-radius:10px}
-  .mine-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden}
-  .mine-table{margin:0}
-  .mine-table th{font-size:.72rem;letter-spacing:.04em;color:#64748b;background:#f8fafc;padding:12px 16px;white-space:nowrap;border-bottom:1px solid #e2e8f0}
-  .mine-table td{padding:14px 16px;vertical-align:middle;border-bottom:1px solid #f1f5f9}
+  .mine-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow-x:auto}
+
+  /* Kunci lebar & spasi kolom agar seragam di semua tab */
+  .mine-table{margin:0;width:100%;min-width:860px;table-layout:fixed;border-collapse:collapse}
+  .mine-table th{font-size:.72rem;letter-spacing:.04em;color:#64748b;background:#f8fafc;padding:12px 16px;white-space:nowrap;border-bottom:1px solid #e2e8f0;vertical-align:middle}
+  .mine-table td{padding:14px 16px;vertical-align:middle;border-bottom:1px solid #f1f5f9;overflow:hidden}
   .mine-table tr:last-child td{border-bottom:0}
   .mine-table tbody tr:hover{background:#f8fafc}
-  .m-folder{font-size:.75rem;color:#94a3b8;font-weight:600}
-  .m-title{font-weight:700;color:#0f172a;margin:2px 0}
-  .m-desc{font-size:.8rem;line-height:1.5;color:#64748b;text-align:left;word-spacing:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:520px;margin:0}
+
+  /* Animasi slide konten tabel */
+  @keyframes mineSlideFromRight{
+    from{opacity:.25;transform:translateX(26px)}
+    to{opacity:1;transform:translateX(0)}
+  }
+  @keyframes mineSlideFromLeft{
+    from{opacity:.25;transform:translateX(-26px)}
+    to{opacity:1;transform:translateX(0)}
+  }
+  .mine-table tbody.slide-right{animation:mineSlideFromRight .28s cubic-bezier(.25,.8,.25,1)}
+  .mine-table tbody.slide-left{animation:mineSlideFromLeft .28s cubic-bezier(.25,.8,.25,1)}
+
+  .m-folder{font-size:.75rem;color:#94a3b8;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-title{font-weight:700;color:#0f172a;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-desc{font-size:.8rem;line-height:1.5;color:#64748b;text-align:left;word-spacing:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
   .m-date{font-size:.72rem;color:#94a3b8;margin-top:4px}
   .pill{display:inline-block;font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
   .k-plan{color:#0369a1;background:#f0f9ff;border-color:#bae6fd}.k-rep{color:#7e22ce;background:#faf5ff;border-color:#e9d5ff}
@@ -37,10 +58,11 @@ $st = [
   <a class="btn btn-navy" href="index.php?route=input"><i class="bi bi-plus-lg me-1"></i>Input Dataset Baru</a>
 </div>
 
-<div class="btn-group mine-tabs mb-3" role="group" aria-label="Filter kegiatan">
-  <button type="button" class="btn active" data-kind="">Semua</button>
-  <button type="button" class="btn" data-kind="report">Pelaporan Data</button>
-  <button type="button" class="btn" data-kind="plan">Perencanaan</button>
+<div class="mine-tabs" role="tablist" aria-label="Filter kegiatan">
+  <span class="tab-slider" id="m-tab-slider" aria-hidden="true"></span>
+  <button type="button" class="tab-btn active" data-kind="" data-tab-idx="0">Semua</button>
+  <button type="button" class="tab-btn" data-kind="report" data-tab-idx="1">Pelaporan Data</button>
+  <button type="button" class="tab-btn" data-kind="plan" data-tab-idx="2">Perencanaan</button>
 </div>
 
 <div class="mine-filter d-flex flex-wrap gap-2 mb-3">
@@ -51,9 +73,27 @@ $st = [
     <option value="oldest">Terlama</option>
   </select>
 </div>
-<div class="mine-card table-responsive">
+
+<div class="mine-card">
   <table class="table mine-table">
-    <thead><tr><th>FOLDER &amp; JUDUL FILE</th><th>KEGIATAN</th><th>TAHUN</th><th>ISI</th><th>STATUS</th><th class="text-end">AKSI</th></tr></thead>
+    <colgroup>
+      <col style="width:39%;">
+      <col style="width:13%;">
+      <col style="width:8%;">
+      <col style="width:8%;">
+      <col style="width:16%;">
+      <col style="width:16%;">
+    </colgroup>
+    <thead>
+      <tr>
+        <th class="text-start">FOLDER &amp; JUDUL FILE</th>
+        <th class="text-center">KEGIATAN</th>
+        <th class="text-center">TAHUN</th>
+        <th class="text-center">ISI</th>
+        <th class="text-center">STATUS</th>
+        <th class="text-end">AKSI</th>
+      </tr>
+    </thead>
     <tbody id="m-tbody">
     <?php foreach ($items as $idx => $it):
       $s = $st[$it['status']] ?? [$it['status'], 'st-wait'];
@@ -62,21 +102,21 @@ $st = [
       $ts = $rawDate ? (int)strtotime((string)$rawDate) : 0;
     ?>
       <tr class="mrow" data-idx="<?php echo $idx; ?>" data-kind="<?php echo $h($it['kind']); ?>" data-tahun="<?php echo $it['tahun']; ?>" data-jenis="<?php echo $h($it['f']['jenis']); ?>" data-ts="<?php echo $ts; ?>">
-        <td>
+        <td class="text-start">
           <div class="m-folder"><?php echo $h($it['f']['jenis'] . ' • ' . $it['f']['name']); ?></div>
-          <div class="m-title"><?php echo $h($it['title']); ?></div>
+          <div class="m-title" title="<?php echo $h($it['title']); ?>"><?php echo $h($it['title']); ?></div>
           <?php if ($it['desc']): ?><p class="m-desc" title="<?php echo $h($it['desc']); ?>"><?php echo $h($it['desc']); ?></p><?php endif; ?>
           <?php if ($ts > 0): ?><div class="m-date"><i class="bi bi-clock me-1"></i><?php echo date('d M Y, H:i', $ts); ?></div><?php endif; ?>
         </td>
-        <td><span class="pill <?php echo $it['kind'] === 'plan' ? 'k-plan' : 'k-rep'; ?>"><?php echo $it['kind'] === 'plan' ? 'Perencanaan' : 'Pelaporan Data'; ?></span></td>
-        <td class="fw-semibold"><?php echo $it['tahun']; ?></td>
-        <td class="text-nowrap"><?php echo $h($it['isi']); ?></td>
-        <td><span class="pill <?php echo $s[1]; ?>"><?php echo $h($s[0]); ?></span></td>
-        <td class="text-end">
+        <td class="text-center"><span class="pill <?php echo $it['kind'] === 'plan' ? 'k-plan' : 'k-rep'; ?>"><?php echo $it['kind'] === 'plan' ? 'Perencanaan' : 'Pelaporan Data'; ?></span></td>
+        <td class="text-center fw-semibold text-nowrap"><?php echo $it['tahun']; ?></td>
+        <td class="text-center text-nowrap"><?php echo $h($it['isi']); ?></td>
+        <td class="text-center"><span class="pill <?php echo $s[1]; ?>"><?php echo $h($s[0]); ?></span></td>
+        <td class="text-end text-nowrap">
           <?php if ($s[1] === 'st-old'): ?>
             <a class="btn btn-outline-secondary btn-sm" href="<?php echo $h($it['url']); ?>">Detail</a>
           <?php elseif ($lock): ?>
-            <small class="text-muted fst-italic text-nowrap">Terkunci (Sudah Final)</small>
+            <small class="text-muted fst-italic">Terkunci (Sudah Final)</small>
           <?php else: ?>
             <a class="btn btn-navy btn-sm" href="<?php echo $h($it['url']); ?>"><i class="bi bi-pencil-square me-1"></i>Edit Data</a>
           <?php endif; ?>
@@ -91,14 +131,33 @@ $st = [
     </tbody>
   </table>
 </div>
+
 <script>
 let activeKind = '';
+let activeTabIdx = 0;
+
+const tabBtns = Array.from(document.querySelectorAll('.mine-tabs .tab-btn'));
+const tabSlider = document.getElementById('m-tab-slider');
+const tbodyEl = document.getElementById('m-tbody');
+
+const moveSlider = (btn) => {
+  if (!tabSlider || !btn) return;
+  tabSlider.style.width = btn.offsetWidth + 'px';
+  tabSlider.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
+};
+
+const playSlide = (dir) => {
+  if (!tbodyEl) return;
+  tbodyEl.classList.remove('slide-right', 'slide-left');
+  void tbodyEl.offsetWidth;
+  tbodyEl.classList.add(dir === 'left' ? 'slide-left' : 'slide-right');
+};
+
 const mf = () => {
   const t = document.getElementById('m-tahun').value;
   const j = document.getElementById('m-jenis').value;
   const s = document.getElementById('m-sort').value;
-  const tbody = document.getElementById('m-tbody');
-  const rows = Array.from(tbody.querySelectorAll('.mrow'));
+  const rows = Array.from(tbodyEl.querySelectorAll('.mrow'));
   const emptyRow = document.getElementById('m-empty-filter');
 
   rows.sort((a, b) => {
@@ -118,25 +177,36 @@ const mf = () => {
     const show = okK && okT && okJ;
     r.style.display = show ? '' : 'none';
     if (show) visible++;
-    tbody.appendChild(r);
+    tbodyEl.appendChild(r);
   });
 
   if (emptyRow) {
     emptyRow.style.display = visible === 0 ? '' : 'none';
-    tbody.appendChild(emptyRow);
+    tbodyEl.appendChild(emptyRow);
   }
 };
 
-document.querySelectorAll('.mine-tabs .btn').forEach(btn => {
+tabBtns.forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.mine-tabs .btn').forEach(b => b.classList.remove('active'));
+    const nextIdx = parseInt(btn.dataset.tabIdx, 10) || 0;
+    if (nextIdx === activeTabIdx) return;
+    const dir = nextIdx > activeTabIdx ? 'right' : 'left';
+    activeTabIdx = nextIdx;
+
+    tabBtns.forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     activeKind = btn.dataset.kind || '';
+
+    moveSlider(btn);
     mf();
+    playSlide(dir);
   });
 });
 
 document.getElementById('m-tahun').onchange = mf;
 document.getElementById('m-jenis').onchange = mf;
 document.getElementById('m-sort').onchange = mf;
+
+window.addEventListener('resize', () => moveSlider(document.querySelector('.mine-tabs .tab-btn.active')));
+requestAnimationFrame(() => moveSlider(document.querySelector('.mine-tabs .tab-btn.active')));
 </script>
