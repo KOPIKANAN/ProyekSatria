@@ -150,7 +150,7 @@ class Plan
     public function save($title, $category, $jenis, $tahun, $answers, $userId)
     {
         $st = $this->pdo->prepare("INSERT INTO dataset_plans (dataset_title, category, jenis, tahun, answers, user_id, diunggah_at) VALUES (?, ?, ?, ?, ?, ?, NOW())
-            ON DUPLICATE KEY UPDATE jenis = VALUES(jenis), answers = VALUES(answers), user_id = VALUES(user_id), sukses_at = IF(status_siklus = 'sukses', NULL, sukses_at), peninjauan_kembali_at = IF(status_siklus = 'sukses', NOW(), peninjauan_kembali_at), pernah_revisi = IF(status_siklus = 'sukses', 1, pernah_revisi), status_siklus = IF(status_siklus = 'sukses', 'proses_peninjauan_kembali', status_siklus), status = 'waiting_for_verification', revision_note = NULL");
+            ON DUPLICATE KEY UPDATE jenis = VALUES(jenis), answers = VALUES(answers), user_id = VALUES(user_id), sukses_at = IF(status_siklus = 'sukses' OR status = 'waiting_for_revision', NULL, sukses_at), peninjauan_kembali_at = IF(status_siklus = 'sukses' OR status = 'waiting_for_revision', NOW(), peninjauan_kembali_at), pernah_revisi = IF(status_siklus = 'sukses' OR status = 'waiting_for_revision', 1, pernah_revisi), status_siklus = IF(status_siklus = 'sukses' OR status = 'waiting_for_revision', 'proses_peninjauan_kembali', status_siklus), status = 'waiting_for_verification', revision_note = NULL");
         return $st->execute([$title, $category, $jenis, $tahun, json_encode($answers, JSON_UNESCAPED_UNICODE), $userId]);
     }
 

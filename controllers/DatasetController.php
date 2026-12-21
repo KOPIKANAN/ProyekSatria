@@ -478,7 +478,7 @@ class DatasetController extends BaseController
             $stmt = $this->pdo->prepare("UPDATE datasets SET status = 'waiting_for_verification', updated_at = NOW() WHERE id = ?");
             $stmt->execute([$id]);
         }
-        $revModel->submit($revision['id']);
+        $revModel->submit($revision['id']); $this->pdo->prepare("UPDATE datasets SET status_siklus = 'proses_peninjauan_kembali', peninjauan_kembali_at = NOW(), sukses_at = NULL WHERE id = ?")->execute([$id]);
         $log = new Log($this->pdo);
         $log->create($_SESSION['user']['id'], 'dataset_submit_revision', "dataset:$id");
         header('Location: index.php?route=revisions&ok=1&ok_msg=' . rawurlencode('Revisi berhasil dikirim'));
