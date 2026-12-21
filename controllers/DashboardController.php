@@ -164,7 +164,52 @@ class DashboardController extends BaseController
             $ds['target_divisi'] = $datasetModel->resolveDivisiKey($ds['title'] ?? '', $ds['category'] ?? '', $ds['owner_divisi'] ?? null);
         }
         unset($ds);
-        return $this->render('admin/feedbacks', ['feedbacks' => $feedbacks, 'q' => $q, 'role' => $role, 'responses' => $responses, 'allDatasets' => $allDatasets]);
+
+        // Riwayat permohonan unduhan hanya ditampilkan kepada Super Admin.
+        // Data ini berasal dari tabel yang sudah digunakan oleh alur formulir unduhan/email feedback.
+        $downloadHistory = [];
+        $downloadHistoryError = null;
+        if ($role === 'super_admin') {
+            try {
+                $like = '%' . $q . '%';
+                $historyStmt = $this->pdo->prepare(
+                    "SELECT q.id, q.dataset_id, q.recipient_name, q.pekerjaan, q.instansi,
+                            q.recipient_email, q.keperluan, q.tujuan_penggunaan, q.files_json,
+                            q.downloaded_at, q.scheduled_at, q.status, q.sent_at,
+                            d.title AS dataset_title
+                     FROM download_feedback_queue q
+                     LEFT JOIN datasets d ON d.id = q.dataset_id
+                     WHERE (? = ''
+                        OR q.recipient_name LIKE ?
+                        OR q.recipient_email LIKE ?
+                        OR q.instansi LIKE ?
+                        OR q.pekerjaan LIKE ?
+                        OR q.keperluan LIKE ?
+                        OR q.tujuan_penggunaan LIKE ?
+                        OR d.title LIKE ?
+                        OR q.files_json LIKE ?)
+                     ORDER BY q.downloaded_at DESC, q.id DESC
+                     LIMIT 500"
+                );
+                $historyStmt->execute([
+                    $q, $like, $like, $like, $like, $like, $like, $like, $like
+                ]);
+                $downloadHistory = $historyStmt->fetchAll(PDO::FETCH_ASSOC);
+            } catch (Throwable $e) {
+                $downloadHistoryError = 'Riwayat unduhan belum dapat dimuat. Pastikan tabel download_feedback_queue tersedia.';
+                error_log('[SATRIA feedback download history] ' . $e->getMessage());
+            }
+        }
+
+        return $this->render('admin/feedbacks', [
+            'feedbacks' => $feedbacks,
+            'q' => $q,
+            'role' => $role,
+            'responses' => $responses,
+            'allDatasets' => $allDatasets,
+            'downloadHistory' => $downloadHistory,
+            'downloadHistoryError' => $downloadHistoryError,
+        ]);
     }
     public function markFeedbackRead()
     {

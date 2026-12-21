@@ -112,14 +112,19 @@ function catalogPreview($datasets) {
   <?php endif; ?>
 <?php endif; ?>
 
-<form class="row g-2 mb-3" method="get" action="index.php">
+<form class="row g-2 mb-3 align-items-center" method="get" action="index.php" id="catalogFilterForm">
   <input type="hidden" name="route" value="catalog">
-  <div class="col-md-6">
-    <input type="text" name="q" value="<?php echo htmlspecialchars($search); ?>" class="form-control" placeholder="Cari data riset atau inovasi...">
+  <div class="col-md-8">
+    <div class="input-group">
+      <input type="text" name="q" id="catalogSearchInput" value="<?php echo htmlspecialchars($search); ?>" class="form-control border-end-0" placeholder="Cari" autocomplete="off">
+      <button class="btn btn-outline-secondary bg-white border-start-0" type="submit" title="Cari" style="border-color: var(--bs-border-color, #dee2e6);">
+        <i class="bi bi-search text-muted"></i>
+      </button>
+    </div>
   </div>
   <div class="col-md-4">
-    <select name="category" class="form-select">
-      <option value="">Semua Bidang</option>
+    <select name="category" id="catalogCategorySelect" class="form-select">
+      <option value="">Semua</option>
       <?php
       $kategoriModel = new Kategori($this->pdo);
       $kats = $kategoriModel->all();
@@ -129,9 +134,6 @@ function catalogPreview($datasets) {
       }
       ?>
     </select>
-  </div>
-  <div class="col-md-2">
-    <button class="btn btn-primary w-100" type="submit"><i class="bi bi-search me-1"></i>Cari</button>
   </div>
 </form>
 
@@ -633,12 +635,152 @@ document.addEventListener('DOMContentLoaded', function() {
   var form = document.getElementById('downloadRequestForm');
   if (!form) return;
 
-  form.addEventListener('submit', function(e) {
+  var modalEl = document.getElementById('downloadRequestModal');
+  var fileOptions = document.getElementById('downloadFileOptions');
+  var submitButton = form.querySelector('button[type="submit"]');
+  var defaultButtonHtml = submitButton ? submitButton.innerHTML : '';
+  var errorBox = null;
+
+  function showDownloadError(message) {
+    if (!errorBox) {
+      errorBox = document.createElement('div');
+      errorBox.id = 'downloadRequestError';
+      errorBox.className = 'alert alert-danger small mb-3';
+      errorBox.setAttribute('role', 'alert');
+      var modalBody = form.querySelector('.modal-body');
+      if (modalBody) modalBody.insertBefore(errorBox, modalBody.firstChild);
+    }
+    errorBox.textContent = message;
+    errorBox.style.display = '';
+  }
+
+  function clearDownloadError() {
+    if (errorBox) {
+      errorBox.textContent = '';
+      errorBox.style.display = 'none';
+    }
+  }
+
+  function getServerErrorMessage(responseText) {
+    try {
+      var parsed = new DOMParser().parseFromString(responseText, 'text/html');
+      var serverMessage = parsed.querySelector('.box p');
+      if (serverMessage && serverMessage.textContent.trim()) {
+        return serverMessage.textContent.trim();
+      }
+    } catch (err) {
+      // Gunakan pesan umum jika respons server tidak dapat dibaca sebagai HTML.
+    }
+    return 'Permohonan unduhan belum berhasil diproses. Silakan periksa kembali data dan coba lagi.';
+  }
+
+  form.addEventListener('submit', async function(e) {
     var selected = form.querySelectorAll('input[name="files[]"]:checked');
     if (!selected.length) {
       e.preventDefault();
       alert('Silakan pilih minimal satu file yang ingin diunduh.');
+      return;
+    }
+
+    // Kirim form melalui fetch agar halaman katalog tetap terbuka saat file diunduh.
+    e.preventDefault();
+    if (form.dataset.submitting === '1') return;
+
+    form.dataset.submitting = '1';
+    clearDownloadError();
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Memproses unduhan...';
+    }
+
+    try {
+      var response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        credentials: 'same-origin',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': '*/*'
+        }
+      });
+
+      var disposition = response.headers.get('Content-Disposition') || '';
+      if (!response.ok || !/attachment/i.test(disposition)) {
+        var responseText = await response.text();
+        throw new Error(getServerErrorMessage(responseText));
+      }
+
+      var blob = await response.blob();
+      if (!blob || blob.size === 0) {
+        throw new Error('File unduhan kosong atau tidak berhasil dibuat. Silakan coba lagi.');
+      }
+
+      var fileName = 'unduhan-satria-brida';
+      var fileNameMatch = disposition.match(/filename="?([^";]+)"?/i);
+      if (fileNameMatch && fileNameMatch[1]) {
+        try {
+          fileName = decodeURIComponent(fileNameMatch[1]);
+        } catch (err) {
+          fileName = fileNameMatch[1];
+        }
+      }
+
+      var objectUrl = URL.createObjectURL(blob);
+      var downloadLink = document.createElement('a');
+      downloadLink.href = objectUrl;
+      downloadLink.download = fileName;
+      downloadLink.style.display = 'none';
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      window.setTimeout(function() { URL.revokeObjectURL(objectUrl); }, 60000);
+
+      // Hanya reset setelah server mengembalikan file unduhan dengan sukses.
+      form.reset();
+      form.dataset.submitting = '0';
+      if (fileOptions) {
+        fileOptions.innerHTML = '<div class="text-muted small">Daftar file akan ditampilkan di sini.</div>';
+      }
+      var datasetInput = document.getElementById('downloadDatasetId');
+      if (datasetInput) datasetInput.value = '';
+      window.catalogDownloadFiles = null;
+      clearDownloadError();
+
+      if (modalEl && window.bootstrap && bootstrap.Modal) {
+        bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+      }
+    } catch (err) {
+      showDownloadError(err && err.message ? err.message : 'Unduhan gagal diproses. Silakan coba lagi.');
+      form.dataset.submitting = '0';
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.innerHTML = defaultButtonHtml;
+      }
     }
   });
 });
+
+document.addEventListener('DOMContentLoaded', function() {
+  var filterForm = document.getElementById('catalogFilterForm');
+  var searchInput = document.getElementById('catalogSearchInput');
+  var catSelect = document.getElementById('catalogCategorySelect');
+  var debounceTimer;
+
+  if (filterForm && searchInput) {
+    searchInput.addEventListener('input', function() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function() {
+        filterForm.submit();
+      }, 400);
+    });
+  }
+
+  if (filterForm && catSelect) {
+    catSelect.addEventListener('change', function() {
+      filterForm.submit();
+    });
+  }
+});
+
 </script>

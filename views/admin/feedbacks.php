@@ -1,5 +1,6 @@
 <?php
 $isPimpinan = strtolower(trim($role ?? '')) === 'pimpinan';
+$isAdmin = strtolower(trim($role ?? '')) === 'super_admin';
 $isProdusen = in_array(strtolower(trim($role ?? '')), ['produsen_data', 'produsen']);
 $roleLabel = [
   'super_admin' => 'Admin',
@@ -15,7 +16,7 @@ $roleLabel = [
       <span class="breadcrumb-item active">Feedback</span>
     </nav>
     <div class="page-title"><?php echo $isPimpinan ? 'Riwayat Feedback' : 'Feedback'; ?></div>
-    <div class="page-subtitle"><?php echo $isPimpinan ? 'Daftar feedback yang Anda kirim beserta respon yang diterima.' : 'Feedback dari Pimpinan beserta respon Anda.'; ?></div>
+    <div class="page-subtitle"><?php echo $isPimpinan ? 'Daftar feedback yang Anda kirim beserta respon yang diterima.' : ($isAdmin ? 'Kelola feedback dan pantau riwayat pengguna yang mengunduh dataset.' : 'Feedback dari Pimpinan beserta respon Anda.'); ?></div>
   </div>
   <div class="d-flex gap-2">
     <?php if ($isPimpinan): ?>
@@ -25,7 +26,7 @@ $roleLabel = [
     <?php endif; ?>
     <form method="get" action="index.php" class="d-flex gap-2">
       <input type="hidden" name="route" value="feedbacks">
-      <input type="text" name="q" value="<?php echo htmlspecialchars($q ?? ''); ?>" class="form-control" placeholder="Cari nama/pesan">
+      <input type="text" name="q" value="<?php echo htmlspecialchars($q ?? ''); ?>" class="form-control" placeholder="<?php echo $isAdmin ? 'Cari nama, email, instansi, atau dataset' : 'Cari nama/pesan'; ?>">
       <button class="btn btn-secondary" type="submit"><i class="bi bi-search"></i></button>
     </form>
   </div>
@@ -43,6 +44,101 @@ $roleLabel = [
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
   </div>
 <?php endif; ?>
+<?php if ($isAdmin): ?>
+  <section class="mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <h5 class="mb-1"><i class="bi bi-download me-2"></i>Riwayat Akses & Unduhan Dataset</h5>
+        <p class="text-muted small mb-0">Daftar pengguna yang mengisi formulir dan melanjutkan proses unduhan dokumen dari Katalog Data.</p>
+      </div>
+      <span class="badge text-bg-primary"><?php echo count($downloadHistory ?? []); ?> data ditampilkan</span>
+    </div>
+
+    <?php if (!empty($downloadHistoryError)): ?>
+      <div class="alert alert-warning"><?php echo htmlspecialchars($downloadHistoryError, ENT_QUOTES, 'UTF-8'); ?></div>
+    <?php elseif (empty($downloadHistory)): ?>
+      <div class="alert alert-info">Belum ada riwayat unduhan yang tercatat.</div>
+    <?php else: ?>
+      <div class="table-responsive border rounded-3 bg-white">
+        <table class="table table-hover table-striped align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="min-width:190px;">Pengguna</th>
+              <th style="min-width:190px;">Instansi / Pekerjaan</th>
+              <th style="min-width:190px;">Dataset</th>
+              <th style="min-width:220px;">File yang diunduh</th>
+              <th style="min-width:155px;">Waktu unduh</th>
+              <th style="min-width:190px;">Keperluan / Tujuan</th>
+              <th style="min-width:185px;">Status email feedback</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach (($downloadHistory ?? []) as $download): ?>
+              <?php
+                $downloadFiles = json_decode((string)($download['files_json'] ?? '[]'), true);
+                if (!is_array($downloadFiles)) $downloadFiles = [];
+                $downloadFiles = array_values(array_filter(array_map(function ($file) {
+                  return basename((string)$file);
+                }, $downloadFiles), function ($file) { return $file !== ''; }));
+                $emailStatus = strtolower((string)($download['status'] ?? 'pending'));
+                $statusMap = [
+                  'pending' => ['Menunggu jadwal', 'text-bg-warning'],
+                  'processing' => ['Sedang diproses', 'text-bg-info'],
+                  'sent' => ['Email terkirim', 'text-bg-success'],
+                  'failed' => ['Pengiriman gagal', 'text-bg-danger'],
+                ];
+                $statusInfo = $statusMap[$emailStatus] ?? ['Tidak diketahui', 'text-bg-secondary'];
+              ?>
+              <tr>
+                <td>
+                  <div class="fw-semibold"><?php echo htmlspecialchars((string)($download['recipient_name'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
+                  <a class="small" href="mailto:<?php echo htmlspecialchars((string)($download['recipient_email'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars((string)($download['recipient_email'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></a>
+                </td>
+                <td>
+                  <div><?php echo htmlspecialchars((string)($download['instansi'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
+                  <div class="small text-muted"><?php echo htmlspecialchars((string)($download['pekerjaan'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
+                </td>
+                <td>
+                  <div class="fw-semibold"><?php echo htmlspecialchars((string)($download['dataset_title'] ?? ('Dataset #' . (int)$download['dataset_id'])), ENT_QUOTES, 'UTF-8'); ?></div>
+                  <div class="small text-muted">ID: <?php echo (int)$download['dataset_id']; ?></div>
+                </td>
+                <td>
+                  <?php if ($downloadFiles): ?>
+                    <ul class="small mb-0 ps-3">
+                      <?php foreach ($downloadFiles as $downloadFile): ?>
+                        <li class="text-break"><?php echo htmlspecialchars($downloadFile, ENT_QUOTES, 'UTF-8'); ?></li>
+                      <?php endforeach; ?>
+                    </ul>
+                  <?php else: ?>
+                    <span class="text-muted small">Nama file tidak tersedia</span>
+                  <?php endif; ?>
+                </td>
+                <td>
+                  <div><?php echo htmlspecialchars((string)($download['downloaded_at'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
+                  <div class="small text-muted">Email dijadwalkan: <?php echo htmlspecialchars((string)($download['scheduled_at'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
+                </td>
+                <td>
+                  <div><?php echo htmlspecialchars((string)($download['keperluan'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
+                  <?php if (!empty($download['tujuan_penggunaan'])): ?>
+                    <div class="small text-muted" style="white-space:pre-wrap;word-break:break-word"><?php echo htmlspecialchars((string)$download['tujuan_penggunaan'], ENT_QUOTES, 'UTF-8'); ?></div>
+                  <?php endif; ?>
+                </td>
+                <td>
+                  <span class="badge <?php echo $statusInfo[1]; ?>"><?php echo htmlspecialchars($statusInfo[0], ENT_QUOTES, 'UTF-8'); ?></span>
+                  <?php if (!empty($download['sent_at'])): ?>
+                    <div class="small text-muted mt-1">Terkirim: <?php echo htmlspecialchars((string)$download['sent_at'], ENT_QUOTES, 'UTF-8'); ?></div>
+                  <?php endif; ?>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-muted small mt-2 mb-0">Catatan: status di atas menunjukkan status pengiriman email feedback, bukan status pengisian formulir feedback. Riwayat ini mencatat permohonan yang diteruskan ke proses unduhan; pengguna yang hanya membuka preview tanpa mengunduh belum tercatat pada daftar ini.</p>
+    <?php endif; ?>
+  </section>
+<?php endif; ?>
+
 <div class="list-group list-group-flush border rounded-3 overflow-hidden">
   <?php foreach (($feedbacks ?? []) as $fb): ?>
     <?php
