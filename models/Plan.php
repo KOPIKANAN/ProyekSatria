@@ -127,8 +127,8 @@ class Plan
     // Simpan/perbarui; setiap kirim ulang status kembali menunggu verifikator.
     public function save($title, $category, $jenis, $tahun, $answers, $userId)
     {
-        $st = $this->pdo->prepare("INSERT INTO dataset_plans (dataset_title, category, jenis, tahun, answers, user_id) VALUES (?, ?, ?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE jenis = VALUES(jenis), answers = VALUES(answers), user_id = VALUES(user_id), status = 'waiting_for_verification', revision_note = NULL");
+        $st = $this->pdo->prepare("INSERT INTO dataset_plans (dataset_title, category, jenis, tahun, answers, user_id, diunggah_at) VALUES (?, ?, ?, ?, ?, ?, NOW())
+            ON DUPLICATE KEY UPDATE jenis = VALUES(jenis), answers = VALUES(answers), user_id = VALUES(user_id), sukses_at = IF(status_siklus = 'sukses', NULL, sukses_at), peninjauan_kembali_at = IF(status_siklus = 'sukses', NOW(), peninjauan_kembali_at), pernah_revisi = IF(status_siklus = 'sukses', 1, pernah_revisi), status_siklus = IF(status_siklus = 'sukses', 'proses_peninjauan_kembali', status_siklus), status = 'waiting_for_verification', revision_note = NULL");
         return $st->execute([$title, $category, $jenis, $tahun, json_encode($answers, JSON_UNESCAPED_UNICODE), $userId]);
     }
 
@@ -156,6 +156,34 @@ class Plan
         return $st->fetchAll(PDO::FETCH_ASSOC);
     }
 
+        // Ubah tahap siklus status (meniru DatasetController::updateStatus).
+    public function updateSiklus($id, $stage, $revisi, $note)
+    {
+        $p = $this->findById($id);
+        $stages = Siklus::stages();
+        if (!$p || !isset($stages[$stage])) return false;
+        $revisi = $revisi && $stage !== 'sukses';
+        $keys = array_keys($stages);
+        $idx = array_search($stage, $keys, true);
+        $changed = (Siklus::current($p) !== $stage) || (Siklus::needsRevision($p) !== $revisi) || $revisi;
+        $sets = [];
+        foreach ($keys as $i => $k) {
+            $col = $stages[$k]['col'];
+            if ($i > $idx) {
+                $sets[] = "$col = NULL";
+            } elseif ($i === $idx && $changed) {
+                $sets[] = "$col = NOW()";
+            } elseif ($k === 'diunggah') {
+                $sets[] = "$col = COALESCE($col, created_at)";
+            } elseif ($k !== 'proses_peninjauan_kembali') {
+                $sets[] = "$col = COALESCE($col, NOW())";
+            }
+        }
+        if ($revisi) $sets[] = 'pernah_revisi = 1';
+        $legacy = ($stage === 'sukses') ? 'approved' : ($revisi ? 'waiting_for_revision' : 'waiting_for_verification');
+        $sql = 'UPDATE dataset_plans SET status_siklus = ?, status = ?, revision_note = ?, ' . implode(', ', $sets) . ' WHERE id = ?';
+        return $this->pdo->prepare($sql)->execute([$stage, $legacy, $revisi ? $note : null, $id]);
+    }
     public function setStatus($id, $status, $note = null)
     {
         return $this->pdo->prepare('UPDATE dataset_plans SET status = ?, revision_note = ? WHERE id = ?')->execute([$status, $note, $id]);

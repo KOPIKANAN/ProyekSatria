@@ -241,6 +241,29 @@ try {
             $pdo->exec("UPDATE datasets SET status_siklus = 'sukses', sukses_at = COALESCE(updated_at, created_at) WHERE status IN ('approved','published')");
             $pdo->exec("UPDATE datasets SET status_siklus = 'proses_verifikasi' WHERE status IN ('waiting_for_revision','revised')");
         }
+                // Siklus status Verifikasi Perencanaan (meniru siklus Verifikasi Dataset).
+        try {
+            $tblPlan = $pdo->prepare("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'dataset_plans'");
+            $tblPlan->execute([DB_NAME]);
+            if (intval($tblPlan->fetchColumn()) > 0) {
+                $colPlan = $pdo->prepare("SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'dataset_plans' AND COLUMN_NAME = 'status_siklus'");
+                $colPlan->execute([DB_NAME]);
+                if (intval($colPlan->fetchColumn()) === 0) {
+                    $pdo->exec("ALTER TABLE dataset_plans
+                        ADD COLUMN status_siklus ENUM('diunggah','proses_peninjauan','proses_verifikasi','proses_peninjauan_kembali','sukses') NOT NULL DEFAULT 'diunggah',
+                        ADD COLUMN diunggah_at DATETIME NULL,
+                        ADD COLUMN peninjauan_at DATETIME NULL,
+                        ADD COLUMN verifikasi_at DATETIME NULL,
+                        ADD COLUMN peninjauan_kembali_at DATETIME NULL,
+                        ADD COLUMN sukses_at DATETIME NULL,
+                        ADD COLUMN pernah_revisi TINYINT(1) NOT NULL DEFAULT 0");
+                    $pdo->exec("UPDATE dataset_plans SET diunggah_at = created_at");
+                    $pdo->exec("UPDATE dataset_plans SET status_siklus = 'sukses', sukses_at = COALESCE(updated_at, created_at) WHERE status = 'approved'");
+                    $pdo->exec("UPDATE dataset_plans SET status_siklus = 'proses_verifikasi', pernah_revisi = 1 WHERE status = 'waiting_for_revision'");
+                }
+            }
+        } catch (PDOException $ePlanSiklus) {
+        }
         $pdo->exec("CREATE TABLE IF NOT EXISTS dataset_metrics (
             id INT AUTO_INCREMENT PRIMARY KEY,
             dataset_id INT NOT NULL,
