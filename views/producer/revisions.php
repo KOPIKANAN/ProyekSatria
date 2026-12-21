@@ -1,9 +1,9 @@
 <?php
-function revisionStatusBadge($status) {
+function revKey($r) { return (($r['kind'] ?? '') === 'plan' ? 'p' : '') . intval($r['id']); } function revisionStatusBadge($status) {
   $map = [
     'not_revised_yet' => ['label' => 'Not Revised Yet', 'class' => 'bg-warning text-dark'],
     'waiting_for_verification' => ['label' => 'Waiting for Verification', 'class' => 'bg-info text-dark'],
-    'approved' => ['label' => 'Approved', 'class' => 'bg-success'],
+    'approved' => ['label' => 'Approved', 'class' => 'bg-success'],  'plan_revision' => ['label' => 'Not Revised Yet', 'class' => 'bg-warning text-dark'],
   ];
   $m = $map[$status] ?? ['label' => htmlspecialchars($status), 'class' => 'bg-secondary'];
   return '<span class="badge ' . $m['class'] . '">' . $m['label'] . '</span>';
@@ -59,10 +59,10 @@ function revisionStatusBadge($status) {
               <tbody>
                 <?php foreach ($activeRevisions as $r): ?>
                   <tr>
-                    <td><?php echo htmlspecialchars($r['dataset_title']); ?></td>
+                    <td><?php echo htmlspecialchars($r['dataset_title']); ?><?php if (($r['kind'] ?? '') === 'plan'): ?> <span class="badge bg-primary ms-1">Perencanaan</span><?php endif; ?></td>
                     <td class="text-nowrap"><?php echo htmlspecialchars($r['created_at']); ?></td>
                     <td>
-                      <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#detailModal<?php echo intval($r['id']); ?>">
+                      <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#detailModal<?php echo revKey($r); ?>">
                         <i class="bi bi-info-circle me-1"></i>Lihat Detail
                       </button>
                     </td>
@@ -79,7 +79,7 @@ function revisionStatusBadge($status) {
                         <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#submitRevisiModal<?php echo intval($r['id']); ?>">
                           <i class="bi bi-upload me-1"></i>Kirim Revisi
                         </button>
-                      <?php elseif ($r['status'] === 'waiting_for_verification'): ?>
+                      <?php elseif (($r['kind'] ?? '') === 'plan'): ?><a class="btn btn-outline-primary btn-sm" href="<?php echo htmlspecialchars($r['plan_url']); ?>"><i class="bi bi-pencil-square me-1"></i>Perbaiki Perencanaan</a><?php elseif ($r['status'] === 'waiting_for_verification'): ?>
                         <span class="text-muted small">Menunggu verifikasi</span>
                       <?php endif; ?>
                     </td>
@@ -119,10 +119,10 @@ function revisionStatusBadge($status) {
               <tbody>
                 <?php foreach ($revisionHistory as $r): ?>
                   <tr>
-                    <td><?php echo htmlspecialchars($r['dataset_title']); ?></td>
+                    <td><?php echo htmlspecialchars($r['dataset_title']); ?><?php if (($r['kind'] ?? '') === 'plan'): ?> <span class="badge bg-primary ms-1">Perencanaan</span><?php endif; ?></td>
                     <td class="text-nowrap"><?php echo htmlspecialchars($r['created_at']); ?></td>
                     <td>
-                      <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#detailModal<?php echo intval($r['id']); ?>">
+                      <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#detailModal<?php echo revKey($r); ?>">
                         <i class="bi bi-info-circle me-1"></i>Lihat Detail
                       </button>
                     </td>
@@ -147,7 +147,7 @@ function revisionStatusBadge($status) {
 <?php
 $allRevisions = array_merge($activeRevisions, $revisionHistory);
 foreach ($allRevisions as $r): ?>
-<div class="modal fade" id="detailModal<?php echo intval($r['id']); ?>" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="detailModal<?php echo revKey($r); ?>" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">

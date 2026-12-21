@@ -59,6 +59,28 @@ class Plan
         return [['Informasi Pelaporan', [['Nama PIC', 'text', ''], ['Lampiran (PDF/DOC, opsional)', 'file', ''], ['Deskripsi', 'textarea', '']]]];
     }
 
+        // Perencanaan yang diminta revisi, dibentuk seperti baris revisi dataset
+    // supaya bisa tampil bersama di menu Revisi produsen.
+    public function revisionRows($allowedLingkup = null)
+    {
+        $rows = $this->pdo->query("SELECT * FROM dataset_plans WHERE status = 'waiting_for_revision' ORDER BY COALESCE(updated_at, created_at) DESC")->fetchAll(PDO::FETCH_ASSOC);
+        $out = [];
+        foreach ($rows as $p) {
+            if ($allowedLingkup !== null && !in_array($p['category'], $allowedLingkup, true)) continue;
+            $out[] = [
+                'kind' => 'plan',
+                'id' => (int)$p['id'],
+                'dataset_id' => 0,
+                'dataset_title' => 'Perencanaan ' . (int)$p['tahun'] . ' – ' . $p['dataset_title'],
+                'created_at' => $p['updated_at'] ?: $p['created_at'],
+                'note' => (string)$p['revision_note'],
+                'deadline_at' => null,
+                'status' => 'plan_revision',
+                'plan_url' => 'index.php?route=plan&title=' . urlencode($p['dataset_title']) . '&category=' . urlencode($p['category']) . '&tahun=' . (int)$p['tahun'],
+            ];
+        }
+        return $out;
+    }
     public function reportSpec($jenis)
     {
         return $this->getTemplate('lapor:' . $jenis) ?: self::defaultReportSpec();

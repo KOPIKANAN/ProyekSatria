@@ -128,6 +128,9 @@ class DashboardController extends BaseController
         $allowedLingkup = DatasetPermission::allowedLingkupForSession($_SESSION['user'] ?? []);
         $revModel = new Revision($this->pdo);
         $activeRevisions = $revModel->getActiveRevisions($userId, $allowedLingkup);
+        $planModel = new Plan($this->pdo);
+        $activeRevisions = array_merge($activeRevisions, $planModel->revisionRows($allowedLingkup));
+        usort($activeRevisions, function ($a, $b) { return strcmp((string)$b['created_at'], (string)$a['created_at']); });
         $revisionHistory = $revModel->getRevisionHistory($userId, $allowedLingkup);
         return $this->render('producer/revisions', ['activeRevisions' => $activeRevisions, 'revisionHistory' => $revisionHistory]);
     }
