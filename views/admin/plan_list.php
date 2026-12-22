@@ -11,7 +11,7 @@
 </div>
 <div class="table-responsive card">
   <table class="table table-hover mb-0">
-    <thead><tr><th>Dataset</th><th>Lingkup</th><th>Tahun</th><th>Pengirim</th><th>Status</th><th>Aksi</th></tr></thead>
+    <thead><tr><th>Dataset</th><th>Lingkup</th><th>Tahun</th><th>Pengirim</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead>
     <tbody>
       <?php foreach ($plans as $p): ?>
         <?php $badge = Siklus::badge($p); ?>
@@ -19,10 +19,11 @@
           <td><?php echo $h($p['dataset_title']); ?></td><td><?php echo $h($p['category']); ?></td><td><?php echo (int)$p['tahun']; ?></td>
           <td><?php echo $h($p['user_name'] ?? '-'); ?></td>
           <td><span class="badge <?php echo $badge['class']; ?>"><?php echo $h($badge['label']); ?></span></td>
+          <td class="text-nowrap"><?php echo $h($p['created_at'] ?? ''); ?></td>
           <td><a class="btn btn-sm btn-outline-dark" href="index.php?route=plan&action=show&id=<?php echo (int)$p['id']; ?>"><i class="bi bi-eye me-1"></i>Lihat</a></td>
         </tr>
       <?php endforeach; ?>
-      <?php if (!$plans): ?><tr><td colspan="6" class="text-center text-muted py-4">Belum ada perencanaan.</td></tr><?php endif; ?>
+      <?php if (!$plans): ?><tr><td colspan="7" class="text-center text-muted py-4">Belum ada perencanaan.</td></tr><?php endif; ?>
     </tbody>
   </table>
 </div>

@@ -6,7 +6,22 @@
   <div class="page-title">Verifikasi Dataset</div>
   <div class="page-subtitle">Pilih dataset lalu tekan Lihat untuk meninjau dan mengubah status.</div>
 </div>
-<a href="index.php?route=dashboard" class="btn btn-secondary mb-3"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+<?php
+$filter = $_GET['status'] ?? 'waiting_for_verification';
+$tabs = ['waiting_for_verification' => 'Menunggu', 'waiting_for_revision' => 'Perlu Revisi', 'approved' => 'Disetujui', '' => 'Semua'];
+if (!isset($tabs[$filter])) $filter = 'waiting_for_verification';
+$datasets = array_values(array_filter($datasets, function ($d) use ($filter) {
+    if ($filter === '') return true;
+    if (Siklus::needsRevision($d)) return $filter === 'waiting_for_revision';
+    if (Siklus::current($d) === 'sukses') return $filter === 'approved';
+    return $filter === 'waiting_for_verification';
+}));
+?>
+<div class="btn-group mb-3">
+  <?php foreach ($tabs as $k => $l): ?>
+    <a class="btn btn-sm <?php echo $filter === $k ? 'btn-primary' : 'btn-outline-primary'; ?>" href="index.php?route=approvals&status=<?php echo $k; ?>"><?php echo $l; ?></a>
+  <?php endforeach; ?>
+</div>
 <?php if (isset($_GET['ok'])): ?>
   <div class="alert alert-success alert-dismissible fade show" role="alert">
     Berhasil diproses.
@@ -19,7 +34,7 @@
       <tr>
         <th style="width:60px">ID</th>
         <th>Judul</th>
-        <th style="width:140px">Uploader</th>
+        <th style="width:140px">Pengirim</th>
         <th style="width:240px">Status</th>
         <th style="width:140px">Dibuat</th>
         <th style="width:110px">Aksi</th>
