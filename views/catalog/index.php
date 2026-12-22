@@ -254,10 +254,74 @@ foreach ($grouped as $lingkup => $titles) {
 </div>
 
 
+<style>
+  .csv-preview-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .csv-preview-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    background: #fff;
+  }
+  .csv-preview-table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  .csv-preview-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #10253f;
+    color: #fff;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 2px solid #0b1a2d;
+  }
+  .csv-preview-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #1e293b;
+    max-width: 340px;
+    white-space: normal;
+    word-break: break-word;
+    vertical-align: top;
+  }
+  .csv-preview-table tbody tr:nth-child(even) { background: #f8fafc; }
+  .csv-preview-table tbody tr:hover { background: #eff6ff; }
+  .csv-preview-table .csv-no {
+    width: 48px;
+    text-align: center;
+    color: #64748b;
+    background: #f8fafc;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    border-right: 1px solid #e2e8f0;
+  }
+  .csv-preview-table thead .csv-no {
+    background: #10253f;
+    color: #fff;
+    z-index: 3;
+    border-right-color: #1e3a5f;
+  }
+</style>
+
 <!-- MODAL PRATINJAU FILE KATALOG: tetap di halaman yang sama -->
 <div class="modal fade" id="catalogPreviewModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" style="max-width: min(96vw, 1200px);">
-    <div class="modal-content" style="border-radius:14px; min-height:80vh;">
+  <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: min(96vw, 1240px);">
+    <div class="modal-content" style="border-radius:14px; overflow:hidden;">
       <div class="modal-header">
         <div>
           <h5 class="modal-title fw-bold" id="catalogPreviewTitle">Pratinjau Dokumen</h5>
@@ -265,12 +329,14 @@ foreach ($grouped as $lingkup => $titles) {
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
-      <div class="modal-body p-0" style="height:75vh; overflow:hidden;">
-        <div id="catalogPreviewLoading" class="d-flex align-items-center justify-content-center h-100 text-muted">
+      <div class="modal-body p-0 d-flex flex-column" style="height:75vh; overflow:hidden;">
+        <div id="catalogPreviewLoading" class="d-flex align-items-center justify-content-center flex-grow-1 text-muted">
           Memuat pratinjau...
         </div>
+        <div id="catalogPreviewContent" class="d-none flex-column flex-grow-1" style="min-height:0; overflow:hidden;"></div>
         <iframe id="catalogPreviewFrame" title="Pratinjau file dataset"
-          style="display:none;width:100%;height:100%;border:0;background:#fff;"
+          class="d-none flex-grow-1"
+          style="width:100%;height:100%;border:0;background:#fff;"
           referrerpolicy="same-origin"></iframe>
       </div>
     </div>
@@ -539,39 +605,190 @@ function openCatalogModal(id, title, bidang, year) {
   bootstrap.Modal.getOrCreateInstance(document.getElementById('catalogDetailModal')).show();
 }
 
+function parseCsvRows(text) {
+  var clean = String(text || '').replace(/^\uFEFF/, '');
+  var firstLine = clean.split(/\r?\n/, 1)[0] || '';
+  var delim = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+  var rows = [];
+  var row = [];
+  var cell = '';
+  var inQuotes = false;
+
+  for (var i = 0; i < clean.length; i++) {
+    var ch = clean[i];
+    var next = clean[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === delim) {
+        row.push(cell.trim());
+        cell = '';
+      } else if (ch === '\r' && next === '\n') {
+        row.push(cell.trim());
+        if (row.some(function(v) { return v !== ''; })) rows.push(row);
+        row = [];
+        cell = '';
+        i++;
+      } else if (ch === '\n' || ch === '\r') {
+        row.push(cell.trim());
+        if (row.some(function(v) { return v !== ''; })) rows.push(row);
+        row = [];
+        cell = '';
+      } else {
+        cell += ch;
+      }
+    }
+  }
+  if (cell !== '' || row.length) {
+    row.push(cell.trim());
+    if (row.some(function(v) { return v !== ''; })) rows.push(row);
+  }
+  return rows;
+}
+
+function escapeHtmlPreview(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderCsvTable(container, csvText) {
+  var rows = parseCsvRows(csvText);
+  if (!rows.length) {
+    container.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted p-4">File CSV kosong atau tidak memiliki data.</div>';
+    return;
+  }
+
+  var header = rows[0];
+  var bodyRows = rows.slice(1);
+  var maxShow = 300;
+  var shownRows = bodyRows.slice(0, maxShow);
+
+  var infoText = 'Menampilkan ' + shownRows.length + ' dari ' + bodyRows.length + ' baris';
+  var html = '<div class="csv-preview-toolbar">';
+  html += '<span class="small text-muted fw-semibold">' + infoText + '</span>';
+  html += '<input type="search" class="form-control form-control-sm" id="csvPreviewSearch" placeholder="Cari isi tabel..." style="max-width:240px;">';
+  html += '</div>';
+  html += '<div class="csv-preview-scroll"><table class="csv-preview-table"><thead><tr><th class="csv-no">#</th>';
+
+  header.forEach(function(col) {
+    html += '<th>' + escapeHtmlPreview(col || '-') + '</th>';
+  });
+  html += '</tr></thead><tbody id="csvPreviewTbody">';
+
+  shownRows.forEach(function(r, idx) {
+    html += '<tr><td class="csv-no">' + (idx + 1) + '</td>';
+    for (var c = 0; c < header.length; c++) {
+      html += '<td>' + escapeHtmlPreview(r[c] || '') + '</td>';
+    }
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+
+  container.innerHTML = html;
+
+  var searchInput = document.getElementById('csvPreviewSearch');
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      var q = searchInput.value.toLowerCase();
+      var trs = container.querySelectorAll('#csvPreviewTbody tr');
+      trs.forEach(function(tr) {
+        tr.style.display = tr.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+      });
+    });
+  }
+}
+
 function openCatalogPreview(datasetId, fileName, label) {
   var modalEl = document.getElementById('catalogPreviewModal');
   var frame = document.getElementById('catalogPreviewFrame');
+  var content = document.getElementById('catalogPreviewContent');
   var loading = document.getElementById('catalogPreviewLoading');
   var title = document.getElementById('catalogPreviewTitle');
 
-  title.textContent = 'Pratinjau ' + label + ' - ' + String(fileName).split(/[\\\\/]/).pop();
-  frame.style.display = 'none';
-  loading.style.display = 'flex';
+  title.textContent = 'Pratinjau ' + label + ' - ' + String(fileName).split(/[\\/]/).pop();
+
+  // Reset tampilan dengan class d-none (agar tidak kalah dengan d-flex Bootstrap)
+  frame.classList.add('d-none');
+  frame.onload = null;
+  frame.onerror = null;
+  frame.src = 'about:blank';
+
+  content.classList.add('d-none');
+  content.classList.remove('d-flex');
+  content.innerHTML = '';
+
+  loading.classList.remove('d-none');
   loading.textContent = 'Memuat pratinjau...';
 
   var ext = String(fileName).split('.').pop().toLowerCase();
   var previewUrl = 'index.php?route=catalog_preview&dataset_id=' +
     encodeURIComponent(datasetId) + '&file=' + encodeURIComponent(fileName);
 
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+
+  if (ext === 'csv') {
+    fetch(previewUrl, { credentials: 'same-origin' })
+      .then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function(text) {
+        loading.classList.add('d-none');
+        content.classList.remove('d-none');
+        content.classList.add('d-flex');
+        // Jika backend sudah mengirim HTML tabel, tampilkan langsung; jika CSV mentah, render jadi tabel rapi
+        // Jika backend sudah mengirim HTML tabel (termasuk <div>), tampilkan langsung
+        if (/^\s*(<!doctype|<html|<table|<div)/i.test(text)) {
+          var doc = new DOMParser().parseFromString(text, 'text/html');
+          var bodyHtml = doc.body ? doc.body.innerHTML : text;
+          content.innerHTML = bodyHtml;
+        } else {
+          renderCsvTable(content, text);
+        }
+      })
+      .catch(function() {
+        loading.textContent = 'Pratinjau CSV gagal dimuat. Pastikan file tersedia di server.';
+      });
+    return;
+  }
+
   if (ext === 'pdf') previewUrl += '#toolbar=0&navpanes=0';
 
   frame.onload = function() {
-    loading.style.display = 'none';
-    frame.style.display = 'block';
+    if (frame.src === 'about:blank') return;
+    loading.classList.add('d-none');
+    frame.classList.remove('d-none');
   };
   frame.onerror = function() {
     loading.textContent = 'Pratinjau gagal dimuat. Silakan coba lagi.';
   };
   frame.src = previewUrl;
-
-  bootstrap.Modal.getOrCreateInstance(modalEl).show();
 }
 
 document.getElementById('catalogPreviewModal')?.addEventListener('hidden.bs.modal', function() {
   var frame = document.getElementById('catalogPreviewFrame');
+  var content = document.getElementById('catalogPreviewContent');
+  var loading = document.getElementById('catalogPreviewLoading');
   frame.src = 'about:blank';
-  frame.style.display = 'none';
+  frame.classList.add('d-none');
+  content.innerHTML = '';
+  content.classList.add('d-none');
+  content.classList.remove('d-flex');
+  loading.classList.remove('d-none');
+  loading.textContent = 'Memuat pratinjau...';
 });
 
 function openDownloadRequest(datasetId) {

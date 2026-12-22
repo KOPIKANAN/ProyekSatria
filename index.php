@@ -132,6 +132,44 @@ function authorizeSecureDownload($pdo, $filePath, $allowGuestPreview = false)
     return true;
 }
 
+// Cek apakah file benar-benar terdaftar milik dataset tertentu di katalog publik.
+function isCatalogDatasetFile($pdo, $datasetId, $file)
+{
+    $datasetId = (int)$datasetId;
+    $file = trim((string)$file);
+    if ($datasetId <= 0 || $file === '' || strpos($file, '..') !== false || strpos($file, '\\') !== false) {
+        return false;
+    }
+
+    $base = basename($file);
+
+    // 1. Cek di kolom utama tabel datasets
+    $stmt = $pdo->prepare(
+        'SELECT 1 FROM datasets
+         WHERE id = ? AND (file_path = ? OR file_path = ? OR pdf_path = ? OR pdf_path = ? OR metadata_path = ? OR metadata_path = ?)
+         LIMIT 1'
+    );
+    $stmt->execute([$datasetId, $file, $base, $file, $base, $file, $base]);
+    if ($stmt->fetchColumn()) {
+        return true;
+    }
+
+    // 2. Cek di tabel relasi file/pdf/doc dataset
+    foreach (['dataset_files', 'dataset_pdfs', 'dataset_docs'] as $table) {
+        try {
+            $stmt = $pdo->prepare("SELECT 1 FROM {$table} WHERE dataset_id = ? AND (file_path = ? OR file_path = ?) LIMIT 1");
+            $stmt->execute([$datasetId, $file, $base]);
+            if ($stmt->fetchColumn()) {
+                return true;
+            }
+        } catch (\Throwable $e) {
+            // Abaikan jika tabel tidak tersedia
+        }
+    }
+
+    return false;
+}
+
 switch ($route) {
     case 'home':
         $controller = new DashboardController($pdo);
@@ -285,27 +323,49 @@ switch ($route) {
                 echo 'Gagal membaca file CSV.';
                 exit;
             }
+
+            // Deteksi otomatis pemisah (; atau ,) dan hapus BOM UTF-8 jika ada
+            $firstLine = fgets($fh);
+            $firstLine = preg_replace('/^\xEF\xBB\xBF/', '', (string)$firstLine);
+            $delimiter = (substr_count($firstLine, ';') > substr_count($firstLine, ',')) ? ';' : ',';
+            rewind($fh);
+
             $rows = [];
             $maxRows = 2000;
-            while (($row = fgetcsv($fh)) !== false && count($rows) < $maxRows) {
+            while (($row = fgetcsv($fh, 0, $delimiter)) !== false && count($rows) < $maxRows) {
+                if (count($row) === 1 && trim((string)$row[0]) === '') continue;
                 $rows[] = $row;
             }
             fclose($fh);
+
+            if ($rows) {
+                $rows[0][0] = preg_replace('/^\xEF\xBB\xBF/', '', (string)($rows[0][0] ?? ''));
+            }
             $headerRow = $rows ? array_shift($rows) : [];
-            echo '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
-            echo '<title>' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</title>';
-            echo '<style>body{font:14px Arial,sans-serif;margin:0;padding:16px;color:#243447}h3{margin:0 0 12px} .table-wrap{overflow:auto;max-height:calc(100vh - 75px)}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #d8dee8;padding:8px;text-align:left;white-space:pre-wrap}th{background:#edf2f7;position:sticky;top:0}tr:nth-child(even){background:#f8fafc}.note{color:#64748b;font-size:12px;margin-top:10px}</style></head><body>';
-            echo '<h3>' . htmlspecialchars($fname, ENT_QUOTES, 'UTF-8') . '</h3><div class="table-wrap"><table><thead><tr>';
-            foreach ($headerRow as $cell) echo '<th>' . htmlspecialchars((string)$cell, ENT_QUOTES, 'UTF-8') . '</th>';
+            $colCount = count($headerRow);
+            foreach ($rows as $r) {
+                if (count($r) > $colCount) $colCount = count($r);
+            }
+
+            echo '<div class="csv-preview-scroll">';
+            echo '<table class="csv-preview-table"><thead><tr><th class="csv-no">#</th>';
+            for ($c = 0; $c < $colCount; $c++) {
+                $label = trim((string)($headerRow[$c] ?? ''));
+                echo '<th>' . htmlspecialchars($label !== '' ? $label : 'Kolom ' . ($c + 1), ENT_QUOTES, 'UTF-8') . '</th>';
+            }
             echo '</tr></thead><tbody>';
-            foreach ($rows as $row) {
-                echo '<tr>';
-                foreach ($row as $cell) echo '<td>' . htmlspecialchars((string)$cell, ENT_QUOTES, 'UTF-8') . '</td>';
+            foreach ($rows as $idx => $row) {
+                echo '<tr><td class="csv-no">' . ($idx + 1) . '</td>';
+                for ($c = 0; $c < $colCount; $c++) {
+                    $val = trim((string)($row[$c] ?? ''));
+                    echo '<td>' . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . '</td>';
+                }
                 echo '</tr>';
             }
             echo '</tbody></table></div>';
-            if (count($rows) >= $maxRows - 1) echo '<p class="note">Pratinjau dibatasi sampai 2.000 baris pertama.</p>';
-            echo '</body></html>';
+            if (count($rows) >= $maxRows - 1) {
+                echo '<div class="small text-muted p-2">Pratinjau dibatasi sampai 2.000 baris pertama.</div>';
+            }
             exit;
         }
 
