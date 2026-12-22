@@ -165,6 +165,7 @@ class ProducerController extends BaseController
             $f = $byKey[$key];
             $csv = !empty($d['file_path']) ? DatasetFolder::readCsv($d['file_path']) : null;
             $items[] = [
+                'id' => (int)$d['id'],
                 'f' => $f,
                 'kind' => 'report',
                 'title' => $f['name'] . ' ' . $d['tahun_data'],
@@ -182,6 +183,7 @@ class ProducerController extends BaseController
             if (!isset($byKey[$key])) continue;
             $f = $byKey[$key];
             $items[] = [
+                'id' => (int)$p['id'],
                 'f' => $f,
                 'kind' => 'plan',
                 'title' => 'Perencanaan ' . $p['tahun'] . ' - ' . $f['name'],
@@ -199,5 +201,74 @@ class ProducerController extends BaseController
         });
 
         return $this->render('producer/mine', ['items' => $items, 'jenisList' => Plan::JENIS]);
+    }
+
+    public function deleteYear()
+    {
+        $id = intval($_POST['id'] ?? 0);
+        $kind = strtolower(trim((string)($_POST['kind'] ?? '')));
+        $back = 'index.php?route=input&action=mine';
+
+        if ($id <= 0 || !in_array($kind, ['report', 'plan'], true)) {
+            $this->back($back, 'Data yang akan dihapus tidak valid.');
+        }
+
+        $u = $_SESSION['user'] ?? [];
+        $dc = new DatasetController($this->pdo);
+        $lockedStatuses = ['approved', 'published', 'archived'];
+
+        if ($kind === 'report') {
+            $st = $this->pdo->prepare('SELECT * FROM datasets WHERE id = ? LIMIT 1');
+            $st->execute([$id]);
+            $row = $st->fetch(PDO::FETCH_ASSOC);
+
+            if (!$row) {
+                $this->back($back, 'Data pelaporan tidak ditemukan.');
+            }
+            if (!$dc->canManageDataset($row)) {
+                $this->back($back, 'Anda tidak memiliki akses untuk menghapus data divisi lain.');
+            }
+            if (in_array($row['status'] ?? '', $lockedStatuses, true)) {
+                $this->back($back, 'Data yang sudah Terverifikasi atau Diarsipkan tidak dapat dihapus.');
+            }
+
+            // Hapus relasi dataset terkait
+            (new DatasetFile($this->pdo))->deleteByDataset($id);
+            (new DatasetDoc($this->pdo))->deleteByDataset($id);
+            (new DatasetPdf($this->pdo))->deleteByDataset($id);
+            (new DatasetMetadata($this->pdo))->deleteByDataset($id);
+
+            $this->pdo->prepare('DELETE FROM datasets WHERE id = ?')->execute([$id]);
+            (new Log($this->pdo))->create($u['id'] ?? null, 'dataset_delete', 'Hapus pelaporan: ' . ($row['title'] ?? '') . ' ' . ($row['tahun_data'] ?? ''));
+
+            header('Location: ' . $back . '&ok=' . rawurlencode('Data pelaporan tahun ' . ($row['tahun_data'] ?? '') . ' berhasil dihapus.'));
+            exit;
+        }
+
+        // Hapus data Perencanaan (dataset_plans)
+        $st = $this->pdo->prepare('SELECT * FROM dataset_plans WHERE id = ? LIMIT 1');
+        $st->execute([$id]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+
+        if (!$row) {
+            $this->back($back, 'Data perencanaan tidak ditemukan.');
+        }
+        if (!$dc->canManageDataset([
+            'title' => $row['dataset_title'] ?? '',
+            'category' => $row['category'] ?? '',
+            'target_divisi' => null,
+            'user_id' => $row['user_id'] ?? null,
+        ])) {
+            $this->back($back, 'Anda tidak memiliki akses untuk menghapus data divisi lain.');
+        }
+        if (in_array($row['status'] ?? '', $lockedStatuses, true)) {
+            $this->back($back, 'Data perencanaan yang sudah Terverifikasi atau Diarsipkan tidak dapat dihapus.');
+        }
+
+        $this->pdo->prepare('DELETE FROM dataset_plans WHERE id = ?')->execute([$id]);
+        (new Log($this->pdo))->create($u['id'] ?? null, 'plan_delete', 'Hapus perencanaan: ' . ($row['dataset_title'] ?? '') . ' ' . ($row['tahun'] ?? ''));
+
+        header('Location: ' . $back . '&ok=' . rawurlencode('Data perencanaan tahun ' . ($row['tahun'] ?? '') . ' berhasil dihapus.'));
+        exit;
     }
 }

@@ -692,6 +692,7 @@ switch ($route) {
             $action = $_GET['action'] ?? '';
             $controller = new ProducerController($pdo);
             if ($method === 'POST' && $action === 'save_report') $controller->saveReport();
+            elseif ($method === 'POST' && $action === 'delete_year') $controller->deleteYear();
             elseif ($action === 'years') echo $controller->years();
             elseif ($action === 'report') echo $controller->report();
             elseif ($action === 'mine') echo $controller->mine();

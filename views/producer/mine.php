@@ -77,12 +77,12 @@ $st = [
 <div class="mine-card">
   <table class="table mine-table">
     <colgroup>
-      <col style="width:39%;">
+      <col style="width:35%;">
       <col style="width:13%;">
       <col style="width:8%;">
       <col style="width:8%;">
       <col style="width:16%;">
-      <col style="width:16%;">
+      <col style="width:20%;">
     </colgroup>
     <thead>
       <tr>
@@ -117,8 +117,25 @@ $st = [
             <a class="btn btn-outline-secondary btn-sm" href="<?php echo $h($it['url']); ?>">Detail</a>
           <?php elseif ($lock): ?>
             <small class="text-muted fst-italic">Terkunci (Sudah Final)</small>
-          <?php else: ?>
-            <a class="btn btn-navy btn-sm" href="<?php echo $h($it['url']); ?>"><i class="bi bi-pencil-square me-1"></i>Edit Data</a>
+          <?php else:
+            $itemId = (int)($it['id'] ?? 0);
+            if ($itemId <= 0 && !empty($it['url']) && preg_match('/[?&]id=(\d+)/', $it['url'], $mId)) {
+              $itemId = (int)$mId[1];
+            }
+          ?>
+            <div class="d-inline-flex gap-1 justify-content-end align-items-center">
+              <a class="btn btn-navy btn-sm" href="<?php echo $h($it['url']); ?>"><i class="bi bi-pencil-square me-1"></i>Edit Data</a>
+              <?php if ($itemId > 0): ?>
+                <form method="post" action="index.php?route=input&amp;action=delete_year" class="d-inline m-0"
+                  onsubmit="return confirm('Yakin ingin menghapus data tahun <?php echo $h($it['tahun']); ?> untuk &quot;<?php echo $h(addslashes($it['title'])); ?>&quot;? Data yang dihapus tidak bisa dikembalikan.');">
+                  <input type="hidden" name="id" value="<?php echo $itemId; ?>">
+                  <input type="hidden" name="kind" value="<?php echo $h($it['kind']); ?>">
+                  <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus Data Tahun Ini">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              <?php endif; ?>
+            </div>
           <?php endif; ?>
         </td>
       </tr>
