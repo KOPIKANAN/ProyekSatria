@@ -3,7 +3,7 @@ define('APP_NAME', 'SATRIA BRIDA');
 define('APP_BASE', rtrim(dirname($_SERVER['SCRIPT_NAME']), '/'));
 define('UPLOAD_PATH', __DIR__ . '/../uploads');
 define('UPLOAD_DATASETS_PATH', __DIR__ . '/../uploads/datasets');
-define('MAX_UPLOAD_SIZE', 10 * 1024 * 1024);
+define('MAX_UPLOAD_SIZE', 200 * 1024 * 1024);
 
 // Nilai default = setup XAMPP lama. Kalau dijalankan lewat Docker
 // (docker-compose.yml), env var DB_HOST/DB_NAME/DB_USER/DB_PASS di-set oleh
