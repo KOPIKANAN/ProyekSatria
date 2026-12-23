@@ -143,6 +143,24 @@ function isCatalogDatasetFile($pdo, $datasetId, $file)
 
     $base = basename($file);
 
+    // Pastikan dataset sudah terverifikasi jika diakses publik (tanpa login)
+    if (!isset($_SESSION['user'])) {
+        $stPub = $pdo->prepare("SELECT 1 FROM datasets WHERE id = ? AND status IN ('approved', 'published') LIMIT 1");
+        $stPub->execute([$datasetId]);
+        if (!$stPub->fetchColumn()) {
+            return false;
+        }
+    }
+
+    // Pastikan dataset sudah terverifikasi jika diakses publik (tanpa login)
+    if (!isset($_SESSION['user'])) {
+        $stPub = $pdo->prepare("SELECT 1 FROM datasets WHERE id = ? AND status IN ('approved', 'published') LIMIT 1");
+        $stPub->execute([$datasetId]);
+        if (!$stPub->fetchColumn()) {
+            return false;
+        }
+    }
+
     // 1. Cek di kolom utama tabel datasets
     $stmt = $pdo->prepare(
         'SELECT 1 FROM datasets
@@ -280,6 +298,38 @@ switch ($route) {
     case 'catalog_preview':
         $datasetId = (int)($_GET['dataset_id'] ?? 0);
         $file = trim((string)($_GET['file'] ?? ''));
+
+        // Cek status verifikasi khusus untuk pengunjung publik (tanpa login)
+        if (!isset($_SESSION['user']) && $datasetId > 0) {
+            $stPub = $pdo->prepare('SELECT status FROM datasets WHERE id = ? LIMIT 1');
+            $stPub->execute([$datasetId]);
+            $dsStatus = strtolower(trim((string)$stPub->fetchColumn()));
+
+            if ($dsStatus !== '' && !in_array($dsStatus, ['approved', 'published'], true)) {
+                $isRevision = ($dsStatus === 'waiting_for_revision');
+                $isArchived = ($dsStatus === 'archived');
+                $titleMsg = $isArchived
+                    ? 'Data Telah Diarsipkan'
+                    : ($isRevision ? 'Data Sedang Dalam Revisi' : 'Data Belum Diverifikasi');
+                $descMsg = $isArchived
+                    ? 'Versi data ini sudah diarsipkan dan tidak ditampilkan pada pratinjau publik.'
+                    : ($isRevision
+                        ? 'Dataset ini sedang diperbaiki oleh produsen data dan belum dapat dipratinjau publik.'
+                        : 'Dataset ini masih menunggu persetujuan verifikator. Pratinjau akan tersedia setelah data diverifikasi.');
+
+                header('Content-Type: text/html; charset=utf-8');
+                header('X-Content-Type-Options: nosniff');
+                header('X-Frame-Options: SAMEORIGIN');
+                header('Cache-Control: private, no-store, max-age=0');
+                echo '<div style="display:flex;align-items:center;justify-content:center;min-height:240px;padding:32px 20px;font-family:Arial,sans-serif;text-align:center;color:#1e293b;">'
+                    . '<div style="max-width:440px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:28px 24px;">'
+                    . '<div style="width:48px;height:48px;margin:0 auto 14px;border-radius:50%;background:#fef3c7;color:#b45309;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;">!</div>'
+                    . '<div style="font-size:17px;font-weight:700;margin-bottom:8px;color:#0f172a;">' . htmlspecialchars($titleMsg, ENT_QUOTES, 'UTF-8') . '</div>'
+                    . '<div style="font-size:14px;line-height:1.55;color:#64748b;">' . htmlspecialchars($descMsg, ENT_QUOTES, 'UTF-8') . '</div>'
+                    . '</div></div>';
+                exit;
+            }
+        }
 
         if (!isCatalogDatasetFile($pdo, $datasetId, $file)) {
             http_response_code(404);
