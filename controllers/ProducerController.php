@@ -109,7 +109,18 @@ class ProducerController extends BaseController
             $pdf = time() . '_' . preg_replace('/[^A-Za-z0-9._-]+/', '_', $_FILES['attachment']['name']);
             move_uploaded_file($_FILES['attachment']['tmp_name'], rtrim(UPLOAD_DATASETS_PATH, '/\\') . '/' . $pdf);
         }
-        $desc = trim($_POST['description'] ?? '');
+        // Pertahankan deskripsi katalog yang sudah ada agar tidak tertimpa produsen
+        $desc = '';
+        if ($row) {
+            $desc = trim((string)($row['deskripsi'] ?? $row['description'] ?? ''));
+        }
+        if ($desc === '') {
+            $stDesc = $this->pdo->prepare("SELECT description, deskripsi FROM datasets WHERE title = ? AND category = ? AND (COALESCE(deskripsi, '') <> '' OR COALESCE(description, '') <> '') ORDER BY id DESC LIMIT 1");
+            $stDesc->execute([$f['name'], $f['category']]);
+            if ($prevDesc = $stDesc->fetch(PDO::FETCH_ASSOC)) {
+                $desc = trim((string)($prevDesc['deskripsi'] ?: $prevDesc['description']));
+            }
+        }
         $isPdf = $pdf && substr($pdf, -4) === '.pdf';
         $u = $_SESSION['user'];
 

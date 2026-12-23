@@ -673,6 +673,7 @@ switch ($route) {
             elseif ($action === 'update') $controller->update();
             elseif ($action === 'delete') $controller->destroy();
             elseif ($action === 'delete_theme') $controller->destroyTheme();
+            elseif ($action === 'update_theme_desc') $controller->updateThemeDescription();
             elseif ($action === 'delete_file') $controller->deleteFile();
             elseif ($action === 'delete_doc') $controller->deleteDoc();
             elseif ($action === 'delete_pdf') $controller->deletePdf();

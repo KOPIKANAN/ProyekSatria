@@ -231,6 +231,19 @@ class DatasetController extends BaseController
         $role = strtolower(trim($_SESSION['user']['role'] ?? ''));
         $allowedCategories = $this->getDivisiAllowedCategories();
         $canAddNew = ($role === 'super_admin') || ($allowedCategories === null ? in_array($role, ['produsen', 'produsen_data'], true) : in_array($category, $allowedCategories, true));
+        $themeDesc = '';
+        foreach ($filtered as $fd) {
+            if (strtolower(trim((string)($fd['status'] ?? ''))) !== 'archived') {
+                $cand = trim((string)($fd['deskripsi'] ?? $fd['description'] ?? ''));
+                if ($cand !== '') {
+                    $themeDesc = $cand;
+                    break;
+                }
+            }
+        }
+        if ($themeDesc === '' && !empty($filtered)) {
+            $themeDesc = trim((string)($filtered[0]['deskripsi'] ?? $filtered[0]['description'] ?? ''));
+        }
         return $this->render('dataset/years', [
             'title' => $title,
             'category' => $category,
@@ -241,6 +254,7 @@ class DatasetController extends BaseController
             'totalData' => $totalData,
             'canManageItem' => $canManageItem,
             'canAddNew' => $canAddNew,
+            'themeDesc' => $themeDesc,
         ]);
     }
     public function approvals()
@@ -1343,6 +1357,52 @@ class DatasetController extends BaseController
         header('Location: index.php?route=dataset&ok=1&ok_msg=' . rawurlencode("Tema \"$title\" berhasil dihapus ($deleted data)"));
         exit;
     }
+    public function updateThemeDescription()
+    {
+        $role = strtolower(trim($_SESSION['user']['role'] ?? ''));
+        $title = trim($_POST['title'] ?? '');
+        $category = trim($_POST['category'] ?? '');
+        $datasetAction = strtolower(trim($_POST['dataset_action'] ?? 'detail'));
+        if (!in_array($datasetAction, ['detail', 'edit'], true)) $datasetAction = 'detail';
+        $backUrl = 'index.php?route=dataset&action=years&title=' . urlencode($title) . '&category=' . urlencode($category) . '&dataset_action=' . urlencode($datasetAction);
+
+        if ($role !== 'super_admin') {
+            header('Location: ' . $backUrl . '&error_msg=' . rawurlencode('Hanya Super Admin yang dapat mengubah deskripsi katalog.'));
+            exit;
+        }
+        if ($title === '' || $category === '') {
+            header('Location: index.php?route=dataset&error_msg=' . rawurlencode('Parameter dataset tidak valid.'));
+            exit;
+        }
+
+        $desc = trim((string)($_POST['description'] ?? ''));
+        $model = new Dataset($this->pdo);
+        $allDatasets = $model->all('', '', '');
+        $ids = [];
+        foreach ($allDatasets as $d) {
+            if (trim((string)($d['title'] ?? '')) === $title
+                && $model->resolveLingkup($d['title'] ?? '', $d['category'] ?? '', $d['owner_divisi'] ?? null) === $category) {
+                $ids[] = intval($d['id']);
+            }
+        }
+        if (empty($ids)) {
+            header('Location: ' . $backUrl . '&error_msg=' . rawurlencode('Dataset tidak ditemukan.'));
+            exit;
+        }
+
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $params = array_merge([$desc, $desc], $ids);
+        $stmt = $this->pdo->prepare("UPDATE datasets SET description = ?, deskripsi = ?, updated_at = NOW() WHERE id IN ($placeholders)");
+        $stmt->execute($params);
+
+        if (isset($_SESSION['user']['id'])) {
+            $log = new Log($this->pdo);
+            $log->create($_SESSION['user']['id'], 'dataset_update_desc', "$category\n$title\n$desc");
+        }
+        header('Location: ' . $backUrl . '&ok=1&ok_msg=' . rawurlencode('Deskripsi katalog berhasil diperbarui.'));
+        exit;
+    }
+
     public function metadataTemplates()
     {
         return $this->render('dataset/metadata');

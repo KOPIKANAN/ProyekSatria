@@ -12,6 +12,50 @@
   <div class="page-subtitle">Pilih tahun untuk melihat <?php echo strtolower($actionLabel); ?> data.</div>
 </div>
 
+<?php if (!empty($_GET['ok_msg'])): ?>
+  <div class="alert alert-success alert-dismissible fade show py-2" role="alert">
+    <?php echo htmlspecialchars($_GET['ok_msg']); ?>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<?php elseif (!empty($_GET['error_msg'])): ?>
+  <div class="alert alert-danger alert-dismissible fade show py-2" role="alert">
+    <?php echo htmlspecialchars($_GET['error_msg']); ?>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+<?php endif; ?>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-3">
+      <div>
+        <div class="small text-muted fw-semibold mb-1">Deskripsi Katalog</div>
+        <div class="text-body">
+          <?php echo !empty($themeDesc) ? nl2br(htmlspecialchars($themeDesc)) : '<span class="text-muted fst-italic">Belum ada deskripsi.</span>'; ?>
+        </div>
+      </div>
+      <?php if ($__role === 'super_admin'): ?>
+        <button class="btn btn-sm btn-outline-primary text-nowrap" type="button" data-bs-toggle="collapse" data-bs-target="#editDescBox" aria-expanded="false" aria-controls="editDescBox">
+          <i class="bi bi-pencil-square me-1"></i>Edit Deskripsi
+        </button>
+      <?php endif; ?>
+    </div>
+    <?php if ($__role === 'super_admin'): ?>
+      <div class="collapse mt-3" id="editDescBox">
+        <form method="post" action="index.php?route=dataset&action=update_theme_desc">
+          <input type="hidden" name="title" value="<?php echo htmlspecialchars($title); ?>">
+          <input type="hidden" name="category" value="<?php echo htmlspecialchars($category); ?>">
+          <input type="hidden" name="dataset_action" value="<?php echo htmlspecialchars($datasetAction); ?>">
+          <textarea name="description" class="form-control mb-2" rows="3" placeholder="Tulis deskripsi singkat yang tampil di kartu Katalog Data..."><?php echo htmlspecialchars($themeDesc ?? ''); ?></textarea>
+          <div class="d-flex gap-2 justify-content-end">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#editDescBox">Batal</button>
+            <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-save me-1"></i>Simpan Deskripsi</button>
+          </div>
+        </form>
+      </div>
+    <?php endif; ?>
+  </div>
+</div>
+
 <div class="card mb-3">
   <div class="card-header d-flex justify-content-between align-items-center">
     <strong><i class="bi bi-folder2 me-2"></i><?php echo htmlspecialchars($title); ?></strong>
@@ -44,7 +88,7 @@
                   $itemYear = intval($d['tahun_data'] ?? $d['year'] ?? 0);
                   $isArchived = strtolower(trim((string)($d['status'] ?? ''))) === 'archived';
                   $tag = $isArchived
-                    ? ['class' => 'secondary', 'label' => 'Arsip']
+                    ? ['class' => 'secondary', 'label' => 'Diarsipkan']
                     : Dataset::activeStatusTag($itemYear, $maxYear ?? 0);
                   $itemManageable = isset($canManageItem) ? $canManageItem($d) : false;
                 ?>

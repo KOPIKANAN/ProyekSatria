@@ -29,8 +29,8 @@
     <?php if (count($rspec) > 1 || $sec[0] !== 'Informasi Pelaporan'): ?><div class="card-header fw-bold"><?php echo $h($sec[0]); ?></div><?php endif; ?>
     <div class="card-body row g-3">
     <?php foreach ($sec[1] as $q): list($label, $type, $d) = $q;
+      if ($label === 'Deskripsi') continue;
       if ($label === 'Nama PIC') { $name = 'pic'; $val = $row['researcher'] ?? ''; }
-      elseif ($label === 'Deskripsi') { $name = 'description'; $val = $row['description'] ?? ''; }
       else { $name = 'ra[' . $h($label) . ']'; $val = $ra[$label] ?? ''; }
       $wide = in_array($type, ['textarea', 'radio', 'checkbox'], true); ?>
       <div class="<?php echo $wide ? 'col-12' : 'col-md-6'; ?>">
