@@ -204,6 +204,7 @@ class DatasetController extends BaseController
             return trim((string)($d['title'] ?? '')) === $title
                 && $model->resolveLingkup($d['title'] ?? '', $d['category'] ?? '', $d['owner_divisi'] ?? null) === $category;
         }));
+      
         $byYear = [];
         foreach ($filtered as $d) {
             $year = intval($d['year'] ?? $d['tahun_data'] ?? 0);

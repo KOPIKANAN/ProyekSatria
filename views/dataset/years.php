@@ -39,44 +39,49 @@
           </thead>
           <tbody>
             <?php foreach ($byYear as $yearLabel => $items): ?>
-              <tr>
-                <td><i class="bi bi-calendar3 me-1"></i><?php echo htmlspecialchars($yearLabel); ?></td>
-                <td>
-                  <?php foreach ($items as $d): ?>
-                    <?php
-                      $itemYear = intval($d['tahun_data'] ?? $d['year'] ?? 0);
-                      $tag = Dataset::activeStatusTag($itemYear, $maxYear ?? 0);
-                    ?>
+              <?php foreach ($items as $d): ?>
+                <?php
+                  $itemYear = intval($d['tahun_data'] ?? $d['year'] ?? 0);
+                  $isArchived = strtolower(trim((string)($d['status'] ?? ''))) === 'archived';
+                  $tag = $isArchived
+                    ? ['class' => 'secondary', 'label' => 'Arsip']
+                    : Dataset::activeStatusTag($itemYear, $maxYear ?? 0);
+                  $itemManageable = isset($canManageItem) ? $canManageItem($d) : false;
+                ?>
+                <tr>
+                  <td>
+                    <i class="bi bi-calendar3 me-1"></i><?php echo htmlspecialchars($yearLabel); ?>
+                  </td>
+                  <td>
                     <span class="badge bg-<?php echo $tag['class']; ?>">
                       <?php echo htmlspecialchars($tag['label']); ?>
                     </span>
-                  <?php endforeach; ?>
-                </td>
-                <td class="d-flex gap-2 flex-wrap">
-                  <?php foreach ($items as $d): ?>
-                    <?php $itemManageable = isset($canManageItem) ? $canManageItem($d) : false; ?>
-                    <a class="btn btn-sm btn-outline-dark" href="index.php?route=dataset&action=show&id=<?php echo intval($d['id']); ?>">Detail</a>
-                    <?php if ($canEvaluasiDataset): ?>
-                      <a class="btn btn-sm btn-outline-success" href="index.php?route=dataset&action=show&id=<?php echo intval($d['id']); ?>&open_feedback=1" title="Berikan feedback/evaluasi untuk data tahun ini">
-                        <i class="bi bi-clipboard-check me-1"></i>Evaluasi
-                      </a>
-                    <?php endif; ?>
-                    <?php if ($itemManageable): ?>
-                      <a class="btn btn-sm btn-outline-primary" href="index.php?route=dataset&action=edit&id=<?php echo intval($d['id']); ?>">Edit</a>
-                      <a class="btn btn-sm btn-outline-secondary" href="index.php?route=plan&title=<?php echo urlencode($title); ?>&category=<?php echo urlencode($category); ?>"><i class="bi bi-journal-text me-1"></i>Perencanaan</a>
-                      <form method="post" action="index.php?route=dataset&action=delete" class="d-inline">
-                        <input type="hidden" name="id" value="<?php echo intval($d['id']); ?>">
-                        <input type="hidden" name="title" value="<?php echo htmlspecialchars($title); ?>">
-                        <input type="hidden" name="category" value="<?php echo htmlspecialchars($category); ?>">
-                        <input type="hidden" name="dataset_action" value="edit">
-                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Yakin ingin menghapus data tahun <?php echo htmlspecialchars($yearLabel); ?> ini?')">Hapus</button>
-                      </form>
-                    <?php else: ?>
-                      <a class="btn btn-sm btn-outline-primary disabled" href="#" tabindex="-1" aria-disabled="true" title="Hanya divisi pemilik data yang dapat mengubah">Edit</a>
-                    <?php endif; ?>
-                  <?php endforeach; ?>
-                </td>
-              </tr>
+                  </td>
+                  <td>
+                    <div class="d-flex gap-2 flex-wrap">
+                      <a class="btn btn-sm btn-outline-dark" href="index.php?route=dataset&action=show&id=<?php echo intval($d['id']); ?>">Detail</a>
+                      <?php if ($canEvaluasiDataset): ?>
+                        <a class="btn btn-sm btn-outline-success" href="index.php?route=dataset&action=show&id=<?php echo intval($d['id']); ?>&open_feedback=1" title="Berikan feedback/evaluasi untuk data tahun ini">
+                          <i class="bi bi-clipboard-check me-1"></i>Evaluasi
+                        </a>
+                      <?php endif; ?>
+                      <?php if ($itemManageable): ?>
+                        <a class="btn btn-sm btn-outline-primary" href="index.php?route=dataset&action=edit&id=<?php echo intval($d['id']); ?>">Edit</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="index.php?route=plan&title=<?php echo urlencode($title); ?>&category=<?php echo urlencode($category); ?>"><i class="bi bi-journal-text me-1"></i>Perencanaan</a>
+                        <form method="post" action="index.php?route=dataset&action=delete" class="d-inline">
+                          <input type="hidden" name="id" value="<?php echo intval($d['id']); ?>">
+                          <input type="hidden" name="title" value="<?php echo htmlspecialchars($title); ?>">
+                          <input type="hidden" name="category" value="<?php echo htmlspecialchars($category); ?>">
+                          <input type="hidden" name="dataset_action" value="edit">
+                          <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Yakin ingin menghapus data tahun <?php echo htmlspecialchars($yearLabel); ?> ini?')">Hapus</button>
+                        </form>
+                      <?php else: ?>
+                        <a class="btn btn-sm btn-outline-primary disabled" href="#" tabindex="-1" aria-disabled="true" title="Hanya divisi pemilik data yang dapat mengubah">Edit</a>
+                      <?php endif; ?>
+                    </div>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
             <?php endforeach; ?>
           </tbody>
         </table>
