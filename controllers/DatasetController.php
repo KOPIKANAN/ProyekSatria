@@ -486,6 +486,7 @@ class DatasetController extends BaseController
         }
         if ($files) {
             $df = new DatasetFile($this->pdo);
+            $df->deleteByDataset($id); // <-- HAPUS daftar file lama
             $df->addMany($id, $files);
             $stmt = $this->pdo->prepare("UPDATE datasets SET file_path = ?, status = 'waiting_for_verification', updated_at = NOW() WHERE id = ?");
             $stmt->execute([$files[count($files) - 1], $id]);
@@ -991,16 +992,19 @@ class DatasetController extends BaseController
             exit;
         }
         $model->update($id, $data);
-        if ($files) {
+       if ($files) {
             $df = new DatasetFile($this->pdo);
+            $df->deleteByDataset($id); // <-- HAPUS daftar file dataset lama
             $df->addMany($id, $files);
         }
         if ($docs) {
             $dd = new DatasetDoc($this->pdo);
+            $dd->deleteByDataset($id); // <-- HAPUS daftar metadata doc lama
             $dd->addMany($id, $docs);
         }
         if ($pdfs) {
             $dp = new DatasetPdf($this->pdo);
+            $dp->deleteByDataset($id); // <-- HAPUS daftar pdf lama
             $dp->addMany($id, $pdfs);
         }
         $stmt = $this->pdo->prepare('UPDATE datasets SET jenis_data = ?, tahun_data = ?, instansi = ?, frekuensi_update = ?, tanggal_update = ?, deskripsi = ? WHERE id = ?');
