@@ -119,6 +119,23 @@ class DashboardController extends BaseController
         $search = isset($_GET['q']) ? trim($_GET['q']) : '';
         $category = isset($_GET['category']) ? trim($_GET['category']) : '';
         $datasets = $model->all($search, $category);
+
+        // Buang versi archived & untuk tahun yang sama selalu ambil versi terbaru (id terbesar)
+        $latestByKey = [];
+        foreach ($datasets as $d) {
+            if (strtolower(trim((string)($d['status'] ?? ''))) === 'archived') {
+                continue;
+            }
+            $lingkup = $model->resolveLingkup($d['title'] ?? '', $d['category'] ?? '', $d['owner_divisi'] ?? null);
+            $title = trim((string)($d['title'] ?? ''));
+            $year = intval($d['tahun_data'] ?? $d['year'] ?? 0);
+            $key = $lingkup . '||' . $title . '||' . $year;
+            if (!isset($latestByKey[$key]) || intval($d['id'] ?? 0) > intval($latestByKey[$key]['id'] ?? 0)) {
+                $latestByKey[$key] = $d;
+            }
+        }
+        $datasets = array_values($latestByKey);
+
         $grouped = $model->groupByLingkupTitle($datasets);
         return $this->render('catalog/index', ['grouped' => $grouped, 'search' => $search, 'category' => $category]);
     }
