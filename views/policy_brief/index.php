@@ -94,9 +94,9 @@
 <div class="page-header mb-4">
   <nav class="breadcrumb" aria-label="breadcrumb">
     <span class="breadcrumb-item"><a href="index.php?route=home">Beranda</a></span>
-    <span class="breadcrumb-item active">Policy Brief</span>
+    <span class="breadcrumb-item active">Publikasi Riset dan Inovasi</span>
   </nav>
-  <div class="page-title">Policy Brief</div>
+  <div class="page-title">Publikasi Riset dan Inovasi</div>
   <div class="page-subtitle">Koleksi ringkasan kebijakan berbasis riset dan inovasi daerah BRIDA Provinsi Jawa Timur.</div>
 </div>
 
@@ -127,7 +127,7 @@
   <div class="card">
     <div class="card-body text-center py-5 text-muted">
       <i class="bi bi-journal-text fs-1 d-block mb-2"></i>
-      Belum ada dokumen Policy Brief yang dipublikasikan.
+      Belum ada dokumen Publikasi Riset dan Inovasi yang dipublikasikan.
     </div>
   </div>
 <?php else: ?>
@@ -201,7 +201,7 @@
   <div id="pbNoResult" class="card d-none mt-3">
     <div class="card-body text-center py-4 text-muted">
       <i class="bi bi-search fs-3 d-block mb-2"></i>
-      Tidak ada Policy Brief yang cocok dengan pencarian Anda.
+      Tidak ada publikasi yang cocok dengan pencarian Anda.
     </div>
   </div>
 <?php endif; ?>
@@ -211,7 +211,7 @@
   <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
     <div class="modal-content" style="border-radius:16px;">
       <div class="modal-header">
-        <h5 class="modal-title fw-bold" id="pbModalTitle">Detail Policy Brief</h5>
+        <h5 class="modal-title fw-bold" id="pbModalTitle">Detail Publikasi</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
       <div class="modal-body p-4">
@@ -319,7 +319,7 @@ function openPolicyBriefModal(cardEl) {
   if (!raw) return;
   var data = JSON.parse(raw);
 
-  document.getElementById('pbModalTitle').textContent = data.title || 'Detail Policy Brief';
+  document.getElementById('pbModalTitle').textContent = data.title || 'Detail Publikasi Riset dan Inovasi';
   document.getElementById('pbModalSummary').textContent = data.summary || '-';
   document.getElementById('pbModalRecommendation').textContent = data.recommendation || 'Tidak ada catatan rekomendasi tambahan.';
   document.getElementById('pbModalAuthor').textContent = data.author || 'Tim Riset BRIDA Jatim';

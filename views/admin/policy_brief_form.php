@@ -2,10 +2,10 @@
   <div>
     <nav class="breadcrumb mb-1" aria-label="breadcrumb">
       <span class="breadcrumb-item"><a href="index.php?route=dashboard">Admin</a></span>
-      <span class="breadcrumb-item"><a href="index.php?route=policy-brief-admin">Kelola Policy Brief</a></span>
+      <span class="breadcrumb-item"><a href="index.php?route=policy-brief-admin">Kelola Publikasi Riset dan Inovasi</a></span>
       <span class="breadcrumb-item active"><?php echo $editItem ? 'Edit' : 'Tambah'; ?></span>
     </nav>
-    <div class="page-title"><?php echo $editItem ? 'Edit Policy Brief' : 'Tambah Policy Brief Baru'; ?></div>
+    <div class="page-title"><?php echo $editItem ? 'Edit Publikasi' : 'Tambah Publikasi Baru'; ?></div>
     <div class="page-subtitle">Isi formulir di sebelah kiri, pratinjau tampilan dokumen akan muncul otomatis di sebelah kanan.</div>
   </div>
   <a href="index.php?route=policy-brief-admin" class="btn btn-outline-secondary">
@@ -25,7 +25,7 @@
           <input type="hidden" name="id" value="<?php echo (int)($editItem['id'] ?? 0); ?>">
 
           <div class="mb-3">
-            <label class="form-label">Judul Policy Brief <span class="text-danger">*</span></label>
+            <label class="form-label">Judul Publikasi <span class="text-danger">*</span></label>
             <input type="text" id="inTitle" name="title" class="form-control" required
                    value="<?php echo htmlspecialchars($editItem['title'] ?? ''); ?>"
                    placeholder="Contoh: Strategi Hilirisasi Inovasi Daerah Jawa Timur">
@@ -82,7 +82,7 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label">File Dokumen Policy Brief (PDF) <?php echo $editItem ? '' : '<span class="text-danger">*</span>'; ?></label>
+            <label class="form-label">File Dokumen Publikasi (PDF) <?php echo $editItem ? '' : '<span class="text-danger">*</span>'; ?></label>
             <input type="file" id="inPdf" name="pdf_file" class="form-control" accept="application/pdf,.pdf" <?php echo $editItem ? '' : 'required'; ?>>
             <div class="form-text">Halaman ke-1 dari file PDF otomatis dijadikan sampul tampilan.</div>
           </div>
@@ -113,7 +113,7 @@
           <canvas id="liveCoverCanvas" class="d-none rounded shadow-sm bg-white" style="max-width:100%;max-height:360px;"></canvas>
         </div>
 
-        <h6 class="fw-bold mb-2" id="liveTitle"><?php echo htmlspecialchars($editItem['title'] ?? 'Judul Policy Brief'); ?></h6>
+        <h6 class="fw-bold mb-2" id="liveTitle"><?php echo htmlspecialchars($editItem['title'] ?? 'Judul Publikasi'); ?></h6>
 
         <div class="row g-2 small border-top border-bottom py-2 mb-3">
           <div class="col-6">
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  bindLive('inTitle', 'liveTitle', 'Judul Policy Brief');
+  bindLive('inTitle', 'liveTitle', 'Judul Publikasi');
   bindLive('inAuthor', 'liveAuthor', '-');
   bindLive('inYear', 'liveYear', '-');
   bindLive('inBidang', 'liveBidang', '-');

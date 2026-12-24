@@ -36,13 +36,13 @@
   <div>
     <nav class="breadcrumb mb-1" aria-label="breadcrumb">
       <span class="breadcrumb-item"><a href="index.php?route=dashboard">Admin</a></span>
-      <span class="breadcrumb-item active">Kelola Policy Brief</span>
+      <span class="breadcrumb-item active">Kelola Publikasi Riset dan Inovasi</span>
     </nav>
-    <div class="page-title">Kelola Policy Brief</div>
+    <div class="page-title">Kelola Publikasi Riset dan Inovasi</div>
     <div class="page-subtitle">Klik salah satu dokumen di daftar untuk melihat pratinjau sampul dan informasinya di sebelah kanan.</div>
   </div>
   <a href="index.php?route=policy-brief-admin&action=form" class="btn btn-primary">
-    <i class="bi bi-plus-lg me-1"></i>Tambah Policy Brief
+    <i class="bi bi-plus-lg me-1"></i>Tambah Publikasi
   </a>
 </div>
 
@@ -51,7 +51,7 @@
   <div class="col-lg-7">
     <div class="card">
       <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
-        <span>Daftar Policy Brief Terpublikasi</span>
+        <span>Daftar Publikasi Riset dan Inovasi Terpublikasi</span>
         <span class="badge bg-light text-dark border"><?php echo count($items); ?> dokumen</span>
       </div>
       <div class="card-body p-0">
@@ -68,7 +68,7 @@
             <tbody>
               <?php if (empty($items)): ?>
                 <tr>
-                  <td colspan="4" class="text-center py-5 text-muted">Belum ada Policy Brief yang diunggah.</td>
+                  <td colspan="4" class="text-center py-5 text-muted">Belum ada publikasi yang diunggah.</td>
                 </tr>
               <?php else: ?>
                 <?php foreach ($items as $idx => $row): ?>
@@ -115,7 +115,7 @@
                       <a href="index.php?route=policy-brief-admin&action=form&edit_id=<?php echo (int)$row['id']; ?>" class="btn btn-outline-primary btn-sm" title="Edit">
                         <i class="bi bi-pencil"></i>
                       </a>
-                      <form method="POST" action="index.php?route=policy-brief-admin&action=delete" class="d-inline" onsubmit="return confirm('Hapus Policy Brief ini?');">
+                      <form method="POST" action="index.php?route=policy-brief-admin&action=delete" class="d-inline" onsubmit="return confirm('Hapus Dokumen ini?');">
                         <input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>">
                         <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
                           <i class="bi bi-trash"></i>
@@ -149,7 +149,7 @@
       <div class="card-body">
         <div id="pvEmpty" class="text-center text-muted py-5">
           <i class="bi bi-file-earmark-text fs-1 d-block mb-2"></i>
-          Klik salah satu Policy Brief di daftar sebelah kiri untuk melihat preview.
+          Klik salah satu dokumen di daftar sebelah kiri untuk melihat preview.
         </div>
 
         <div id="pvContent" class="d-none">
