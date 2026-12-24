@@ -806,17 +806,19 @@ switch ($route) {
         }
         break;
     case 'policy-brief-admin':
-        checkAdmin();
-        $controller = new PolicyBriefController($pdo);
-        $action = $_GET['action'] ?? 'manage';
-        if ($method === 'POST' && $action === 'save') {
-            $controller->save();
-        } elseif ($method === 'POST' && $action === 'delete') {
-            $controller->delete();
-        } else {
-            echo $controller->manage();
-        }
-        break;
+    require_once __DIR__ . '/controllers/PolicyBriefController.php';
+    $ctrl = new PolicyBriefController($pdo);
+    $action = $_GET['action'] ?? 'manage';
+    if ($action === 'form') {
+        echo $ctrl->form();
+    } elseif ($action === 'save' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $ctrl->save();
+    } elseif ($action === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $ctrl->delete();
+    } else {
+        echo $ctrl->manage();
+    }
+    break;
     case 'tanda-tangan':
         checkAdmin();
         $controller = new SignatureController($pdo);

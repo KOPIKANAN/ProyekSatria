@@ -86,13 +86,22 @@ class PolicyBriefController extends BaseController
         exit;
     }
 
-    // Halaman Kelola Policy Brief (Khusus Super Admin)
+    // Halaman Utama Admin: Daftar Policy Brief + Preview Dokumen di kanan
     public function manage()
     {
         checkAdmin();
         $stmt = $this->pdo->query("SELECT * FROM policy_briefs ORDER BY id DESC");
         $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+        return $this->render('admin/policy_brief', [
+            'items' => $items,
+        ]);
+    }
+
+    // Halaman Form Tambah / Edit Policy Brief + Live Preview di kanan
+    public function form()
+    {
+        checkAdmin();
         $editItem = null;
         if (!empty($_GET['edit_id'])) {
             $eStmt = $this->pdo->prepare("SELECT * FROM policy_briefs WHERE id = ? LIMIT 1");
@@ -100,8 +109,7 @@ class PolicyBriefController extends BaseController
             $editItem = $eStmt->fetch(PDO::FETCH_ASSOC) ?: null;
         }
 
-        return $this->render('admin/policy_brief', [
-            'items' => $items,
+        return $this->render('admin/policy_brief_form', [
             'editItem' => $editItem,
         ]);
     }

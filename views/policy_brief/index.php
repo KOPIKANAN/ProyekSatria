@@ -107,12 +107,13 @@
       <input type="text" id="pbSearchInput" class="form-control" placeholder="Cari judul, penulis, bidang, atau tahun...">
     </div>
     <div class="col-md-4">
-      <select id="pbBidangFilter" class="form-select">
-        <option value="">Semua Bidang</option>
-        <option value="litbangjirap">Litbangjirap</option>
-        <option value="inovasi">Inovasi</option>
-        <option value="sekretariat">Sekretariat</option>
-      </select>
+     <select id="pbBidangFilter" class="form-select">
+     <option value="">Semua Bidang</option>
+     <option value="dokumen penelitian">Dokumen Penelitian</option>
+     <option value="dokumen inovasi">Dokumen Inovasi</option>
+     <option value="dokumen laporan kinerja">Dokumen Laporan Kinerja</option>
+     <option value="dokumen kebijakan">Dokumen Kebijakan</option>
+     </select>
     </div>
     <div class="col-md-2 d-grid">
       <button type="submit" id="pbSearchBtn" class="btn pb-btn-cari">
