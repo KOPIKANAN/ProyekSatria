@@ -247,6 +247,9 @@ switch ($route) {
             $controller->sendFeedback();
         } elseif ($method === 'POST' && (($_GET['action'] ?? '') === 'send_response')) {
             $controller->sendFeedbackResponse();
+        } elseif ($method === 'POST' && (($_GET['action'] ?? '') === 'export_download_history')) {
+            // Ekspor riwayat unduhan ditangani DashboardController.
+            $controller->exportDownloadHistory();
         } else {
             echo $controller->feedbacks();
         }

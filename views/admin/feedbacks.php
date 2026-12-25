@@ -59,10 +59,21 @@ $roleLabel = [
     <?php elseif (empty($downloadHistory)): ?>
       <div class="alert alert-info">Belum ada riwayat unduhan yang tercatat.</div>
     <?php else: ?>
-      <div class="table-responsive border rounded-3 bg-white">
-        <table class="table table-hover table-striped align-middle mb-0">
+      <form method="post" action="index.php?route=feedbacks&action=export_download_history" id="downloadHistoryExportForm">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <button type="submit" class="btn btn-success" name="export_all" value="1">
+            <i class="bi bi-file-earmark-excel me-1"></i>Export Semua
+          </button>
+          <button type="submit" class="btn btn-outline-success" name="export_selected" value="1" id="exportSelectedDownloads" disabled>
+            <i class="bi bi-check2-square me-1"></i>Export Terpilih (<span id="selectedDownloadCount">0</span>)
+          </button>
+          <span class="small text-muted">Centang satu atau beberapa riwayat untuk mengekspor pilihan.</span>
+        </div>
+        <div class="table-responsive border rounded-3 bg-white">
+          <table class="table table-hover table-striped align-middle mb-0">
           <thead class="table-light">
             <tr>
+              <th style="width:44px;" class="text-center"><input type="checkbox" class="form-check-input" id="selectAllDownloads" aria-label="Pilih semua riwayat unduhan"></th>
               <th style="min-width:190px;">Pengguna</th>
               <th style="min-width:190px;">Instansi / Pekerjaan</th>
               <th style="min-width:190px;">Dataset</th>
@@ -90,6 +101,9 @@ $roleLabel = [
                 $statusInfo = $statusMap[$emailStatus] ?? ['Tidak diketahui', 'text-bg-secondary'];
               ?>
               <tr>
+                <td class="text-center">
+                  <input type="checkbox" class="form-check-input download-history-checkbox" name="download_ids[]" value="<?php echo (int)($download['id'] ?? 0); ?>" aria-label="Pilih riwayat unduhan <?php echo htmlspecialchars((string)($download['recipient_name'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                </td>
                 <td>
                   <div class="fw-semibold"><?php echo htmlspecialchars((string)($download['recipient_name'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
                   <a class="small" href="mailto:<?php echo htmlspecialchars((string)($download['recipient_email'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars((string)($download['recipient_email'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></a>
@@ -132,8 +146,42 @@ $roleLabel = [
               </tr>
             <?php endforeach; ?>
           </tbody>
-        </table>
-      </div>
+          </table>
+        </div>
+      </form>
+      <script>
+      (function () {
+        var form = document.getElementById('downloadHistoryExportForm');
+        if (!form) return;
+        var selectAll = document.getElementById('selectAllDownloads');
+        var checkboxes = Array.prototype.slice.call(form.querySelectorAll('.download-history-checkbox'));
+        var exportSelected = document.getElementById('exportSelectedDownloads');
+        var countLabel = document.getElementById('selectedDownloadCount');
+        function updateSelection() {
+          var selectedCount = checkboxes.filter(function (checkbox) { return checkbox.checked; }).length;
+          if (countLabel) countLabel.textContent = String(selectedCount);
+          if (exportSelected) exportSelected.disabled = selectedCount === 0;
+          if (selectAll) {
+            selectAll.checked = checkboxes.length > 0 && selectedCount === checkboxes.length;
+            selectAll.indeterminate = selectedCount > 0 && selectedCount < checkboxes.length;
+          }
+        }
+        if (selectAll) {
+          selectAll.addEventListener('change', function () {
+            checkboxes.forEach(function (checkbox) { checkbox.checked = selectAll.checked; });
+            updateSelection();
+          });
+        }
+        checkboxes.forEach(function (checkbox) { checkbox.addEventListener('change', updateSelection); });
+        form.addEventListener('submit', function (event) {
+          if (event.submitter && event.submitter.name === 'export_selected' && !checkboxes.some(function (checkbox) { return checkbox.checked; })) {
+            event.preventDefault();
+            alert('Pilih minimal satu riwayat unduhan terlebih dahulu.');
+          }
+        });
+        updateSelection();
+      })();
+      </script>
       <p class="text-muted small mt-2 mb-0">Catatan: status di atas menunjukkan status pengiriman email feedback, bukan status pengisian formulir feedback. Riwayat ini mencatat permohonan yang diteruskan ke proses unduhan; pengguna yang hanya membuka preview tanpa mengunduh belum tercatat pada daftar ini.</p>
     <?php endif; ?>
   </section>

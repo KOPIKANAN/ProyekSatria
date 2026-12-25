@@ -342,6 +342,146 @@ class DashboardController extends BaseController
         header('Location: index.php?route=feedbacks');
         exit;
     }
+    /**
+     * Ekspor riwayat unduhan dataset ke Excel (.xlsx).
+     * Aksi ini khusus Super Admin dan tidak mengubah data maupun antrean email.
+     */
+    public function exportDownloadHistory()
+    {
+        $role = strtolower(trim((string)($_SESSION['user']['role'] ?? '')));
+        if ($role !== 'super_admin') {
+            http_response_code(403);
+            echo 'Anda tidak memiliki akses untuk mengekspor riwayat unduhan.';
+            exit;
+        }
+
+        $vendor = __DIR__ . '/../vendor/autoload.php';
+        if (!file_exists($vendor)) {
+            http_response_code(500);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Ekspor Excel membutuhkan PhpSpreadsheet. Jalankan: composer install';
+            exit;
+        }
+        require_once $vendor;
+        if (!class_exists(\PhpOffice\PhpSpreadsheet\Spreadsheet::class)) {
+            http_response_code(500);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'PhpSpreadsheet belum terpasang. Jalankan: composer install';
+            exit;
+        }
+
+        $isSelectedExport = isset($_POST['export_selected']);
+        $selectedIds = $isSelectedExport ? ($_POST['download_ids'] ?? []) : [];
+        if (!is_array($selectedIds)) $selectedIds = [];
+        $selectedIds = array_values(array_unique(array_filter(array_map('intval', $selectedIds), function ($id) {
+            return $id > 0;
+        })));
+
+        try {
+            $sql = "SELECT q.id, q.dataset_id, q.recipient_name, q.recipient_email,
+                           q.instansi, q.pekerjaan, q.keperluan, q.tujuan_penggunaan,
+                           q.files_json, q.downloaded_at, q.scheduled_at, q.status,
+                           q.sent_at, d.title AS dataset_title
+                    FROM download_feedback_queue q
+                    LEFT JOIN datasets d ON d.id = q.dataset_id";
+
+            if ($selectedIds) {
+                $placeholders = implode(',', array_fill(0, count($selectedIds), '?'));
+                $sql .= " WHERE q.id IN ($placeholders)";
+            }
+            $sql .= ' ORDER BY q.downloaded_at DESC, q.id DESC';
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($selectedIds ?: []);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            error_log('[SATRIA export download history] ' . $e->getMessage());
+            http_response_code(500);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Riwayat unduhan gagal dibaca. Tidak ada data yang diubah.';
+            exit;
+        }
+
+        if ($isSelectedExport && !$selectedIds) {
+            http_response_code(400);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Pilih minimal satu riwayat unduhan terlebih dahulu.';
+            exit;
+        }
+
+        if ($isSelectedExport && !$rows) {
+            http_response_code(404);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Data unduhan yang dipilih tidak ditemukan.';
+            exit;
+        }
+
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Riwayat Unduhan');
+        $headers = [
+            'Nama', 'Email', 'Instansi', 'Pekerjaan', 'Dataset',
+            'File yang Diunduh', 'Waktu Unduh', 'Jadwal Email Feedback',
+            'Keperluan Pengunduhan', 'Tujuan Penggunaan Data',
+            'Status Email Feedback', 'Waktu Email Terkirim'
+        ];
+        $sheet->fromArray($headers, null, 'A1');
+
+        $statusLabels = [
+            'pending' => 'Menunggu jadwal',
+            'processing' => 'Sedang diproses',
+            'sent' => 'Email terkirim',
+            'failed' => 'Pengiriman gagal',
+        ];
+        $rowNumber = 2;
+        foreach ($rows as $row) {
+            $files = json_decode((string)($row['files_json'] ?? '[]'), true);
+            if (!is_array($files)) $files = [];
+            $files = array_values(array_filter(array_map(function ($file) {
+                return basename((string)$file);
+            }, $files), function ($file) { return $file !== ''; }));
+
+            $values = [
+                (string)($row['recipient_name'] ?? ''),
+                (string)($row['recipient_email'] ?? ''),
+                (string)($row['instansi'] ?? ''),
+                (string)($row['pekerjaan'] ?? ''),
+                (string)($row['dataset_title'] ?? ('Dataset #' . (int)($row['dataset_id'] ?? 0))),
+                implode("\n", $files),
+                (string)($row['downloaded_at'] ?? ''),
+                (string)($row['scheduled_at'] ?? ''),
+                (string)($row['keperluan'] ?? ''),
+                (string)($row['tujuan_penggunaan'] ?? ''),
+                $statusLabels[strtolower((string)($row['status'] ?? ''))] ?? 'Tidak diketahui',
+                (string)($row['sent_at'] ?? ''),
+            ];
+            foreach ($values as $columnIndex => $value) {
+                $cellCoordinate = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($columnIndex + 1) . $rowNumber;
+                $sheet->setCellValueExplicit($cellCoordinate, $value, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+            }
+            $rowNumber++;
+        }
+
+        $sheet->getStyle('A1:L1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:L1')->getAlignment()->setWrapText(true);
+        $sheet->freezePane('A2');
+        foreach (range('A', 'L') as $column) {
+            $sheet->getColumnDimension($column)->setAutoSize(true);
+        }
+        $sheet->getColumnDimension('F')->setWidth(38);
+        $sheet->getColumnDimension('J')->setWidth(40);
+        $sheet->getStyle('F2:F' . max(2, $rowNumber - 1))->getAlignment()->setWrapText(true);
+        $sheet->getStyle('J2:J' . max(2, $rowNumber - 1))->getAlignment()->setWrapText(true);
+
+        $filename = $isSelectedExport ? 'riwayat_unduhan_terpilih.xlsx' : 'riwayat_unduhan_semua.xlsx';
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        $writer->save('php://output');
+        $spreadsheet->disconnectWorksheets();
+        exit;
+    }
+
     public function exportCatalogCsv()
     {
         $model = new Dataset($this->pdo);
