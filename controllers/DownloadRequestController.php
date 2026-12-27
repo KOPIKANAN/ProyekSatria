@@ -137,7 +137,7 @@ class DownloadRequestController
 
         $timezone = new DateTimeZone('Asia/Jakarta');
         $downloadedAt = new DateTimeImmutable('now', $timezone);
-        $scheduledAt = $downloadedAt->modify('+5 days');
+       $scheduledAt = $downloadedAt->modify('+3 days');
         $filesJson = json_encode(array_keys($files), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {
