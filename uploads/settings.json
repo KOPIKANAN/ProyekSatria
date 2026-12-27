@@ -80,6 +80,11 @@
             "label": "Total Indeks Daya Saing Daerah",
             "icon": "bi-graph-up",
             "icon_type": "bootstrap"
+        },
+        "rencana_pengadaan": {
+            "label": "Rencana Pengadaan",
+            "icon": "bi-book",
+            "icon_type": "bootstrap"
         }
     }
 }

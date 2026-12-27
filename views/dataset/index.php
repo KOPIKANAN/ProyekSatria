@@ -74,7 +74,17 @@
                 <td><?php echo htmlspecialchars($themeTitle); ?></td>
                 <td class="text-center"><?php echo count($items); ?> data</td>
                 <td class="text-center">
-                  <a class="btn btn-sm btn-outline-dark" href="index.php?route=dataset&action=years&title=<?php echo urlencode($themeTitle); ?>&category=<?php echo urlencode($categoryName); ?>&dataset_action=detail">Detail</a>
+                  <div class="d-inline-flex gap-1 align-items-center justify-content-center">
+                    <a class="btn btn-sm btn-outline-dark" href="index.php?route=dataset&action=years&title=<?php echo urlencode($themeTitle); ?>&category=<?php echo urlencode($categoryName); ?>&dataset_action=detail">Detail</a>
+                    <?php if ($themeManageable): ?>
+                      <form method="post" action="index.php?route=dataset&action=delete_theme" class="d-inline"
+                            onsubmit="return confirm(<?php echo htmlspecialchars(json_encode('Hapus seluruh dataset "' . $themeTitle . '" beserta semua tahunnya (' . count($items) . ' data)? Tindakan ini tidak dapat dibatalkan.'), ENT_QUOTES, 'UTF-8'); ?>);">
+                        <input type="hidden" name="title" value="<?php echo htmlspecialchars($themeTitle, ENT_QUOTES, 'UTF-8'); ?>">
+                        <input type="hidden" name="category" value="<?php echo htmlspecialchars($categoryName, ENT_QUOTES, 'UTF-8'); ?>">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                      </form>
+                    <?php endif; ?>
+                  </div>
                 </td>
               </tr>
             <?php endforeach; ?>

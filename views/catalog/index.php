@@ -533,21 +533,24 @@ function openCatalogModal(id, title, bidang, year) {
       var file = d.file_path || '';
       var pdf = d.pdf_path || '';
       var csvFiles = Array.isArray(d.csv_files) ? d.csv_files.slice() : [];
+      var excelFiles = Array.isArray(d.excel_files) ? d.excel_files.slice() : [];
       var pdfFiles = Array.isArray(d.pdfs) ? d.pdfs.slice() : [];
       var docFiles = Array.isArray(d.docs) ? d.docs.slice() : [];
 
       var fileExt = file ? file.split('.').pop().toLowerCase() : '';
       if (file && fileExt === 'csv' && !csvFiles.includes(file)) csvFiles.push(file);
+      if (file && (fileExt === 'xls' || fileExt === 'xlsx') && !excelFiles.includes(file)) excelFiles.push(file);
       if (file && fileExt === 'pdf' && !pdfFiles.includes(file)) pdfFiles.push(file);
       if (file && (fileExt === 'doc' || fileExt === 'docx') && !docFiles.includes(file)) docFiles.push(file);
       if (pdf && !pdfFiles.includes(pdf)) pdfFiles.push(pdf);
 
       // Hapus nilai kosong dan duplikat.
       csvFiles = [...new Set(csvFiles.filter(Boolean))];
+      excelFiles = [...new Set(excelFiles.filter(Boolean))];
       pdfFiles = [...new Set(pdfFiles.filter(Boolean))];
       docFiles = [...new Set(docFiles.filter(Boolean))];
 
-      var allFiles = csvFiles.concat(pdfFiles, docFiles);
+      var allFiles = csvFiles.concat(excelFiles, pdfFiles, docFiles);
       if (!allFiles.length) {
         dl.innerHTML = '<span class="text-muted small">Belum ada dokumen untuk dilihat.</span>';
         return;
@@ -561,6 +564,7 @@ function openCatalogModal(id, title, bidang, year) {
       window.catalogDownloadFiles = {
         datasetId: Number(id),
         csv: csvFiles,
+        excel: excelFiles,
         pdf: pdfFiles,
         doc: docFiles
       };
@@ -578,6 +582,10 @@ function openCatalogModal(id, title, bidang, year) {
       addPreviewButton('CSV', csvFiles[0]);
       addPreviewButton('PDF', pdfFiles[0]);
       addPreviewButton('DOC/DOCX', docFiles[0]);
+      if (excelFiles[0] && d.can_download) {
+        html += '<a class="btn btn-outline-primary btn-sm" target="_blank" href="index.php?route=preview&file=' +
+          encodeURIComponent(excelFiles[0]) + '"><i class="bi bi-eye me-1"></i>Lihat Excel</a>';
+      }
 
       if (d.can_download) {
         // Jalur lama tetap digunakan untuk pengguna internal yang berwenang.
@@ -587,6 +595,7 @@ function openCatalogModal(id, title, bidang, year) {
             encodeURIComponent(fileVal) + '"><i class="bi bi-download me-1"></i>Unduh ' + label + '</a>';
         }
         addInternalDownload('CSV', csvFiles[0]);
+        addInternalDownload('Excel', excelFiles[0]);
         addInternalDownload('PDF', pdfFiles[0]);
         addInternalDownload('DOCX', docFiles[0]);
       } else {
@@ -804,6 +813,7 @@ function openDownloadRequest(datasetId) {
 
   var groups = [
     {label: 'File CSV', files: data.csv},
+    {label: 'File Excel', files: data.excel || []},
     {label: 'File PDF', files: data.pdf},
     {label: 'File DOC/DOCX', files: data.doc}
   ];

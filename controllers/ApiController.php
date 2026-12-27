@@ -100,6 +100,7 @@ class ApiController
             return is_file($full);
         };
         $csvFiles = [];
+        $excelFiles = [];
         $pdfFiles = [];
         $docFiles = [];
         $stmt = $this->pdo->prepare('SELECT file_path FROM dataset_files WHERE dataset_id = ?');
@@ -109,6 +110,7 @@ class ApiController
             if ($fp === '' || !$existsInUploads($fp)) continue;
             $ext = strtolower(pathinfo($fp, PATHINFO_EXTENSION));
             if ($ext === 'csv' && !in_array($fp, $csvFiles, true)) $csvFiles[] = $fp;
+            elseif (in_array($ext, ['xls', 'xlsx'], true) && !in_array($fp, $excelFiles, true)) $excelFiles[] = $fp;
             elseif ($ext === 'pdf' && !in_array($fp, $pdfFiles, true)) $pdfFiles[] = $fp;
             elseif (in_array($ext, ['doc', 'docx'], true) && !in_array($fp, $docFiles, true)) $docFiles[] = $fp;
         }
@@ -133,6 +135,7 @@ class ApiController
         if ($mainFile !== '' && $existsInUploads($mainFile)) {
             $ext = strtolower(pathinfo($mainFile, PATHINFO_EXTENSION));
             if ($ext === 'csv' && !in_array($mainFile, $csvFiles, true)) $csvFiles[] = $mainFile;
+            elseif (in_array($ext, ['xls', 'xlsx'], true) && !in_array($mainFile, $excelFiles, true)) $excelFiles[] = $mainFile;
             elseif ($ext === 'pdf' && !in_array($mainFile, $pdfFiles, true)) $pdfFiles[] = $mainFile;
             elseif (in_array($ext, ['doc', 'docx'], true) && !in_array($mainFile, $docFiles, true)) $docFiles[] = $mainFile;
         }
@@ -162,6 +165,7 @@ class ApiController
             'metadata_path' => $d['metadata_path'] ?? '',
             'pdf_path' => $d['pdf_path'] ?? '',
             'csv_files' => $csvFiles,
+            'excel_files' => $excelFiles,
             'pdfs' => $pdfFiles,
             'docs' => $docFiles,
             'can_download' => $canDownload,
