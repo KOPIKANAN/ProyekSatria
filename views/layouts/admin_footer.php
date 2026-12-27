@@ -110,6 +110,7 @@
             form.addEventListener('submit', (e) => {
               e.preventDefault();
               const actionUrl = (form.getAttribute('action') || '');
+              const isDeleteTheme = actionUrl.includes('action=delete_theme');
               const isDelete = actionUrl.includes('action=delete');
               const isApprove = actionUrl.includes('action=approve');
               const isRevise = actionUrl.includes('action=revise');
@@ -119,7 +120,17 @@
               let icon = 'warning';
               let confirmText = 'Ya, Lanjutkan';
               let confirmColor = '#0a2540';
-              if (isDelete) {
+              if (isDeleteTheme) {
+                const dsTitle = (form.querySelector('input[name="title"]')?.value || '').trim();
+                const dsCat = (form.querySelector('input[name="category"]')?.value || '').trim();
+                title = dsTitle ? `Hapus dataset "${dsTitle}"?` : 'Hapus dataset ini?';
+                text = dsCat
+                  ? `Seluruh data tahun dan file di "${dsTitle}" (${dsCat}) akan dihapus permanen dan tidak dapat dikembalikan.`
+                  : 'Seluruh data tahun dan file dataset ini akan dihapus permanen dan tidak dapat dikembalikan.';
+                icon = 'warning';
+                confirmText = 'Ya, Hapus';
+                confirmColor = '#d33';
+              } else if (isDelete) {
                 title = 'Hapus data ini?';
                 text = 'Data yang dihapus tidak dapat dikembalikan.';
                 icon = 'warning';

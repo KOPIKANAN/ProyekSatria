@@ -118,7 +118,12 @@ class DashboardController extends BaseController
         $model = new Dataset($this->pdo);
         $search = isset($_GET['q']) ? trim($_GET['q']) : '';
         $category = isset($_GET['category']) ? trim($_GET['category']) : '';
-        $datasets = $model->all($search, $category);
+        $datasets = $model->all($search, '', '');
+        if ($category !== '') {
+            $datasets = array_values(array_filter($datasets, function ($d) use ($model, $category) {
+                return $model->resolveLingkup($d['title'] ?? '', $d['category'] ?? '', $d['owner_divisi'] ?? null) === $category;
+            }));
+        }
 
         // Buang versi archived & untuk tahun yang sama selalu ambil versi terbaru (id terbesar)
         $latestByKey = [];
