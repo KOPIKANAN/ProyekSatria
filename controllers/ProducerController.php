@@ -28,7 +28,7 @@ class ProducerController extends BaseController
 
     private function findReport($f, $tahun)
     {
-        $st = $this->pdo->prepare('SELECT * FROM datasets WHERE title = ? AND category = ? AND tahun_data = ? ORDER BY id DESC LIMIT 1');
+        $st = $this->pdo->prepare("SELECT * FROM datasets WHERE title = ? AND category = ? AND tahun_data = ? AND COALESCE(status, '') != 'template' ORDER BY id DESC LIMIT 1");
         $st->execute([$f['name'], $f['category'], $tahun]);
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -42,7 +42,7 @@ class ProducerController extends BaseController
     {
         $f = $this->folders->find(intval($_GET['folder'] ?? 0));
         if (!$f || !$this->allowed($f)) $this->back('index.php?route=input', 'Folder dataset tidak ditemukan atau tidak memiliki akses');
-        $st = $this->pdo->prepare('SELECT * FROM datasets WHERE title = ? AND category = ? ORDER BY tahun_data DESC, id DESC');
+        $st = $this->pdo->prepare("SELECT * FROM datasets WHERE title = ? AND category = ? AND COALESCE(status, '') != 'template' ORDER BY tahun_data DESC, id DESC");
         $st->execute([$f['name'], $f['category']]);
         $rows = $st->fetchAll(PDO::FETCH_ASSOC);
         $list = [];
@@ -170,7 +170,7 @@ class ProducerController extends BaseController
             $byKey[$makeKey($f['name'], $f['category'])] = $f;
         }
 
-        foreach ($this->pdo->query("SELECT * FROM datasets ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC) as $d) {
+        foreach ($this->pdo->query("SELECT * FROM datasets WHERE COALESCE(status, '') != 'template' ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC) as $d) {
             $key = $makeKey($d['title'] ?? '', $d['category'] ?? '');
             if (!isset($byKey[$key])) continue;
             $f = $byKey[$key];
