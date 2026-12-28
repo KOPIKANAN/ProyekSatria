@@ -29,17 +29,7 @@
   </div>
 </form>
 <form method="post" action="index.php?route=dataset&action=store" enctype="multipart/form-data">
-  <?php if (!empty($categoryId)): ?>
-    <input type="hidden" name="category_id" value="<?php echo intval($categoryId); ?>">
-    <?php
-    foreach (($categories ?? []) as $c) {
-      if ($c['id'] == ($categoryId ?? 0)) {
-        echo '<input type="hidden" name="category" value="' . htmlspecialchars($c['nama_kategori']) . '">';
-        break;
-      }
-    }
-    ?>
-  <?php endif; ?>
+  <input type="hidden" name="category_id" value="<?php echo intval($categoryId ?? 0); ?>">
   <div class="row g-3">
     <div class="col-12">
       <div class="card">
@@ -53,7 +43,7 @@
             </div>
             <div class="col-md-6">
               <label class="form-label">Kategori Dataset</label>
-              <input type="text" name="category" class="form-control" value="<?php echo htmlspecialchars($selectedCategoryName ?? ''); ?>" readonly>
+              <input type="text" name="category" class="form-control" value="<?php echo htmlspecialchars($selectedCategoryName ?? ''); ?>" placeholder="Pilih kategori di atas" readonly required>
             </div>
             <?php if (strtolower(trim($_SESSION['user']['role'] ?? '')) === 'super_admin'): ?>
             <div class="col-md-6">
