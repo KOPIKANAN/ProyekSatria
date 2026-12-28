@@ -47,8 +47,7 @@
         "kebijakan",
         "perangkat_lunak",
         "indeks_inovasi_daerah",
-        "total_indeks_daya_saing_daerah",
-        "anak_magang"
+        "total_indeks_daya_saing_daerah"
     ],
     "koordinator_signers": {
         "Sekretariat": [
@@ -82,7 +81,7 @@
             "icon_type": "bootstrap"
         },
         "rencana_pengadaan": {
-            "label": "Rencana Pengadaan",
+            "label": "Rencana Pengadaan ada ada",
             "icon": "bi-book",
             "icon_type": "bootstrap"
         }

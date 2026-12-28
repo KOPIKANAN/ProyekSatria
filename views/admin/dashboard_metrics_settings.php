@@ -6,7 +6,6 @@
   <div class="page-title">Kelola Data Cepat Dashboard</div>
   <div class="page-subtitle">Pilih jenis "Data Cepat" (kartu KPI) mana saja yang tampil di dashboard, termasuk jenis baru yang dibuat lewat form Tambah/Ubah Dataset. Urutan centang menentukan urutan tampil di dashboard.</div>
 </div>
-<a href="index.php?route=dashboard" class="btn btn-secondary mb-3"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
 
 <?php if (!empty($_GET['saved']) && empty($_GET['added'])): ?>
   <div class="alert alert-success"><i class="bi bi-check-circle me-1"></i>Pengaturan Data Cepat berhasil disimpan.</div>
@@ -105,8 +104,18 @@
               <input class="form-check-input" type="checkbox" role="switch" name="metric_keys[]" value="<?php echo htmlspecialchars($key); ?>" id="mk_<?php echo htmlspecialchars($key); ?>" <?php echo $isVisible ? 'checked' : ''; ?>>
               <label class="form-check-label d-flex align-items-center gap-2" for="mk_<?php echo htmlspecialchars($key); ?>">
                 <?php echo Dataset::metricIconHtml($meta); ?>
-                <?php echo htmlspecialchars($meta['label']); ?>
+                <span class="metric-label-text"><?php echo htmlspecialchars($meta['label']); ?></span>
               </label>
+            </div>
+            <div class="d-flex gap-1">
+              <button type="button" class="btn btn-sm btn-outline-primary" title="Edit Nama"
+                      onclick="openRenameMetricModal('<?php echo htmlspecialchars($key, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($meta['label'], ENT_QUOTES); ?>')">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Hapus"
+                      onclick="submitDeleteMetric('<?php echo htmlspecialchars($key, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($meta['label'], ENT_QUOTES); ?>')">
+                <i class="bi bi-trash"></i>
+              </button>
             </div>
           </li>
         <?php endforeach; ?>
@@ -143,4 +152,48 @@
     list.insertBefore(dragEl, before ? target : target.nextSibling);
   });
 })();
+</script>
+
+<!-- Form hidden untuk Hapus jenis Data Cepat -->
+<form method="post" action="index.php?route=dashboard_metrics" id="deleteMetricForm" class="d-none">
+  <input type="hidden" name="delete_metric" value="1">
+  <input type="hidden" name="metric_key" id="deleteMetricKey">
+</form>
+
+<!-- Modal Edit Nama jenis Data Cepat -->
+<div class="modal fade" id="renameMetricModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" action="index.php?route=dashboard_metrics" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Nama Data Cepat</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="rename_metric" value="1">
+        <input type="hidden" name="metric_key" id="renameMetricKey">
+        <label class="form-label" for="renameMetricLabel">Nama Baru</label>
+        <input type="text" class="form-control" name="new_label" id="renameMetricLabel" required>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan Nama</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openRenameMetricModal(key, currentLabel) {
+  document.getElementById('renameMetricKey').value = key;
+  document.getElementById('renameMetricLabel').value = currentLabel;
+  var modalEl = document.getElementById('renameMetricModal');
+  var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+  modal.show();
+}
+
+function submitDeleteMetric(key, label) {
+  if (!confirm('Hapus jenis Data Cepat "' + label + '"? Semua angka untuk jenis ini juga akan dihapus dari dashboard.')) return;
+  document.getElementById('deleteMetricKey').value = key;
+  document.getElementById('deleteMetricForm').submit();
+}
 </script>

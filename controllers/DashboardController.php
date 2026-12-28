@@ -833,12 +833,28 @@ class DashboardController extends BaseController
 
     public function saveMetricSettings()
     {
-        // Form ini dipakai bersama oleh 3 aksi berbeda di halaman yang sama
-        // (Kelola Data Cepat): simpan centang/urutan, "Tampilkan Semua", dan
-        // tambah jenis Data Cepat baru. Dibedakan lewat nama tombol submit.
         if (!empty($_POST['add_metric_type'])) {
             $this->addMetricType();
             return;
+        }
+        if (!empty($_POST['rename_metric'])) {
+            $key = trim((string)($_POST['metric_key'] ?? ''));
+            $newLabel = trim((string)($_POST['new_label'] ?? ''));
+            if ($key !== '' && $newLabel !== '') {
+                Dataset::renameMetricType($key, $newLabel);
+                header('Location: index.php?route=dashboard_metrics&saved=1');
+                exit;
+            }
+            header('Location: index.php?route=dashboard_metrics&error_msg=' . rawurlencode('Nama baru tidak boleh kosong'));
+            exit;
+        }
+        if (!empty($_POST['delete_metric'])) {
+            $key = trim((string)($_POST['metric_key'] ?? ''));
+            if ($key !== '') {
+                Dataset::deleteMetricType($key);
+                header('Location: index.php?route=dashboard_metrics&saved=1');
+                exit;
+            }
         }
         if (!empty($_POST['reset_all'])) {
             Dataset::resetDashboardMetricVisibility();
