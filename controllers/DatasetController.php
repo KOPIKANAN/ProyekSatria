@@ -726,8 +726,6 @@ class DatasetController extends BaseController
         if ($datasetId) {
             $stmt = $this->pdo->prepare("UPDATE datasets SET status = 'waiting_for_verification', jenis_data = ?, tahun_data = ?, instansi = ?, frekuensi_update = ?, tanggal_update = ?, deskripsi = ? WHERE id = ?");
             $stmt->execute([$jenisData, $tahunData ?: null, $instansi, $freq, $tglUpdate ?: null, $deskripsi, intval($datasetId)]);
-            $dm = new DatasetMetric($this->pdo);
-            $dm->saveForDataset(intval($datasetId), $metricPairs);
         }
         
         $kv = [];
@@ -1009,8 +1007,6 @@ class DatasetController extends BaseController
         }
         $stmt = $this->pdo->prepare('UPDATE datasets SET jenis_data = ?, tahun_data = ?, instansi = ?, frekuensi_update = ?, tanggal_update = ?, deskripsi = ? WHERE id = ?');
         $stmt->execute([$jenisData, $tahunData ?: null, $instansi, $freq, $tglUpdate ?: null, $deskripsi, $id]);
-        $dm = new DatasetMetric($this->pdo);
-        $dm->saveForDataset($id, $metricPairs);
         if (isset($_SESSION['user']['id'])) {
             $log = new Log($this->pdo);
             $log->create($_SESSION['user']['id'], 'dataset_update', (string)$id);

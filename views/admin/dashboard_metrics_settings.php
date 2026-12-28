@@ -107,6 +107,22 @@
                 <span class="metric-label-text"><?php echo htmlspecialchars($meta['label']); ?></span>
               </label>
             </div>
+
+            <?php
+              $rawCurrent = $metricValues[$key] ?? 0;
+              $displayCurrent = dc_val($rawCurrent);
+              if ($displayCurrent === '-') $displayCurrent = '0';
+              $inputVal = str_replace('.', '', $displayCurrent);
+            ?>
+            <div style="width: 140px;">
+              <input type="text"
+                     class="form-control form-control-sm text-end"
+                     name="metric_values[<?php echo htmlspecialchars($key); ?>]"
+                     value="<?php echo htmlspecialchars($inputVal); ?>"
+                     placeholder="Contoh: 3,91"
+                     title="Nilai angka (bisa pakai koma atau titik untuk desimal)">
+            </div>
+            
             <div class="d-flex gap-1">
               <button type="button" class="btn btn-sm btn-outline-primary" title="Edit Nama"
                       onclick="openRenameMetricModal('<?php echo htmlspecialchars($key, ENT_QUOTES); ?>', '<?php echo htmlspecialchars($meta['label'], ENT_QUOTES); ?>')">
