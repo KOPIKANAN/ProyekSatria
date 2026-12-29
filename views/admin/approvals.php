@@ -12,8 +12,8 @@ $tabs = ['waiting_for_verification' => 'Menunggu', 'waiting_for_revision' => 'Pe
 if (!isset($tabs[$filter])) $filter = 'waiting_for_verification';
 $datasets = array_values(array_filter($datasets, function ($d) use ($filter) {
     if ($filter === '') return true;
-    if (Siklus::needsRevision($d)) return $filter === 'waiting_for_revision';
-    if (Siklus::current($d) === 'sukses') return $filter === 'approved';
+    if (SiklusDataset::needsRevision($d)) return $filter === 'waiting_for_revision';
+    if (SiklusDataset::current($d) === 'disetujui') return $filter === 'approved';
     return $filter === 'waiting_for_verification';
 }));
 ?>
@@ -42,7 +42,7 @@ $datasets = array_values(array_filter($datasets, function ($d) use ($filter) {
     </thead>
     <tbody>
       <?php foreach ($datasets as $d): ?>
-        <?php $badge = Siklus::badge($d); ?>
+        <?php $badge = SiklusDataset::badge($d); ?>
         <tr>
           <td>#<?php echo intval($d['id']); ?></td>
           <td><?php echo htmlspecialchars($d['title']); ?></td>

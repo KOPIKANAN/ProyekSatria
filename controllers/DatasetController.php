@@ -368,7 +368,7 @@ class DatasetController extends BaseController
             $files[$n] = ['name' => $n, 'ext' => $ext, 'isPdf' => ($ext === 'pdf')];
         }
         $revModel = new Revision($this->pdo);
-        $perluRevisi = Siklus::needsRevision($dataset);
+        $perluRevisi = SiklusDataset::needsRevision($dataset);
         $activeRevision = null;
         if ($perluRevisi) {
             $stmt = $this->pdo->prepare('SELECT r.*, u.name AS requestor_name FROM dataset_revisions r LEFT JOIN users u ON u.id = r.requested_by WHERE r.dataset_id = ? AND r.status = ? ORDER BY r.id DESC LIMIT 1');
@@ -383,7 +383,7 @@ class DatasetController extends BaseController
             'meta' => $meta,
             'uploader' => $uploader,
             'files' => array_values($files),
-            'curKey' => Siklus::current($dataset),
+            'curKey' => SiklusDataset::current($dataset),
             'perluRevisi' => $perluRevisi,
             'pernahRevisi' => $pernahRevisi,
             'activeRevision' => $activeRevision,
@@ -394,7 +394,7 @@ class DatasetController extends BaseController
         $this->requireVerifikator();
         $id = intval($_POST['id'] ?? 0);
         $stage = (string)($_POST['stage'] ?? '');
-        $stages = Siklus::stages();
+        $stages = SiklusDataset::stages();
         $back = 'index.php?route=approvals&action=show&id=' . $id;
         $model = new Dataset($this->pdo);
         $dataset = $id > 0 ? $model->find($id) : null;
@@ -402,7 +402,7 @@ class DatasetController extends BaseController
             header('Location: index.php?route=approvals');
             exit;
         }
-        $revisi = !empty($_POST['perlu_revisi']) && $stage !== 'sukses';
+                $revisi = !empty($_POST['perlu_revisi']) && !in_array($stage, SiklusDataset::noRevisionStages(), true);
         $note = trim($_POST['note'] ?? '');
         if ($revisi && $note === '') {
             header('Location: ' . $back . '&err=' . rawurlencode('Tulis catatan revisi sebelum menyimpan.'));
@@ -410,7 +410,7 @@ class DatasetController extends BaseController
         }
         $keys = array_keys($stages);
         $idx = array_search($stage, $keys, true);
-        $changed = (Siklus::current($dataset) !== $stage) || (Siklus::needsRevision($dataset) !== $revisi) || $revisi;
+        $changed = (SiklusDataset::current($dataset) !== $stage) || (SiklusDataset::needsRevision($dataset) !== $revisi) || $revisi;
         $sets = [];
         foreach ($keys as $i => $k) {
             $col = $stages[$k]['col'];
@@ -418,18 +418,18 @@ class DatasetController extends BaseController
                 $sets[] = "$col = NULL";
             } elseif ($i === $idx && $changed) {
                 $sets[] = "$col = NOW()";
-            } elseif ($k !== 'proses_peninjauan_kembali') {
+                        } elseif (!in_array($k, ['proses_verifikasi_kembali', 'turun_status'], true)) {
                 $sets[] = "$col = COALESCE($col, NOW())";
             }
         }
-        $legacy = ($stage === 'sukses') ? 'approved' : ($revisi ? 'waiting_for_revision' : 'waiting_for_verification');
+        $legacy = ($stage === 'disetujui') ? 'approved' : ($revisi ? 'waiting_for_revision' : 'waiting_for_verification');
         $stmt = $this->pdo->prepare('UPDATE datasets SET status_siklus = ?, status = ?, updated_at = NOW(), ' . implode(', ', $sets) . ' WHERE id = ?');
         $stmt->execute([$stage, $legacy, $id]);
         $revModel = new Revision($this->pdo);
         $log = new Log($this->pdo);
         $userId = $_SESSION['user']['id'] ?? null;
         $active = $revModel->getActiveByDataset($id);
-        if ($stage === 'sukses') {
+            if ($stage === 'disetujui') {
             if ($active) $revModel->approve($active['id']);
             $log->create($userId, 'dataset_approve', "dataset:$id\nstatus:$stage");
         } elseif ($revisi) {
@@ -494,7 +494,7 @@ class DatasetController extends BaseController
             $stmt = $this->pdo->prepare("UPDATE datasets SET status = 'waiting_for_verification', updated_at = NOW() WHERE id = ?");
             $stmt->execute([$id]);
         }
-        $revModel->submit($revision['id']); $this->pdo->prepare("UPDATE datasets SET status_siklus = 'proses_peninjauan_kembali', peninjauan_kembali_at = NOW(), sukses_at = NULL WHERE id = ?")->execute([$id]);
+        $revModel->submit($revision['id']); $this->pdo->prepare("UPDATE datasets SET status_siklus = 'proses_verifikasi_kembali', verifikasi_kembali_at = NOW(), disetujui_at = NULL, turun_status_at = NULL WHERE id = ?")->execute([$id]);
         $log = new Log($this->pdo);
         $log->create($_SESSION['user']['id'], 'dataset_submit_revision', "dataset:$id");
         header('Location: index.php?route=revisions&ok=1&ok_msg=' . rawurlencode('Revisi berhasil dikirim'));
