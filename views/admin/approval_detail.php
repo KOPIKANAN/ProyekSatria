@@ -54,7 +54,6 @@ $deadlineValue = ($perluRevisi && $activeRevision && !empty($activeRevision['dea
 </div>
 
 <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
-  <a href="index.php?route=approvals" class="btn btn-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
   <span class="badge <?php echo $badge['class']; ?> ms-auto fs-6"><?php echo $e($badge['label']); ?></span>
 </div>
 
