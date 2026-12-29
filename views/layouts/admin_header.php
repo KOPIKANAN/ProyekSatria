@@ -177,9 +177,15 @@ function linkActive($route, $actions = [])
       <div class="topbar glass d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
         <div class="d-flex align-items-center gap-2">
           <button class="btn btn-outline-light d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
-          <button class="btn btn-outline-light" onclick="history.back()" title="Kembali ke halaman sebelumnya">
-            <i class="bi bi-arrow-left"></i>
-          </button>
+        <?php if (!empty($topbarBackUrl)): ?>
+  <a class="btn btn-outline-light" href="<?php echo htmlspecialchars($topbarBackUrl); ?>" title="Kembali ke daftar" aria-label="Kembali ke daftar">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+<?php else: ?>
+  <button class="btn btn-outline-light" onclick="history.back()" title="Kembali ke halaman sebelumnya">
+    <i class="bi bi-arrow-left"></i>
+  </button>
+<?php endif; ?> 
         </div>
         <div class="d-flex align-items-center gap-2">
           <div class="dropdown">

@@ -379,6 +379,7 @@ class DatasetController extends BaseController
         $stmt->execute([$id]);
         $pernahRevisi = intval($stmt->fetchColumn()) > 0;
         return $this->render('admin/approval_detail', [
+            'topbarBackUrl' => 'index.php?route=approvals',
             'dataset' => $dataset,
             'meta' => $meta,
             'uploader' => $uploader,
