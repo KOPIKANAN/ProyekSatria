@@ -150,7 +150,7 @@ class Plan
     public function save($title, $category, $jenis, $tahun, $answers, $userId)
     {
         $st = $this->pdo->prepare("INSERT INTO dataset_plans (dataset_title, category, jenis, tahun, answers, user_id, diunggah_at) VALUES (?, ?, ?, ?, ?, ?, NOW())
-            ON DUPLICATE KEY UPDATE jenis = VALUES(jenis), answers = VALUES(answers), user_id = VALUES(user_id), sukses_at = IF(status_siklus = 'sukses' OR status = 'waiting_for_revision', NULL, sukses_at), peninjauan_kembali_at = IF(status_siklus = 'sukses' OR status = 'waiting_for_revision', NOW(), peninjauan_kembali_at), pernah_revisi = IF(status_siklus = 'sukses' OR status = 'waiting_for_revision', 1, pernah_revisi), status_siklus = IF(status_siklus = 'sukses' OR status = 'waiting_for_revision', 'proses_peninjauan_kembali', status_siklus), status = 'waiting_for_verification', revision_note = NULL");
+            ON DUPLICATE KEY UPDATE jenis = VALUES(jenis), answers = VALUES(answers), user_id = VALUES(user_id), disetujui_at = IF(status_siklus IN ('disetujui','turun_status') OR status = 'waiting_for_revision', NULL, disetujui_at), turun_status_at = IF(status_siklus IN ('disetujui','turun_status') OR status = 'waiting_for_revision', NULL, turun_status_at), verifikasi_kembali_at = IF(status_siklus IN ('disetujui','turun_status') OR status = 'waiting_for_revision', NOW(), verifikasi_kembali_at), pernah_revisi = IF(status_siklus IN ('disetujui','turun_status') OR status = 'waiting_for_revision', 1, pernah_revisi), status_siklus = IF(status_siklus IN ('disetujui','turun_status') OR status = 'waiting_for_revision', 'proses_verifikasi_kembali', status_siklus), status = 'waiting_for_verification', revision_note = NULL");
         return $st->execute([$title, $category, $jenis, $tahun, json_encode($answers, JSON_UNESCAPED_UNICODE), $userId]);
     }
 
@@ -182,12 +182,12 @@ class Plan
     public function updateSiklus($id, $stage, $revisi, $note)
     {
         $p = $this->findById($id);
-        $stages = Siklus::stages();
+        $stages = SiklusDataset::stages();
         if (!$p || !isset($stages[$stage])) return false;
-        $revisi = $revisi && $stage !== 'sukses';
+        $revisi = $revisi && !in_array($stage, SiklusDataset::noRevisionStages(), true);
         $keys = array_keys($stages);
         $idx = array_search($stage, $keys, true);
-        $changed = (Siklus::current($p) !== $stage) || (Siklus::needsRevision($p) !== $revisi) || $revisi;
+        $changed = (SiklusDataset::current($p) !== $stage) || (SiklusDataset::needsRevision($p) !== $revisi) || $revisi;
         $sets = [];
         foreach ($keys as $i => $k) {
             $col = $stages[$k]['col'];
@@ -197,12 +197,12 @@ class Plan
                 $sets[] = "$col = NOW()";
             } elseif ($k === 'diunggah') {
                 $sets[] = "$col = COALESCE($col, created_at)";
-            } elseif ($k !== 'proses_peninjauan_kembali') {
+            } elseif (!in_array($k, ['proses_verifikasi_kembali', 'turun_status'], true)) {
                 $sets[] = "$col = COALESCE($col, NOW())";
             }
         }
         if ($revisi) $sets[] = 'pernah_revisi = 1';
-        $legacy = ($stage === 'sukses') ? 'approved' : ($revisi ? 'waiting_for_revision' : 'waiting_for_verification');
+        $legacy = ($stage === 'disetujui') ? 'approved' : ($revisi ? 'waiting_for_revision' : 'waiting_for_verification');
         $sql = 'UPDATE dataset_plans SET status_siklus = ?, status = ?, revision_note = ?, ' . implode(', ', $sets) . ' WHERE id = ?';
         return $this->pdo->prepare($sql)->execute([$stage, $legacy, $revisi ? $note : null, $id]);
     }

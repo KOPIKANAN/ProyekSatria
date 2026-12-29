@@ -14,7 +14,7 @@
     <thead><tr><th>Dataset</th><th>Lingkup</th><th>Tahun</th><th>Pengirim</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead>
     <tbody>
       <?php foreach ($plans as $p): ?>
-        <?php $badge = Siklus::badge($p); ?>
+        <?php $badge = SiklusDataset::badge($p); ?>
         <tr>
           <td><?php echo $h($p['dataset_title']); ?></td><td><?php echo $h($p['category']); ?></td><td><?php echo (int)$p['tahun']; ?></td>
           <td><?php echo $h($p['user_name'] ?? '-'); ?></td>

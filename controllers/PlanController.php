@@ -74,7 +74,7 @@ class PlanController extends BaseController
         if (!$p) $this->back('index.php?route=dataset', 'Perencanaan tidak ditemukan', 'error_msg');
         if ($this->role() === 'verifikator') {
             return $this->render('admin/plan_detail', ['p' => $p, 'answers' => json_decode($p['answers'], true) ?: [],
-                'curKey' => Siklus::current($p), 'perluRevisi' => Siklus::needsRevision($p), 'pernahRevisi' => !empty($p['pernah_revisi'])]);
+                'curKey' => SiklusDataset::current($p), 'perluRevisi' => SiklusDataset::needsRevision($p), 'pernahRevisi' => !empty($p['pernah_revisi'])]);
         }
         return $this->render('dataset/plan_show', ['p' => $p, 'answers' => json_decode($p['answers'], true) ?: [],
             'canVerify' => ($this->role() === 'verifikator')]);
@@ -85,11 +85,11 @@ class PlanController extends BaseController
         if ($this->role() !== 'verifikator') $this->back('index.php?route=dataset', 'Tidak punya akses', 'error_msg');
         $id = intval($_POST['id'] ?? 0);
         $stage = (string)($_POST['stage'] ?? '');
-        $revisi = !empty($_POST['perlu_revisi']);
+        $revisi = !empty($_POST['perlu_revisi']) && !in_array($stage, SiklusDataset::noRevisionStages(), true);
         $note = trim($_POST['note'] ?? '');
         $url = 'index.php?route=plan&action=show&id=' . $id;
-        if (!$this->plan->findById($id) || !isset(Siklus::stages()[$stage])) $this->back('index.php?route=plan&action=list', 'Perencanaan tidak ditemukan', 'error_msg');
-        if ($revisi && $stage !== 'sukses' && $note === '') $this->back($url, 'Tulis catatan revisi sebelum menyimpan.', 'err');
+        if (!$this->plan->findById($id) || !isset(SiklusDataset::stages()[$stage])) $this->back('index.php?route=plan&action=list', 'Perencanaan tidak ditemukan', 'error_msg');
+        if ($revisi && $note === '') $this->back($url, 'Tulis catatan revisi sebelum menyimpan.', 'err');
         $this->plan->updateSiklus($id, $stage, $revisi, $note);
         $this->back($url, '1', 'ok');
     }

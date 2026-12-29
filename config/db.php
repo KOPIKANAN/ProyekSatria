@@ -256,25 +256,39 @@ try {
             $pdo->exec("ALTER TABLE datasets MODIFY status_siklus $siklusEnum");
         }
 
-                // Siklus status Verifikasi Perencanaan (meniru siklus Verifikasi Dataset).
+        // Siklus status Verifikasi Perencanaan (sama dengan siklus Verifikasi Dataset).
         try {
             $tblPlan = $pdo->prepare("SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'dataset_plans'");
             $tblPlan->execute([DB_NAME]);
             if (intval($tblPlan->fetchColumn()) > 0) {
-                $colPlan = $pdo->prepare("SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'dataset_plans' AND COLUMN_NAME = 'status_siklus'");
+                $planEnum = "ENUM('diunggah','proses_verifikasi','proses_verifikasi_kembali','disetujui','turun_status') NOT NULL DEFAULT 'diunggah'";
+                $colPlan = $pdo->prepare("SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'dataset_plans' AND COLUMN_NAME = 'status_siklus'");
                 $colPlan->execute([DB_NAME]);
-                if (intval($colPlan->fetchColumn()) === 0) {
+                $planColType = $colPlan->fetchColumn();
+                if ($planColType === false) {
                     $pdo->exec("ALTER TABLE dataset_plans
-                        ADD COLUMN status_siklus ENUM('diunggah','proses_peninjauan','proses_verifikasi','proses_peninjauan_kembali','sukses') NOT NULL DEFAULT 'diunggah',
+                        ADD COLUMN status_siklus $planEnum,
                         ADD COLUMN diunggah_at DATETIME NULL,
-                        ADD COLUMN peninjauan_at DATETIME NULL,
                         ADD COLUMN verifikasi_at DATETIME NULL,
-                        ADD COLUMN peninjauan_kembali_at DATETIME NULL,
-                        ADD COLUMN sukses_at DATETIME NULL,
+                        ADD COLUMN verifikasi_kembali_at DATETIME NULL,
+                        ADD COLUMN disetujui_at DATETIME NULL,
+                        ADD COLUMN turun_status_at DATETIME NULL,
                         ADD COLUMN pernah_revisi TINYINT(1) NOT NULL DEFAULT 0");
                     $pdo->exec("UPDATE dataset_plans SET diunggah_at = created_at");
-                    $pdo->exec("UPDATE dataset_plans SET status_siklus = 'sukses', sukses_at = COALESCE(updated_at, created_at) WHERE status = 'approved'");
+                    $pdo->exec("UPDATE dataset_plans SET status_siklus = 'disetujui', disetujui_at = COALESCE(updated_at, created_at) WHERE status = 'approved'");
                     $pdo->exec("UPDATE dataset_plans SET status_siklus = 'proses_verifikasi', pernah_revisi = 1 WHERE status = 'waiting_for_revision'");
+                } elseif (strpos($planColType, 'turun_status') === false) {
+                    $pdo->exec("ALTER TABLE dataset_plans MODIFY status_siklus VARCHAR(40) NOT NULL DEFAULT 'diunggah'");
+                    $pdo->exec("UPDATE dataset_plans SET verifikasi_at = COALESCE(verifikasi_at, peninjauan_at) WHERE status_siklus = 'proses_peninjauan'");
+                    $pdo->exec("UPDATE dataset_plans SET status_siklus = 'proses_verifikasi' WHERE status_siklus = 'proses_peninjauan'");
+                    $pdo->exec("UPDATE dataset_plans SET status_siklus = 'proses_verifikasi_kembali' WHERE status_siklus = 'proses_peninjauan_kembali'");
+                    $pdo->exec("UPDATE dataset_plans SET status_siklus = 'disetujui' WHERE status_siklus = 'sukses'");
+                    $pdo->exec("ALTER TABLE dataset_plans
+                        CHANGE peninjauan_kembali_at verifikasi_kembali_at DATETIME NULL,
+                        CHANGE sukses_at disetujui_at DATETIME NULL,
+                        DROP COLUMN peninjauan_at,
+                        ADD COLUMN turun_status_at DATETIME NULL");
+                    $pdo->exec("ALTER TABLE dataset_plans MODIFY status_siklus $planEnum");
                 }
             }
         } catch (PDOException $ePlanSiklus) {

@@ -1,12 +1,14 @@
 <?php
 $e = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
-$stages = Siklus::stages();
+$stages = SiklusDataset::stages();
 $keys = array_keys($stages);
 $curIdx = array_search($curKey, $keys, true);
 $visible = array_values(array_filter($keys, function ($k) use ($curKey, $pernahRevisi) {
-    return $k !== 'proses_peninjauan_kembali' || $pernahRevisi || $curKey === 'proses_peninjauan_kembali';
+    if ($k === 'proses_verifikasi_kembali') return $pernahRevisi || $curKey === $k;
+    if ($k === 'turun_status') return $curKey === $k;
+    return true;
 }));
-$badge = Siklus::badge($p);
+$badge = SiklusDataset::badge($p);
 $noteValue = $perluRevisi ? (string)($p['revision_note'] ?? '') : '';
 ?>
 <style>
@@ -16,6 +18,7 @@ $noteValue = $perluRevisi ? (string)($p['revision_note'] ?? '') : '';
   .sk-dot.done { background: #dcfce7; color: #166534; }
   .sk-dot.warn { background: #fef3c7; color: #92400e; }
   .sk-dot.act { background: #dbeafe; color: #1e40af; }
+  .sk-dot.down { background: #fee2e2; color: #991b1b; }
   .sk-dot.pend { border: 1.5px dashed #94a3b8; color: #64748b; }
   .sk-line { width: 2px; flex: 1; min-height: 22px; background: #cbd5e1; }
   .sk-line.done { background: #86efac; }
@@ -25,6 +28,7 @@ $noteValue = $perluRevisi ? (string)($p['revision_note'] ?? '') : '';
   .sk-tag.warn { background: #fef3c7; color: #92400e; }
   .sk-tag.act { background: #dbeafe; color: #1e40af; }
   .sk-tag.done { background: #dcfce7; color: #166534; }
+  .sk-tag.down { background: #fee2e2; color: #991b1b; }
   .sk-note { background: #fffbeb; border: 1px solid #fcd34d; border-radius: .5rem; padding: .75rem .9rem; margin-top: .6rem; }
 </style>
 
@@ -34,7 +38,7 @@ $noteValue = $perluRevisi ? (string)($p['revision_note'] ?? '') : '';
     <span class="breadcrumb-item active">Detail</span>
   </nav>
   <div class="page-title">Perencanaan <?php echo (int)$p['tahun']; ?> &ndash; <?php echo $e($p['dataset_title'] ?? ''); ?> <small class="text-muted fs-6">#<?php echo intval($p['id']); ?></small></div>
-  <div class="page-subtitle"><?php echo $e($p['category'] ?? ''); ?> &middot; <?php echo $e($p['jenis'] ?? ''); ?> &middot; Dikirim oleh <?php echo $e($p['user_name'] ?? '-'); ?> &middot; <?php echo $e(Siklus::formatTime($p['created_at'] ?? '')); ?></div>
+  <div class="page-subtitle"><?php echo $e($p['category'] ?? ''); ?> &middot; <?php echo $e($p['jenis'] ?? ''); ?> &middot; Dikirim oleh <?php echo $e($p['user_name'] ?? '-'); ?> &middot; <?php echo $e(SiklusDataset::formatTime($p['created_at'] ?? '')); ?></div>
 </div>
 
 <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
@@ -78,19 +82,23 @@ $noteValue = $perluRevisi ? (string)($p['revision_note'] ?? '') : '';
           $i = array_search($k, $keys, true);
           if ($k === 'diunggah' || $i < $curIdx) $state = 'done';
           elseif ($i > $curIdx) $state = 'pend';
-          else $state = ($k === 'sukses') ? 'done' : ($perluRevisi ? 'warn' : 'act');
+          elseif ($k === 'disetujui') $state = 'done';
+          elseif ($k === 'turun_status') $state = 'down';
+          else $state = $perluRevisi ? 'warn' : 'act';
           $last = ($pos === count($visible) - 1);
-          $time = ($state === 'pend') ? '' : Siklus::formatTime(($p[$stages[$k]['col']] ?? '') ?: ($k === 'diunggah' ? ($p['created_at'] ?? '') : ''));
+          $time = ($state === 'pend') ? '' : SiklusDataset::formatTime(($p[$stages[$k]['col']] ?? '') ?: ($k === 'diunggah' ? ($p['created_at'] ?? '') : ''));
           $tagText = '';
           if ($state === 'warn') $tagText = 'Perlu revisi';
           elseif ($state === 'act') $tagText = 'Sedang berjalan';
-          elseif ($k === 'sukses' && $state === 'done') $tagText = 'Selesai';
+          elseif ($k === 'disetujui' && $state === 'done') $tagText = 'Selesai';
+          elseif ($state === 'down') $tagText = 'Diturunkan';
           ?>
           <div class="sk-item">
             <div class="sk-rail">
               <div class="sk-dot <?php echo $state; ?>">
                 <?php if ($state === 'done'): ?><i class="bi bi-check-lg" aria-hidden="true"></i>
                 <?php elseif ($state === 'warn'): ?><i class="bi bi-exclamation-lg" aria-hidden="true"></i>
+                <?php elseif ($state === 'down'): ?><i class="bi bi-arrow-down" aria-hidden="true"></i>
                 <?php else: echo $pos + 1; endif; ?>
               </div>
               <?php if (!$last): ?><div class="sk-line <?php echo $state === 'done' ? 'done' : ''; ?>"></div><?php endif; ?>
@@ -160,16 +168,16 @@ document.addEventListener('DOMContentLoaded', function () {
   var noteErr = document.getElementById('noteErr');
 
   function sync() {
-    var sukses = stage.value === 'sukses';
-    revWrap.hidden = sukses;
-    noteWrap.hidden = sukses || !rev.checked;
+    var tanpaRevisi = ['disetujui', 'turun_status'].indexOf(stage.value) !== -1;
+    revWrap.hidden = tanpaRevisi;
+    noteWrap.hidden = tanpaRevisi || !rev.checked;
     noteErr.hidden = true;
   }
   stage.addEventListener('change', sync);
   rev.addEventListener('change', sync);
   note.addEventListener('input', function () { noteErr.hidden = true; });
   document.getElementById('statusForm').addEventListener('submit', function (ev) {
-    if (stage.value !== 'sukses' && rev.checked && note.value.trim() === '') {
+    if (['disetujui', 'turun_status'].indexOf(stage.value) === -1 && rev.checked && note.value.trim() === '') {
       ev.preventDefault();
       noteErr.hidden = false;
       note.focus();
