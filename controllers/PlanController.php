@@ -73,7 +73,7 @@ class PlanController extends BaseController
         $p = $this->plan->findById(intval($_GET['id'] ?? 0));
         if (!$p) $this->back('index.php?route=dataset', 'Perencanaan tidak ditemukan', 'error_msg');
         if ($this->role() === 'verifikator') {
-        return $this->render('admin/plan_detail', ['topbarBackUrl' => 'index.php?route=plan&action=list', 'p' => $p, 'answers' => json_decode($p['answers'], true) ?: [],
+        return $this->render('admin/plan_detail', ['topbarBackUrl' => 'index.php?route=plan&action=list', 'p' => $p, 'spec' => $this->plan->spec($p['jenis'] ?? '', $p['dataset_title'] ?? ''), 'answers' => json_decode($p['answers'], true) ?: [],
                 'curKey' => SiklusDataset::current($p), 'perluRevisi' => SiklusDataset::needsRevision($p), 'pernahRevisi' => !empty($p['pernah_revisi'])]);
         }
         return $this->render('dataset/plan_show', ['p' => $p, 'answers' => json_decode($p['answers'], true) ?: [],
