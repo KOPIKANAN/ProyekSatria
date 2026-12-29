@@ -21,11 +21,25 @@ $st = [
   .mine-tabs .tab-btn.active{color:#fff}
 
   .mine-filter .form-select{min-width:180px;padding-right:2.5rem;border-radius:10px}
+  .yr-dd{position:relative}
+  .yr-btn{min-width:180px;border-radius:10px;background:#fff;border:1px solid #ced4da;padding:.375rem .75rem;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;font-size:1rem;color:#212529;cursor:pointer}
+  .yr-btn:hover,.yr-btn:focus{border-color:#10253f;outline:0;box-shadow:0 0 0 .2rem rgba(16,37,63,.12)}
+  .yr-btn .yr-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+  .yr-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:210px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 25px rgba(15,23,42,.12);padding:8px;z-index:1050}
+  .yr-menu.show{display:block}
+  .yr-list{max-height:240px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}
+  .yr-item{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;font-size:.875rem;cursor:pointer;margin:0;user-select:none}
+  .yr-item:hover{background:#f1f5f9}
+  .yr-item input{cursor:pointer;accent-color:#10253f}
+  .yr-actions{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #e2e8f0;padding-top:8px}
   .mine-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow-x:auto}
 
   /* Kunci lebar & spasi kolom agar seragam di semua tab */
   .mine-table{margin:0;width:100%;min-width:860px;table-layout:fixed;border-collapse:collapse}
   .mine-table th{font-size:.72rem;letter-spacing:.04em;color:#64748b;background:#f8fafc;padding:12px 16px;white-space:nowrap;border-bottom:1px solid #e2e8f0;vertical-align:middle}
+  .th-sort-btn{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;padding:0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;text-transform:inherit}
+  .th-sort-btn:hover{color:#10253f}
+  .th-sort-btn i{font-size:.82rem;color:#10253f}
   .mine-table td{padding:14px 16px;vertical-align:middle;border-bottom:1px solid #f1f5f9;overflow:hidden}
   .mine-table tr:last-child td{border-bottom:0}
   .mine-table tbody tr:hover{background:#f8fafc}
@@ -66,12 +80,35 @@ $st = [
 </div>
 
 <div class="mine-filter d-flex flex-wrap gap-2 mb-3">
-  <select id="m-tahun" class="form-select w-auto"><option value="">Semua Tahun</option><?php for ($t = 2020; $t <= 2030; $t++): ?><option value="<?php echo $t; ?>"><?php echo $t; ?></option><?php endfor; ?></select>
+  <div class="yr-dd" id="m-tahun-wrap">
+    <button type="button" class="yr-btn" id="m-tahun-btn" aria-expanded="false">
+      <span class="yr-label" id="m-tahun-label">Semua Tahun</span>
+      <i class="bi bi-chevron-down small text-muted"></i>
+    </button>
+    <div class="yr-menu" id="m-tahun-menu">
+      <div class="yr-list">
+        <?php for ($t = 2020; $t <= 2030; $t++): ?>
+          <label class="yr-item">
+            <input type="checkbox" class="m-tahun-cb" value="<?php echo $t; ?>">
+            <span><?php echo $t; ?></span>
+          </label>
+        <?php endfor; ?>
+      </div>
+      <div class="yr-actions">
+        <button type="button" class="btn btn-sm btn-outline-secondary px-2 text-nowrap" id="m-tahun-reset">Semua Tahun</button>
+        <button type="button" class="btn btn-sm btn-navy py-1 px-3 text-nowrap" id="m-tahun-close">Tutup</button>
+      </div>
+    </div>
+  </div>
   <select id="m-jenis" class="form-select w-auto"><option value="">Semua Jenis Data</option><?php foreach ($jenisList as $j): ?><option><?php echo $h($j); ?></option><?php endforeach; ?></select>
-  <select id="m-sort" class="form-select w-auto">
-    <option value="newest">Terbaru</option>
-    <option value="oldest">Terlama</option>
+  <select id="m-status" class="form-select w-auto">
+    <option value="">Semua Status</option>
+    <option value="st-wait">Menunggu Verifikator</option>
+    <option value="st-rev">Perlu Revisi</option>
+    <option value="st-ok">Terverifikasi</option>
+    <option value="st-old">Diarsipkan</option>
   </select>
+  
 </div>
 
 <div class="mine-card">
@@ -88,9 +125,19 @@ $st = [
       <tr>
         <th class="text-start">FOLDER &amp; JUDUL FILE</th>
         <th class="text-center">KEGIATAN</th>
-        <th class="text-center">TAHUN</th>
+        <th class="text-center">
+          <button type="button" id="m-sort-btn" class="th-sort-btn" title="Urutan: Terbaru (klik untuk Terlama)">
+            <span>TAHUN</span>
+            <i id="m-sort-icon" class="bi bi-arrow-down"></i>
+          </button>
+        </th>
         <th class="text-center">ISI</th>
-        <th class="text-center">STATUS</th>
+        <th class="text-center">
+          <button type="button" id="m-status-sort-btn" class="th-sort-btn" title="Urutkan berdasarkan status">
+            <span>STATUS</span>
+            <i id="m-status-sort-icon" class="bi bi-arrow-down-up text-muted"></i>
+          </button>
+        </th>
         <th class="text-end">AKSI</th>
       </tr>
     </thead>
@@ -101,7 +148,7 @@ $st = [
       $rawDate = $it['created_at'] ?? $it['updated_at'] ?? $it['tanggal'] ?? $it['uploaded_at'] ?? '';
       $ts = $rawDate ? (int)strtotime((string)$rawDate) : 0;
     ?>
-      <tr class="mrow" data-idx="<?php echo $idx; ?>" data-kind="<?php echo $h($it['kind']); ?>" data-tahun="<?php echo $it['tahun']; ?>" data-jenis="<?php echo $h($it['f']['jenis']); ?>" data-ts="<?php echo $ts; ?>">
+      <tr class="mrow" data-idx="<?php echo $idx; ?>" data-kind="<?php echo $h($it['kind']); ?>" data-tahun="<?php echo $it['tahun']; ?>" data-jenis="<?php echo $h($it['f']['jenis']); ?>" data-status="<?php echo $h($s[1]); ?>" data-ts="<?php echo $ts; ?>">
         <td class="text-start">
           <div class="m-folder"><?php echo $h($it['f']['jenis'] . ' • ' . $it['f']['name']); ?></div>
           <div class="m-title" title="<?php echo $h($it['title']); ?>"><?php echo $h($it['title']); ?></div>
@@ -170,14 +217,46 @@ const playSlide = (dir) => {
   tbodyEl.classList.add(dir === 'left' ? 'slide-left' : 'slide-right');
 };
 
+let activeSort = 'newest';
+let activeSortField = 'tahun';
+let activeStatusSort = 'asc';
+const sortBtn = document.getElementById('m-sort-btn');
+const sortIcon = document.getElementById('m-sort-icon');
+const statusSortBtn = document.getElementById('m-status-sort-btn');
+const statusSortIcon = document.getElementById('m-status-sort-icon');
+const statusOrder = { 'st-ok': 1, 'st-wait': 2, 'st-rev': 3, 'st-old': 4 };
+
+const yrWrap = document.getElementById('m-tahun-wrap');
+const yrBtn = document.getElementById('m-tahun-btn');
+const yrMenu = document.getElementById('m-tahun-menu');
+const yrLabel = document.getElementById('m-tahun-label');
+const getSelectedYears = () => Array.from(document.querySelectorAll('.m-tahun-cb:checked')).map(cb => cb.value);
+
+const updateYearLabel = (years) => {
+  if (!yrLabel) return;
+  if (!years.length) yrLabel.textContent = 'Semua Tahun';
+  else if (years.length <= 2) yrLabel.textContent = years.join(', ');
+  else yrLabel.textContent = years.length + ' Tahun dipilih';
+};
+
 const mf = () => {
-  const t = document.getElementById('m-tahun').value;
+  const selectedYears = getSelectedYears();
+  updateYearLabel(selectedYears);
   const j = document.getElementById('m-jenis').value;
-  const s = document.getElementById('m-sort').value;
+  const stVal = document.getElementById('m-status').value;
+  const s = activeSort;
   const rows = Array.from(tbodyEl.querySelectorAll('.mrow'));
   const emptyRow = document.getElementById('m-empty-filter');
 
   rows.sort((a, b) => {
+    if (activeSortField === 'status') {
+      const oA = statusOrder[a.dataset.status] || 99;
+      const oB = statusOrder[b.dataset.status] || 99;
+      if (oA !== oB) return activeStatusSort === 'asc' ? oA - oB : oB - oA;
+    }
+    const thA = parseInt(a.dataset.tahun, 10) || 0;
+    const thB = parseInt(b.dataset.tahun, 10) || 0;
+    if (thA !== thB) return s === 'newest' ? thB - thA : thA - thB;
     const tsA = parseInt(a.dataset.ts, 10) || 0;
     const tsB = parseInt(b.dataset.ts, 10) || 0;
     if (tsA !== tsB) return s === 'newest' ? tsB - tsA : tsA - tsB;
@@ -189,9 +268,10 @@ const mf = () => {
   let visible = 0;
   rows.forEach(r => {
     const okK = !activeKind || r.dataset.kind === activeKind;
-    const okT = !t || r.dataset.tahun === t;
+    const okT = !selectedYears.length || selectedYears.includes(r.dataset.tahun);
     const okJ = !j || r.dataset.jenis === j;
-    const show = okK && okT && okJ;
+    const okS = !stVal || r.dataset.status === stVal;
+    const show = okK && okT && okJ && okS;
     r.style.display = show ? '' : 'none';
     if (show) visible++;
     tbodyEl.appendChild(r);
@@ -220,9 +300,71 @@ tabBtns.forEach(btn => {
   });
 });
 
-document.getElementById('m-tahun').onchange = mf;
+if (yrBtn && yrMenu) {
+  yrBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = yrMenu.classList.toggle('show');
+    yrBtn.setAttribute('aria-expanded', String(open));
+  });
+  yrMenu.addEventListener('click', (e) => e.stopPropagation());
+  document.addEventListener('click', (e) => {
+    if (yrWrap && !yrWrap.contains(e.target)) {
+      yrMenu.classList.remove('show');
+      yrBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+document.querySelectorAll('.m-tahun-cb').forEach(cb => cb.addEventListener('change', mf));
+const yrReset = document.getElementById('m-tahun-reset');
+if (yrReset) {
+  yrReset.addEventListener('click', () => {
+    document.querySelectorAll('.m-tahun-cb').forEach(cb => { cb.checked = false; });
+    mf();
+  });
+}
+const yrClose = document.getElementById('m-tahun-close');
+if (yrClose && yrMenu && yrBtn) {
+  yrClose.addEventListener('click', () => {
+    yrMenu.classList.remove('show');
+    yrBtn.setAttribute('aria-expanded', 'false');
+  });
+}
 document.getElementById('m-jenis').onchange = mf;
-document.getElementById('m-sort').onchange = mf;
+document.getElementById('m-status').onchange = mf;
+if (sortBtn) {
+  sortBtn.addEventListener('click', () => {
+    activeSortField = 'tahun';
+    activeSort = activeSort === 'newest' ? 'oldest' : 'newest';
+    if (sortIcon) {
+      sortIcon.className = activeSort === 'newest' ? 'bi bi-arrow-down' : 'bi bi-arrow-up';
+    }
+    if (statusSortIcon) {
+      statusSortIcon.className = 'bi bi-arrow-down-up text-muted';
+    }
+    sortBtn.title = activeSort === 'newest' ? 'Urutan: Terbaru (klik untuk Terlama)' : 'Urutan: Terlama (klik untuk Terbaru)';
+    mf();
+  });
+}
+if (statusSortBtn) {
+  statusSortBtn.addEventListener('click', () => {
+    if (activeSortField === 'status') {
+      activeStatusSort = activeStatusSort === 'asc' ? 'desc' : 'asc';
+    } else {
+      activeSortField = 'status';
+      activeStatusSort = 'asc';
+    }
+    if (statusSortIcon) {
+      statusSortIcon.className = activeStatusSort === 'asc' ? 'bi bi-arrow-down' : 'bi bi-arrow-up';
+    }
+    if (sortIcon) {
+      sortIcon.className = 'bi bi-arrow-down-up text-muted';
+    }
+    statusSortBtn.title = activeStatusSort === 'asc'
+      ? 'Urutan: Terverifikasi → Menunggu → Revisi → Diarsipkan'
+      : 'Urutan: Diarsipkan → Revisi → Menunggu → Terverifikasi';
+    mf();
+  });
+}
 
 window.addEventListener('resize', () => moveSlider(document.querySelector('.mine-tabs .tab-btn.active')));
 requestAnimationFrame(() => moveSlider(document.querySelector('.mine-tabs .tab-btn.active')));
