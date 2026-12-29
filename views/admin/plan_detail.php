@@ -30,6 +30,8 @@ $noteValue = $perluRevisi ? (string)($p['revision_note'] ?? '') : '';
   .sk-tag.done { background: #dcfce7; color: #166534; }
   .sk-tag.down { background: #fee2e2; color: #991b1b; }
   .sk-note { background: #fffbeb; border: 1px solid #fcd34d; border-radius: .5rem; padding: .75rem .9rem; margin-top: .6rem; }
+  .card > .table th,
+  .card > .table td { padding-left: 1.15rem; padding-right: 1.15rem; }
 </style>
 
 <div class="page-header mb-3">
