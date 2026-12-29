@@ -66,6 +66,9 @@ $noteValue = $perluRevisi ? (string)($p['revision_note'] ?? '') : '';
     <style>
       .pd-head i { display: inline-block; transition: transform .15s; }
       .pd-head.collapsed i { transform: rotate(-90deg); }
+      .pd-table { table-layout: fixed; width: 100%; }
+      .pd-table th, .pd-table td { overflow-wrap: anywhere; word-break: break-word; }
+      .pd-table th, .pd-table td { padding-top: .55rem !important; padding-bottom: .55rem !important; line-height: 1.45; vertical-align: middle; }
     </style>
     <?php
     $secList = [];
@@ -110,11 +113,11 @@ $noteValue = $perluRevisi ? (string)($p['revision_note'] ?? '') : '';
           </button>
         </div>
         <div id="<?php echo $cid; ?>" class="collapse pd-collapse<?php echo $open ? ' show' : ''; ?>">
-          <table class="table table-sm table-striped mb-0">
-            <thead class="table-light"><tr><th scope="col" class="small w-50">Isian</th><th scope="col" class="small">Jawaban</th></tr></thead>
+          <table class="table table-sm table-striped mb-0 pd-table">
+            <thead class="table-light"><tr><th scope="col" class="small w-50 ps-3">Isian</th><th scope="col" class="small ps-3 pe-3">Jawaban</th></tr></thead>
             <tbody>
               <?php foreach ($sx[1] as $rx): ?>
-                <tr><th scope="row" class="small fw-normal"><?php echo $e($rx[0]); ?></th><td class="small"><?php echo nl2br($e($rx[1])); ?></td></tr>
+                <tr><th scope="row" class="small fw-normal ps-3"><?php echo $e($rx[0]); ?></th><td class="small ps-3 pe-3"><?php echo nl2br($e($rx[1])); ?></td></tr>
               <?php endforeach; ?>
             </tbody>
           </table>
