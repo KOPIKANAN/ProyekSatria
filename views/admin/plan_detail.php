@@ -63,17 +63,79 @@ $noteValue = $perluRevisi ? (string)($p['revision_note'] ?? '') : '';
 <div class="row g-3">
   <div class="col-lg-7">
 
-    <div class="text-muted small mb-2">Diisi oleh produsen data pada sesi Perencanaan. Jawaban ini menjadi acuan untuk menilai perencanaan.</div>
-    <?php $cur = null; foreach ($answers as $k => $v): list($sec, $label) = array_pad(explode('|', $k, 2), 2, ''); ?>
-      <?php if ($sec !== $cur): ?>
-        <?php if ($cur !== null) echo '</tbody></table></div>'; $cur = $sec; ?>
-        <div class="card mb-3"><div class="card-header fw-bold"><?php echo $e($sec); ?></div><table class="table table-sm mb-0"><tbody>
-      <?php endif; ?>
-      <tr><th class="w-25 small"><?php echo $e($label); ?></th><td class="small"><?php echo nl2br($e($v)); ?></td></tr>
-    <?php endforeach; if ($cur !== null) echo '</tbody></table></div>'; ?>
-    <?php if (!$answers): ?>
+    <style>
+      .pd-head i { display: inline-block; transition: transform .15s; }
+      .pd-head.collapsed i { transform: rotate(-90deg); }
+    </style>
+    <?php
+    $secList = [];
+    $knownKeys = [];
+    foreach (($spec ?? []) as $sx) {
+        $rowsX = [];
+        foreach ($sx[1] as $q) {
+            $keyX = $sx[0] . '|' . $q[0];
+            $knownKeys[$keyX] = true;
+            $rowsX[] = [$q[0], (string)($answers[$keyX] ?? '')];
+        }
+        $secList[] = [$sx[0], $rowsX];
+    }
+    $extraRows = [];
+    foreach ($answers as $kx => $vx) {
+        if (isset($knownKeys[$kx])) continue;
+        list($sx2, $lx) = array_pad(explode('|', $kx, 2), 2, '');
+        $extraRows[] = [trim($sx2 . ' - ' . $lx, ' -'), (string)$vx];
+    }
+    if ($extraRows) $secList[] = ['Isian lainnya', $extraRows];
+    ?>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+      <div class="text-muted small">Diisi oleh produsen data pada sesi Perencanaan. Jawaban ini menjadi acuan untuk menilai perencanaan. Isian yang tidak diisi dibiarkan kosong.</div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="pdCollapseAll"><i class="bi bi-chevron-bar-contract"></i> Ciutkan Semua</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="pdExpandAll"><i class="bi bi-chevron-bar-expand"></i> Buka Semua</button>
+      </div>
+    </div>
+    <?php foreach ($secList as $si => $sx): ?>
+      <?php
+      $total = count($sx[1]);
+      $filled = 0;
+      foreach ($sx[1] as $rx) { if (trim($rx[1]) !== '') $filled++; }
+      $cid = 'pd-sec-' . $si;
+      $open = ($si === 0);
+      ?>
+      <div class="card mb-3">
+        <div class="card-header p-0">
+          <button type="button" class="btn w-100 text-start d-flex align-items-center gap-2 fw-bold px-3 py-2 pd-head<?php echo $open ? '' : ' collapsed'; ?>" data-bs-toggle="collapse" data-bs-target="#<?php echo $cid; ?>" aria-expanded="<?php echo $open ? 'true' : 'false'; ?>" aria-controls="<?php echo $cid; ?>">
+            <i class="bi bi-chevron-down" aria-hidden="true"></i><span><?php echo $e($sx[0]); ?></span>
+            <span class="badge text-bg-light border ms-auto fw-medium"><?php echo $filled; ?> / <?php echo $total; ?> terisi</span>
+          </button>
+        </div>
+        <div id="<?php echo $cid; ?>" class="collapse pd-collapse<?php echo $open ? ' show' : ''; ?>">
+          <table class="table table-sm table-striped mb-0">
+            <thead class="table-light"><tr><th scope="col" class="small w-50">Isian</th><th scope="col" class="small">Jawaban</th></tr></thead>
+            <tbody>
+              <?php foreach ($sx[1] as $rx): ?>
+                <tr><th scope="row" class="small fw-normal"><?php echo $e($rx[0]); ?></th><td class="small"><?php echo nl2br($e($rx[1])); ?></td></tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <?php endforeach; ?>
+    <?php if (!$secList): ?>
       <div class="card mb-3"><div class="card-body text-muted">Belum ada isian perencanaan.</div></div>
     <?php endif; ?>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      function setAll(open) {
+        document.querySelectorAll('.pd-collapse').forEach(function (el) {
+          if (window.bootstrap) bootstrap.Collapse.getOrCreateInstance(el, { toggle: false })[open ? 'show' : 'hide']();
+        });
+      }
+      var ba = document.getElementById('pdExpandAll'), bc = document.getElementById('pdCollapseAll');
+      if (ba) ba.addEventListener('click', function () { setAll(true); });
+      if (bc) bc.addEventListener('click', function () { setAll(false); });
+    });
+    </script>
 
     <div class="card">
       <div class="card-header">Siklus Status</div>
