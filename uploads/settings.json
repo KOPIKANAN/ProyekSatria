@@ -36,7 +36,10 @@
         "kebijakan",
         "perangkat_lunak",
         "indeks_inovasi_daerah",
-        "total_indeks_daya_saing_daerah"
+        "total_indeks_daya_saing_daerah",
+        "rencana_pengadaan",
+        "kegiatan",
+        "testing"
     ],
     "dashboard_metric_known_keys": [
         "riset",
@@ -48,7 +51,9 @@
         "perangkat_lunak",
         "indeks_inovasi_daerah",
         "total_indeks_daya_saing_daerah",
-        "anak_magang"
+        "rencana_pengadaan",
+        "kegiatan",
+        "testing"
     ],
     "koordinator_signers": {
         "Sekretariat": [
@@ -77,12 +82,22 @@
             "icon_type": "bootstrap"
         },
         "total_indeks_daya_saing_daerah": {
-            "label": "Total Indeks Daya Saing Daerah",
+            "label": "Indeks Daya Saing Daerah",
             "icon": "bi-graph-up",
             "icon_type": "bootstrap"
         },
         "rencana_pengadaan": {
-            "label": "Rencana Pengadaan",
+            "label": "Rencana Pengadaan ada ada",
+            "icon": "bi-book",
+            "icon_type": "bootstrap"
+        },
+        "kegiatan": {
+            "label": "kegiatan",
+            "icon": "bi-graph-up",
+            "icon_type": "bootstrap"
+        },
+        "testing": {
+            "label": "Testing",
             "icon": "bi-book",
             "icon_type": "bootstrap"
         }

@@ -39,9 +39,9 @@
                      placeholder="Nama peneliti / bidang">
             </div>
             <div class="col-md-5">
-              <label class="form-label">Tahun Terbit</label>
-              <input type="number" id="inYear" name="year" class="form-control" min="2000" max="2099"
-                     value="<?php echo htmlspecialchars($editItem['year'] ?? date('Y')); ?>">
+            <label class="form-label">Tanggal Terbit</label>
+            <input type="date" id="inDate" name="published_date" class="form-control"
+            value="<?php echo htmlspecialchars($editItem['published_date'] ?? date('Y-m-d')); ?>">
             </div>
           </div>
 
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   bindLive('inTitle', 'liveTitle', 'Judul Publikasi');
   bindLive('inAuthor', 'liveAuthor', '-');
-  bindLive('inYear', 'liveYear', '-');
+  bindLive('inDate', 'liveYear', '-');
   bindLive('inBidang', 'liveBidang', '-');
   bindLive('inKeywords', 'liveKeywords', '-');
   bindLive('inSummary', 'liveSummary', 'Ringkasan kebijakan akan tampil di sini...');

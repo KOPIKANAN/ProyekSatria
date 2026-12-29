@@ -824,27 +824,77 @@ class DashboardController extends BaseController
         $visibleKeys = array_keys($visibleMeta);
         // Jenis yang belum pernah dipilih/disembunyikan ditaruh di akhir daftar.
         $hiddenKeys = array_diff(array_keys($allMeta), $visibleKeys);
+
+        // Ambil total nilai angka saat ini untuk setiap jenis Data Cepat
+        $dm = new DatasetMetric($this->pdo);
+        $metricValues = [];
+        foreach (array_keys($allMeta) as $key) {
+            $metricValues[$key] = $dm->sumByType($key);
+        }
+
         return $this->render('admin/dashboard_metrics_settings', [
             'allMeta' => $allMeta,
             'visibleKeys' => $visibleKeys,
             'hiddenKeys' => array_values($hiddenKeys),
+            'metricValues' => $metricValues,
         ]);
     }
 
     public function saveMetricSettings()
     {
-        // Form ini dipakai bersama oleh 3 aksi berbeda di halaman yang sama
-        // (Kelola Data Cepat): simpan centang/urutan, "Tampilkan Semua", dan
-        // tambah jenis Data Cepat baru. Dibedakan lewat nama tombol submit.
         if (!empty($_POST['add_metric_type'])) {
             $this->addMetricType();
             return;
+        }
+        if (!empty($_POST['rename_metric'])) {
+            $key = trim((string)($_POST['metric_key'] ?? ''));
+            $newLabel = trim((string)($_POST['new_label'] ?? ''));
+            if ($key !== '' && $newLabel !== '') {
+                Dataset::renameMetricType($key, $newLabel);
+                header('Location: index.php?route=dashboard_metrics&saved=1');
+                exit;
+            }
+            header('Location: index.php?route=dashboard_metrics&error_msg=' . rawurlencode('Nama baru tidak boleh kosong'));
+            exit;
+        }
+        if (!empty($_POST['delete_metric'])) {
+            $key = trim((string)($_POST['metric_key'] ?? ''));
+            if ($key !== '') {
+                Dataset::deleteMetricType($key);
+                header('Location: index.php?route=dashboard_metrics&saved=1');
+                exit;
+            }
         }
         if (!empty($_POST['reset_all'])) {
             Dataset::resetDashboardMetricVisibility();
             header('Location: index.php?route=dashboard_metrics&saved=1');
             exit;
         }
+        
+        // Simpan nilai angka Data Cepat langsung (mendukung koma/titik desimal)
+        if (isset($_POST['metric_values']) && is_array($_POST['metric_values'])) {
+            $stmtDel = $this->pdo->prepare('DELETE FROM dataset_metrics WHERE metric_type = ?');
+            $stmtIns = $this->pdo->prepare('INSERT INTO dataset_metrics (dataset_id, metric_type, metric_value) VALUES (?, ?, ?)');
+            // Cari 1 dataset_id valid sebagai referensi relasi foreign key (jika ada)
+            $defaultDatasetId = (int)$this->pdo->query('SELECT id FROM datasets ORDER BY id DESC LIMIT 1')->fetchColumn();
+
+            foreach ($_POST['metric_values'] as $mKey => $rawVal) {
+                $mKey = trim((string)$mKey);
+                if ($mKey === '') continue;
+                // Normalisasi koma menjadi titik (mis. "3,91" -> "3.91")
+                $normalized = str_replace(',', '.', trim((string)$rawVal));
+                if ($normalized === '' || !is_numeric($normalized)) continue;
+                $numVal = round((float)$normalized, 4);
+                if ($numVal < 0) continue;
+
+                // Timpa nilai lama untuk jenis metrik ini agar totalnya sama persis dengan input admin
+                $stmtDel->execute([$mKey]);
+                if ($defaultDatasetId > 0) {
+                    $stmtIns->execute([$defaultDatasetId, $mKey, $numVal]);
+                }
+            }
+        }
+
         $selected = $_POST['metric_keys'] ?? [];
         if (!is_array($selected)) $selected = [$selected];
         Dataset::saveDashboardMetricVisibility($selected);

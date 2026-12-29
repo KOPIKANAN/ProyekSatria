@@ -1,10 +1,10 @@
 <?php $h = function ($v) { return htmlspecialchars((string)$v); }; ?>
 <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
   <div>
-    <div class="page-title">Edit Alur Input Data</div>
+    <div class="page-title">Edit Alur Input Perencanaan</div>
     <div class="page-subtitle">Edit pertanyaan seperti di Google Form, lalu tekan Simpan. <?php echo $isCustom ? '(Template khusus)' : '(Bawaan)'; ?></div>
   </div>
-  <form method="get"><input type="hidden" name="route" value="plan"><input type="hidden" name="action" value="editor"><input type="hidden" name="tab" value="<?php echo $tab; ?>">
+  <form method="get"><input type="hidden" name="route" value="plan"><input type="hidden" name="action" value="editor"><input type="hidden" name="tab" value="plan">
     <label class="d-block small fw-semibold text-muted mb-1"><i class="bi bi-funnel me-1"></i>Atur untuk jenis data:</label>
     <select name="jenis" class="form-select jenis-hl" onchange="this.form.submit()">
       <?php foreach ($jenisList as $j): ?><option <?php echo $j === $jenis ? 'selected' : ''; ?>><?php echo $h($j); ?></option><?php endforeach; ?>
@@ -13,13 +13,7 @@
 </div>
 <?php if (!empty($_GET['ok'])): ?><div class="alert alert-success"><?php echo $h($_GET['ok']); ?></div><?php endif; ?>
 <?php if (!empty($_GET['error_msg'])): ?><div class="alert alert-danger"><?php echo $h($_GET['error_msg']); ?></div><?php endif; ?>
-<?php $tu = 'index.php?route=plan&action=editor&jenis=' . urlencode($jenis); ?>
-<div class="row g-2 mb-3">
-  <?php foreach (['plan' => ['bi-journal-text', 'Edit Perencanaan', 'Pertanyaan formulir perencanaan produsen'], 'lapor' => ['bi-table', 'Edit Pelaporan Data', 'Isian formulir & template tabel/CSV pelaporan']] as $k => $m): ?>
-    <div class="col-md-6"><a href="<?php echo $tu . '&tab=' . $k; ?>" class="d-flex gap-3 align-items-center p-3 rounded-3 border text-decoration-none <?php echo $tab === $k ? 'mode-on' : 'bg-white'; ?>" style="<?php echo $tab === $k ? 'border:2px solid var(--brand-accent,#ff6f1e)!important;background:rgba(var(--brand-accent-rgb,255,111,30),.08)' : ''; ?>">
-      <i class="bi <?php echo $m[0]; ?> fs-3" style="color:var(--brand-accent,#ff6f1e)"></i><span><b class="d-block text-dark"><?php echo $m[1]; ?></b><small class="text-muted"><?php echo $m[2]; ?></small></span></a></div>
-  <?php endforeach; ?>
-</div>
+
 <?php if ($tab === 'lapor'): ?>
 <form method="post" action="index.php?route=plan&action=save_csv" class="card shadow-sm mb-3" onsubmit="csvSync(); document.getElementById('csv-rows').value = JSON.stringify(cRows)">
   <input type="hidden" name="jenis" value="<?php echo $h($jenis); ?>"><input type="hidden" name="rows" id="csv-rows">
@@ -212,5 +206,5 @@ function prepareSave() {
 }
 const readQ = q => [q.querySelector('.pe-label').value.trim(), q.querySelector('select').value, [...q.querySelectorAll('.pe-o input')].map(i => i.value.trim()).filter(Boolean)];
 const readAll = () => [...box.querySelectorAll('.pe-s')].map(s => [s.querySelector('.pe-title').value.trim(), [...s.querySelectorAll('.pe-q')].map(readQ).filter(q => q[0])]);
-<?php echo json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>.forEach(([t, qs]) => addSection(t, qs));
+<?php echo json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>.forEach(([t, qs]) => setCollapsed(addSection(t, qs), true));
 </script>

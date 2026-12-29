@@ -555,9 +555,63 @@ class Dataset
         $setting->set('dashboard_metric_types_custom', $custom);
         return $key;
     }
-    
-    
-    
+
+    // Mengubah nama (label) jenis Data Cepat (bawaan maupun custom).
+    public static function renameMetricType($key, $newLabel)
+    {
+        $key = trim((string)$key);
+        $newLabel = trim((string)$newLabel);
+        if ($key === '' || $newLabel === '') return false;
+
+        $all = self::dashboardMetricMeta();
+        if (!isset($all[$key])) return false;
+
+        $setting = new Setting();
+        $custom = $setting->get('dashboard_metric_types_custom', []);
+        if (!is_array($custom)) $custom = [];
+
+        $custom[$key] = [
+            'label'     => $newLabel,
+            'icon'      => $all[$key]['icon'] ?? 'bi-graph-up',
+            'icon_type' => $all[$key]['icon_type'] ?? 'bootstrap',
+        ];
+        $setting->set('dashboard_metric_types_custom', $custom);
+        return true;
+    }
+
+    // Menghapus jenis Data Cepat beserta data angkanya di dataset_metrics.
+    public static function deleteMetricType($key)
+    {
+        $key = trim((string)$key);
+        if ($key === '') return false;
+
+        $setting = new Setting();
+        $custom = $setting->get('dashboard_metric_types_custom', []);
+        if (is_array($custom) && isset($custom[$key])) {
+            unset($custom[$key]);
+            $setting->set('dashboard_metric_types_custom', $custom);
+        }
+
+        // Bersihkan dari daftar visible & known keys
+        $visible = $setting->get('dashboard_metric_visible_keys', null);
+        if (is_array($visible)) {
+            $visible = array_values(array_diff($visible, [$key]));
+            $setting->set('dashboard_metric_visible_keys', $visible);
+        }
+        $known = $setting->get('dashboard_metric_known_keys', null);
+        if (is_array($known)) {
+            $known = array_values(array_diff($known, [$key]));
+            $setting->set('dashboard_metric_known_keys', $known);
+        }
+
+        // Hapus nilai metriknya dari database agar tidak muncul lagi via fallback
+        $pdo = $GLOBALS['pdo'] ?? null;
+        if ($pdo instanceof PDO) {
+            $stmt = $pdo->prepare('DELETE FROM dataset_metrics WHERE metric_type = ?');
+            $stmt->execute([$key]);
+        }
+        return true;
+    }
     
     public function findByTheme($title, $lingkup, $excludeId = null)
     {

@@ -136,6 +136,8 @@
       <?php
         $hasCoverImg = !empty($item['cover_path']) && is_file(__DIR__ . '/../../' . $item['cover_path']);
         $hasPdfFile  = !empty($item['pdf_path']) && is_file(__DIR__ . '/../../' . $item['pdf_path']);
+        $rawDate     = $item['published_date'] ?? $item['created_at'] ?? '';
+        $displayDate = $rawDate ? date('d M Y', strtotime($rawDate)) : ($item['year'] ?: '-');
         $bidangLower = strtolower(trim((string)($item['bidang'] ?? '')));
         $searchBlob  = strtolower(trim(implode(' ', [
           $item['title'] ?? '',
@@ -151,7 +153,7 @@
           'recommendation' => (string)($item['recommendation'] ?? ''),
           'author'         => (string)($item['author'] ?? 'Tim Riset BRIDA Jatim'),
           'bidang'         => (string)($item['bidang'] ?? '-'),
-          'year'           => (string)($item['year'] ?? '-'),
+          'year'           => (string)$displayDate,
           'keywords'       => (string)($item['keywords'] ?? '-'),
           'cover_url'      => $hasCoverImg ? (string)$item['cover_path'] : '',
           'pdf_url'        => $hasPdfFile ? (string)$item['pdf_path'] : '',
@@ -186,7 +188,7 @@
             <div class="pb-grid-title"><?php echo htmlspecialchars($item['title']); ?></div>
             <div class="mt-auto text-muted small d-flex flex-wrap align-items-center gap-2" style="font-size:.78rem;">
               <?php if (!empty($item['year'])): ?>
-                <span><i class="bi bi-calendar3 me-1"></i><?php echo htmlspecialchars($item['year']); ?></span>
+                <span><i class="bi bi-calendar3 me-1"></i><?php echo htmlspecialchars($displayDate); ?></span>
               <?php endif; ?>
               <?php if (!empty($item['bidang'])): ?>
                 <span class="badge bg-light text-dark border fw-normal"><?php echo htmlspecialchars($item['bidang']); ?></span>

@@ -112,7 +112,7 @@ class PlanController extends BaseController
     {
         $list = $this->plan->jenisList();
         $jenis = in_array($_GET['jenis'] ?? '', $list, true) ? $_GET['jenis'] : $list[0];
-        $tab = in_array($_GET['tab'] ?? '', ['lapor', 'csv'], true) ? 'lapor' : 'plan';
+        $tab = 'plan';
         $custom = $this->plan->getTemplate(($tab === 'lapor' ? 'lapor:' : '') . $jenis);
         return $this->render('admin/plan_editor', ['jenisList' => $list, 'jenis' => $jenis,
             'sections' => $custom ?: ($tab === 'lapor' ? Plan::defaultReportSpec() : Plan::defaultSpec($jenis)), 'isCustom' => (bool)$custom,

@@ -195,7 +195,13 @@ class PolicyBriefController extends BaseController
             }
         }
 
-        $yearVal = ($year !== '' && is_numeric($year)) ? (int)$year : null;
+        $publishedDate = trim((string)($_POST['published_date'] ?? ''));
+        if ($publishedDate !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $publishedDate)) {
+            $yearVal = (int)substr($publishedDate, 0, 4);
+        } else {
+            $publishedDate = null;
+            $yearVal = ($year !== '' && is_numeric($year)) ? (int)$year : null;
+        }
 
         if ($id > 0) {
             $upd = $this->pdo->prepare(

@@ -263,7 +263,7 @@ class DatasetController extends BaseController
             header('Location: index.php?route=dashboard');
             exit;
         }
-        $stmt = $this->pdo->query("SELECT d.*, u.name AS uploader FROM datasets d LEFT JOIN users u ON u.id = d.user_id ORDER BY d.created_at DESC");
+        $stmt = $this->pdo->query("SELECT d.*, u.name AS uploader FROM datasets d LEFT JOIN users u ON u.id = d.user_id WHERE COALESCE(d.status, '') != 'template' ORDER BY d.created_at DESC");
         $rows = $stmt->fetchAll();
         return $this->render('admin/approvals', ['datasets' => $rows]);
     }
@@ -524,7 +524,22 @@ class DatasetController extends BaseController
             }
         }
         $prefillTitle = trim($_GET['title'] ?? '');
-        return $this->render('dataset/create', ['categories' => $categories, 'categoryId' => $categoryId, 'schema' => $schema, 'selectedCategoryName' => $selectedCategoryName, 'prefillTitle' => $prefillTitle]);
+        $planModel = new Plan($this->pdo);
+        $planJenisList = $planModel->jenisList();
+        $laporJenis = in_array($_GET['lapor_jenis'] ?? '', $planJenisList, true) ? $_GET['lapor_jenis'] : $planJenisList[0];
+        $laporSections = $planModel->getTemplate('lapor:' . $laporJenis) ?: Plan::defaultReportSpec();
+        $laporCsv = $planModel->getCsv($laporJenis) ?: ['cols' => ['No', 'Uraian', 'Jumlah', 'Satuan', 'Keterangan'], 'rows' => []];
+        return $this->render('dataset/create', [
+            'categories' => $categories,
+            'categoryId' => $categoryId,
+            'schema' => $schema,
+            'selectedCategoryName' => $selectedCategoryName,
+            'prefillTitle' => $prefillTitle,
+            'planJenisList' => $planJenisList,
+            'laporJenis' => $laporJenis,
+            'laporSections' => $laporSections,
+            'laporCsv' => $laporCsv,
+        ]);
     }
     
     
@@ -724,10 +739,9 @@ class DatasetController extends BaseController
             $dp->addMany(intval($datasetId), $pdfs);
         }
         if ($datasetId) {
-            $stmt = $this->pdo->prepare("UPDATE datasets SET status = 'waiting_for_verification', jenis_data = ?, tahun_data = ?, instansi = ?, frekuensi_update = ?, tanggal_update = ?, deskripsi = ? WHERE id = ?");
-            $stmt->execute([$jenisData, $tahunData ?: null, $instansi, $freq, $tglUpdate ?: null, $deskripsi, intval($datasetId)]);
-            $dm = new DatasetMetric($this->pdo);
-            $dm->saveForDataset(intval($datasetId), $metricPairs);
+            $initialStatus = ($role === 'super_admin') ? 'template' : 'waiting_for_verification';
+            $stmt = $this->pdo->prepare("UPDATE datasets SET status = ?, jenis_data = ?, tahun_data = ?, instansi = ?, frekuensi_update = ?, tanggal_update = ?, deskripsi = ? WHERE id = ?");
+            $stmt->execute([$initialStatus, $jenisData, $tahunData ?: null, $instansi, $freq, $tglUpdate ?: null, $deskripsi, intval($datasetId)]);
         }
         
         $kv = [];
@@ -740,6 +754,37 @@ class DatasetController extends BaseController
         if ($kv) {
             $metaModel = new DatasetMetadata($this->pdo);
             $metaModel->saveFields(intval($datasetId), $kv);
+        }
+        // Simpan alur pelaporan data (Template CSV + Isian Formulir) jika dikirim dari form Tambah Dataset
+        $laporJenisPost = trim($_POST['lapor_jenis'] ?? '');
+        if ($laporJenisPost !== '') {
+            $planModelStore = new Plan($this->pdo);
+            if (in_array($laporJenisPost, $planModelStore->jenisList(), true)) {
+                $csvCols = array_values(array_filter(array_map('trim', (array)($_POST['lapor_cols'] ?? [])), 'strlen'));
+                if ($csvCols) {
+                    $csvRows = [];
+                    foreach ((json_decode($_POST['lapor_rows'] ?? '[]', true) ?: []) as $r) {
+                        $r = array_slice(array_pad(array_map('trim', array_map('strval', (array)$r)), count($csvCols), ''), 0, count($csvCols));
+                        if (implode('', $r) !== '') $csvRows[] = $r;
+                    }
+                    $planModelStore->saveCsv($laporJenisPost, $csvCols, $csvRows);
+                }
+                $cleanSections = [];
+                foreach ((json_decode($_POST['lapor_sections'] ?? '[]', true) ?: []) as $s) {
+                    $qs = [];
+                    foreach (($s[1] ?? []) as $q) {
+                        $label = trim($q[0] ?? '');
+                        $type = in_array($q[1] ?? '', ['text', 'textarea', 'radio', 'checkbox', 'date', 'file'], true) ? $q[1] : 'text';
+                        if ($label === '') continue;
+                        $opts = in_array($type, ['radio', 'checkbox'], true) ? array_values(array_filter(array_map('trim', (array)($q[2] ?? [])), 'strlen')) : '';
+                        $qs[] = [$label, $type, $opts === [] ? ['Opsi 1'] : $opts];
+                    }
+                    if (trim($s[0] ?? '') !== '' && $qs) $cleanSections[] = [trim($s[0]), $qs];
+                }
+                if ($cleanSections) {
+                    $planModelStore->saveTemplate('lapor:' . $laporJenisPost, $cleanSections);
+                }
+            }
         }
         if (isset($_SESSION['user']['id'])) {
             $log = new Log($this->pdo);
@@ -1009,8 +1054,6 @@ class DatasetController extends BaseController
         }
         $stmt = $this->pdo->prepare('UPDATE datasets SET jenis_data = ?, tahun_data = ?, instansi = ?, frekuensi_update = ?, tanggal_update = ?, deskripsi = ? WHERE id = ?');
         $stmt->execute([$jenisData, $tahunData ?: null, $instansi, $freq, $tglUpdate ?: null, $deskripsi, $id]);
-        $dm = new DatasetMetric($this->pdo);
-        $dm->saveForDataset($id, $metricPairs);
         if (isset($_SESSION['user']['id'])) {
             $log = new Log($this->pdo);
             $log->create($_SESSION['user']['id'], 'dataset_update', (string)$id);
@@ -1297,6 +1340,16 @@ class DatasetController extends BaseController
         $dpModel->deleteByDataset($id);
         $dmModel->deleteByDataset($id);
         $model->delete($id);
+
+        $exTitle = trim((string)($existing['title'] ?? ''));
+        $exCat = trim((string)($existing['category'] ?? ''));
+        if ($exTitle !== '' && $exCat !== '') {
+            $chk = $this->pdo->prepare('SELECT COUNT(*) FROM datasets WHERE title = ? AND category = ?');
+            $chk->execute([$exTitle, $exCat]);
+            if (intval($chk->fetchColumn()) === 0) {
+                $this->pdo->prepare('DELETE FROM dataset_folders WHERE name = ? AND category = ?')->execute([$exTitle, $exCat]);
+            }
+        }
         if (isset($_SESSION['user']['id'])) {
             $log = new Log($this->pdo);
             $log->create($_SESSION['user']['id'], 'dataset_delete', (string)$id);
@@ -1354,6 +1407,12 @@ class DatasetController extends BaseController
         $stmt = $this->pdo->prepare("DELETE FROM datasets WHERE id IN ($placeholders)");
         $stmt->execute($ids);
         $deleted = $stmt->rowCount();
+
+        $chkTheme = $this->pdo->prepare('SELECT COUNT(*) FROM datasets WHERE title = ? AND category = ?');
+        $chkTheme->execute([$title, $category]);
+        if (intval($chkTheme->fetchColumn()) === 0) {
+            $this->pdo->prepare('DELETE FROM dataset_folders WHERE name = ? AND category = ?')->execute([$title, $category]);
+        }
         if (isset($_SESSION['user']['id'])) {
             $log = new Log($this->pdo);
             $log->create($_SESSION['user']['id'], 'dataset_delete_theme', "$category\n$title\n" . implode(',', $ids));

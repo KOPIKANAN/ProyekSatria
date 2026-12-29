@@ -73,6 +73,8 @@
               <?php else: ?>
                 <?php foreach ($items as $idx => $row): ?>
                   <?php
+                    $rawDate     = $row['published_date'] ?? $row['created_at'] ?? '';
+                    $displayDate = $rawDate ? date('d M Y', strtotime($rawDate)) : ($row['year'] ?: '-');
                     $payload = [
                       'id'             => (int)$row['id'],
                       'title'          => (string)($row['title'] ?? ''),
@@ -107,7 +109,7 @@
                         <?php if (!empty($row['bidang'])): ?> • <?php echo htmlspecialchars($row['bidang']); ?><?php endif; ?>
                       </div>
                     </td>
-                    <td><?php echo htmlspecialchars($row['year'] ?: '-'); ?></td>
+                    <td><?php echo htmlspecialchars($displayDate); ?></td>
                     <td class="text-end text-nowrap" onclick="event.stopPropagation();">
                       <a href="index.php?route=policy-brief&action=download&id=<?php echo (int)$row['id']; ?>" class="btn btn-outline-secondary btn-sm" title="Unduh PDF">
                         <i class="bi bi-download"></i>
