@@ -107,13 +107,13 @@
       <input type="text" id="pbSearchInput" class="form-control" placeholder="Cari judul, penulis, bidang, atau tahun...">
     </div>
     <div class="col-md-4">
-     <select id="pbBidangFilter" class="form-select">
-     <option value="">Semua Bidang</option>
-     <option value="dokumen penelitian">Dokumen Penelitian</option>
-     <option value="dokumen inovasi">Dokumen Inovasi</option>
-     <option value="dokumen laporan kinerja">Dokumen Laporan Kinerja</option>
-     <option value="dokumen kebijakan">Dokumen Kebijakan</option>
-     </select>
+      <select id="pbBidangFilter" class="form-select">
+        <option value="">Semua Bidang</option>
+        <option value="dokumen penelitian">Dokumen Penelitian</option>
+        <option value="dokumen inovasi">Dokumen Inovasi</option>
+        <option value="dokumen laporan kinerja">Dokumen Laporan Kinerja</option>
+        <option value="dokumen kebijakan">Dokumen Kebijakan</option>
+      </select>
     </div>
     <div class="col-md-2 d-grid">
       <button type="submit" id="pbSearchBtn" class="btn pb-btn-cari">
@@ -235,7 +235,7 @@
 
           <!-- Kolom Kanan Pop-up: Summary, Rekomendasi, Metadata -->
           <div class="col-lg-7 d-flex flex-column gap-3">
-            <div class="card">
+            <div class="card" id="pbModalSummaryWrap">
               <div class="card-header fw-semibold">
                 <i class="bi bi-card-text me-1"></i>Summary Kebijakan
               </div>
@@ -244,7 +244,7 @@
               </div>
             </div>
 
-            <div class="card">
+            <div class="card" id="pbModalRecommendationWrap">
               <div class="card-header fw-semibold">
                 <i class="bi bi-lightbulb me-1"></i>Rekomendasi &amp; Implikasi Kebijakan
               </div>
@@ -322,8 +322,33 @@ function openPolicyBriefModal(cardEl) {
   var data = JSON.parse(raw);
 
   document.getElementById('pbModalTitle').textContent = data.title || 'Detail Publikasi Riset dan Inovasi';
-  document.getElementById('pbModalSummary').textContent = data.summary || '-';
-  document.getElementById('pbModalRecommendation').textContent = data.recommendation || 'Tidak ada catatan rekomendasi tambahan.';
+
+  var summaryText = (data.summary || '').trim();
+  var summaryWrap = document.getElementById('pbModalSummaryWrap');
+  var summaryEl   = document.getElementById('pbModalSummary');
+  if (summaryWrap && summaryEl) {
+    if (summaryText && summaryText !== '-') {
+      summaryEl.textContent = summaryText;
+      summaryWrap.classList.remove('d-none');
+    } else {
+      summaryEl.textContent = '';
+      summaryWrap.classList.add('d-none');
+    }
+  }
+
+  var recText = (data.recommendation || '').trim();
+  var recWrap = document.getElementById('pbModalRecommendationWrap');
+  var recEl   = document.getElementById('pbModalRecommendation');
+  if (recWrap && recEl) {
+    if (recText && recText !== '-') {
+      recEl.textContent = recText;
+      recWrap.classList.remove('d-none');
+    } else {
+      recEl.textContent = '';
+      recWrap.classList.add('d-none');
+    }
+  }
+
   document.getElementById('pbModalAuthor').textContent = data.author || 'Tim Riset BRIDA Jatim';
   document.getElementById('pbModalYear').textContent = data.year || '-';
   document.getElementById('pbModalBidang').textContent = data.bidang || '-';
@@ -393,3 +418,4 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
+```[cite: 11]
