@@ -10,17 +10,86 @@
 $filter = $_GET['status'] ?? 'waiting_for_verification';
 $tabs = ['waiting_for_verification' => 'Menunggu', 'waiting_for_revision' => 'Perlu Revisi', 'approved' => 'Disetujui', '' => 'Semua'];
 if (!isset($tabs[$filter])) $filter = 'waiting_for_verification';
-$datasets = array_values(array_filter($datasets, function ($d) use ($filter) {
+
+$uploaderList = [];
+foreach ($datasets as $row) {
+    $uName = trim((string)($row['uploader'] ?? ''));
+    if ($uName !== '' && !in_array($uName, $uploaderList, true)) {
+        $uploaderList[] = $uName;
+    }
+}
+sort($uploaderList, SORT_NATURAL | SORT_FLAG_CASE);
+$uploaderFilter = trim((string)($_GET['uploader'] ?? ''));
+$qFilter = trim((string)($_GET['q'] ?? ''));
+
+$tabCounts = [
+    'waiting_for_verification' => 0,
+    'waiting_for_revision' => 0,
+    'approved' => 0,
+    '' => 0,
+];
+foreach ($datasets as $row) {
+    if ($uploaderFilter !== '' && trim((string)($row['uploader'] ?? '')) !== $uploaderFilter) continue;
+    if ($qFilter !== '' && stripos((string)($row['title'] ?? ''), $qFilter) === false) continue;
+    $tabCounts['']++;
+    if (SiklusDataset::needsRevision($row)) $tabCounts['waiting_for_revision']++;
+    elseif (SiklusDataset::current($row) === 'disetujui') $tabCounts['approved']++;
+    else $tabCounts['waiting_for_verification']++;
+}
+
+$datasets = array_values(array_filter($datasets, function ($d) use ($filter, $uploaderFilter, $qFilter) {
+    if ($uploaderFilter !== '' && trim((string)($d['uploader'] ?? '')) !== $uploaderFilter) {
+        return false;
+    }
+    if ($qFilter !== '' && stripos((string)($d['title'] ?? ''), $qFilter) === false) {
+        return false;
+    }
     if ($filter === '') return true;
     if (SiklusDataset::needsRevision($d)) return $filter === 'waiting_for_revision';
     if (SiklusDataset::current($d) === 'disetujui') return $filter === 'approved';
     return $filter === 'waiting_for_verification';
 }));
 ?>
-<div class="btn-group mb-3">
-  <?php foreach ($tabs as $k => $l): ?>
-    <a class="btn btn-sm <?php echo $filter === $k ? 'btn-primary' : 'btn-outline-primary'; ?>" href="index.php?route=approvals&status=<?php echo $k; ?>"><?php echo $l; ?></a>
-  <?php endforeach; ?>
+<div class="mb-3">
+  <div class="d-flex flex-wrap gap-3 mb-3 pt-2" style="overflow: visible !important;">
+    <?php foreach ($tabs as $k => $l): ?>
+      <?php
+        $tabUrl = 'index.php?route=approvals&status=' . urlencode($k);
+        if ($uploaderFilter !== '') $tabUrl .= '&uploader=' . urlencode($uploaderFilter);
+        if ($qFilter !== '') $tabUrl .= '&q=' . urlencode($qFilter);
+        $cnt = (int)($tabCounts[$k] ?? 0);
+      ?>
+      <a class="btn btn-sm position-relative <?php echo $filter === $k ? 'btn-primary' : 'btn-outline-primary'; ?>" style="overflow: visible !important;" href="<?php echo $tabUrl; ?>">
+        <?php echo $l; ?>
+        <?php if ($cnt > 0): ?>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill <?php echo $k === 'waiting_for_revision' ? 'bg-danger' : ($k === 'approved' ? 'bg-success' : 'bg-warning text-dark'); ?>" style="z-index: 2;">
+            <?php echo $cnt; ?>
+          </span>
+        <?php endif; ?>
+      </a>
+    <?php endforeach; ?>
+  </div>
+
+  <form method="get" action="index.php" class="row g-2 align-items-center m-0">
+    <input type="hidden" name="route" value="approvals">
+    <input type="hidden" name="status" value="<?php echo htmlspecialchars($filter); ?>">
+    <div class="col-12 col-md-8 col-lg-9 ps-md-0">
+      <div class="input-group">
+        <input type="search" id="approval-search" name="q" class="form-control" placeholder="Cari judul dataset..." value="<?php echo htmlspecialchars($qFilter); ?>">
+        <button class="btn btn-outline-secondary" type="submit" title="Cari">
+          <i class="bi bi-search"></i>
+        </button>
+      </div>
+    </div>
+    <div class="col-12 col-md-4 col-lg-3 pe-md-0">
+      <select name="uploader" class="form-select w-100" onchange="this.form.submit()">
+        <option value="">Semua Pengirim</option>
+        <?php foreach ($uploaderList as $uName): ?>
+          <option value="<?php echo htmlspecialchars($uName); ?>" <?php echo $uploaderFilter === $uName ? 'selected' : ''; ?>><?php echo htmlspecialchars($uName); ?></option>
+        <?php endforeach; ?>
+      </select>
+    </div>
+  </form>
 </div>
 <?php if (isset($_GET['ok'])): ?>
   <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -60,7 +129,30 @@ $datasets = array_values(array_filter($datasets, function ($d) use ($filter) {
         <tr>
           <td colspan="6" class="text-center text-muted py-4">Belum ada dataset.</td>
         </tr>
+      <?php else: ?>
+        <tr id="approval-empty-search" style="display:none;">
+          <td colspan="6" class="text-center text-muted py-4">Tidak ada dataset yang cocok dengan pencarian.</td>
+        </tr>
       <?php endif; ?>
     </tbody>
   </table>
 </div>
+<script>
+(() => {
+  const input = document.getElementById('approval-search');
+  const emptyRow = document.getElementById('approval-empty-search');
+  if (!input) return;
+  const rows = Array.from(document.querySelectorAll('.table tbody tr')).filter(tr => tr.id !== 'approval-empty-search' && tr.children.length > 1);
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let visible = 0;
+    rows.forEach(tr => {
+      const title = (tr.children[1]?.textContent || '').toLowerCase();
+      const show = !q || title.includes(q);
+      tr.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    if (emptyRow) emptyRow.style.display = visible === 0 ? '' : 'none';
+  });
+})();
+</script>

@@ -96,7 +96,30 @@ class PlanController extends BaseController
     public function index()
     {
         $status = $_GET['status'] ?? 'waiting_for_verification';
-        return $this->render('admin/plan_list', ['plans' => $this->plan->listAll($status), 'status' => $status]);
+        $allPlans = $this->plan->listAll('');
+        $uploaderFilter = trim((string)($_GET['uploader'] ?? ''));
+        $qFilter = trim((string)($_GET['q'] ?? ''));
+
+        $tabCounts = [
+            'waiting_for_verification' => 0,
+            'waiting_for_revision' => 0,
+            'approved' => 0,
+            '' => 0,
+        ];
+        foreach ($allPlans as $row) {
+            if ($uploaderFilter !== '' && trim((string)($row['user_name'] ?? '')) !== $uploaderFilter) continue;
+            if ($qFilter !== '' && stripos((string)($row['dataset_title'] ?? ''), $qFilter) === false) continue;
+            $tabCounts['']++;
+            if (SiklusDataset::needsRevision($row)) $tabCounts['waiting_for_revision']++;
+            elseif (SiklusDataset::current($row) === 'disetujui') $tabCounts['approved']++;
+            else $tabCounts['waiting_for_verification']++;
+        }
+
+        return $this->render('admin/plan_list', [
+            'plans' => $this->plan->listAll($status),
+            'status' => $status,
+            'tabCounts' => $tabCounts,
+        ]);
     }
 
     public function verify($approve)
