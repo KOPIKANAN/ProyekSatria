@@ -183,7 +183,7 @@ class ProducerController extends BaseController
                 'desc' => $d['description'] ?? '',
                 'tahun' => (int)$d['tahun_data'],
                 'isi' => $csv ? count($csv[1]) . ' baris' : '-',
-                'status' => $d['status'],
+                'status' => (($d['status_siklus'] ?? '') === 'turun_status' && ($d['status'] ?? '') === 'waiting_for_verification') ? 'waiting_for_revision' : $d['status'],
                 'created_at' => $d['updated_at'] ?? $d['created_at'] ?? '',
                 'url' => 'index.php?route=input&action=report&folder=' . $f['id'] . '&tahun=' . (int)$d['tahun_data'] . ($d['status'] === 'archived' ? '&id=' . (int)$d['id'] : ''),
             ];
@@ -201,7 +201,7 @@ class ProducerController extends BaseController
                 'desc' => !empty($p['revision_note']) ? 'Catatan revisi: ' . $p['revision_note'] : '',
                 'tahun' => (int)$p['tahun'],
                 'isi' => '-',
-                'status' => $p['status'],
+                'status' => (($p['status_siklus'] ?? '') === 'turun_status' && ($p['status'] ?? '') === 'waiting_for_verification') ? 'waiting_for_revision' : $p['status'],
                 'created_at' => $p['updated_at'] ?? $p['created_at'] ?? '',
                 'url' => 'index.php?route=plan&title=' . urlencode($f['name']) . '&category=' . urlencode($f['category']) . '&tahun=' . (int)$p['tahun'],
             ];
