@@ -234,11 +234,22 @@ class PolicyBriefController extends BaseController
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if ($row) {
-            if (!empty($row['cover_path']) && is_file(__DIR__ . '/../' . $row['cover_path'])) {
-                @unlink(__DIR__ . '/../' . $row['cover_path']);
-            }
-            if (!empty($row['pdf_path']) && is_file(__DIR__ . '/../' . $row['pdf_path'])) {
-                @unlink(__DIR__ . '/../' . $row['pdf_path']);
+            foreach (['cover_path', 'pdf_path'] as $col) {
+                $rel = trim((string)($row[$col] ?? ''));
+                if ($rel === '') continue;
+
+                $candidates = [
+                    __DIR__ . '/../' . ltrim($rel, '/\\'),
+                ];
+                if (defined('UPLOAD_POLICY_BRIEF_PATH')) {
+                    $candidates[] = rtrim(UPLOAD_POLICY_BRIEF_PATH, '/\\') . '/' . basename($rel);
+                }
+
+                foreach ($candidates as $path) {
+                    if (is_file($path)) {
+                        @unlink($path);
+                    }
+                }
             }
             $del = $this->pdo->prepare("DELETE FROM policy_briefs WHERE id = ?");
             $del->execute([$id]);
