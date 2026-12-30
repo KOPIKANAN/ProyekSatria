@@ -1581,6 +1581,7 @@ CREATE TABLE `policy_briefs` (
   `author` varchar(150) DEFAULT NULL,
   `bidang` varchar(100) DEFAULT NULL,
   `year` year(4) DEFAULT NULL,
+  `published_date` date DEFAULT NULL,
   `keywords` varchar(255) DEFAULT NULL,
   `cover_path` varchar(255) DEFAULT NULL,
   `pdf_path` varchar(255) NOT NULL,
