@@ -11,6 +11,30 @@ $filter = $_GET['status'] ?? 'waiting_for_verification';
 $tabs = ['waiting_for_verification' => 'Menunggu', 'waiting_for_revision' => 'Perlu Revisi', 'approved' => 'Disetujui', '' => 'Semua'];
 if (!isset($tabs[$filter])) $filter = 'waiting_for_verification';
 
+// Sembunyikan data lama yang berstatus "Turun status" jika sudah ada versi barunya (judul & pengirim sama, ID/tanggal lebih baru)
+$latestByKey = [];
+foreach ($datasets as $row) {
+    $key = strtolower(trim((string)($row['title'] ?? ''))) . '|' . strtolower(trim((string)($row['uploader'] ?? '')));
+    $rowId = (int)($row['id'] ?? 0);
+    $rowTs = !empty($row['created_at']) ? (int)strtotime((string)$row['created_at']) : 0;
+    if (
+        !isset($latestByKey[$key]) ||
+        $rowTs > $latestByKey[$key]['ts'] ||
+        ($rowTs === $latestByKey[$key]['ts'] && $rowId > $latestByKey[$key]['id'])
+    ) {
+        $latestByKey[$key] = ['id' => $rowId, 'ts' => $rowTs];
+    }
+}
+$datasets = array_values(array_filter($datasets, function ($row) use ($latestByKey) {
+    $key = strtolower(trim((string)($row['title'] ?? ''))) . '|' . strtolower(trim((string)($row['uploader'] ?? '')));
+    $badgeLabel = SiklusDataset::badge($row)['label'] ?? '';
+    $isTurunStatus = stripos($badgeLabel, 'turun status') !== false;
+    if ($isTurunStatus && isset($latestByKey[$key]) && (int)($row['id'] ?? 0) !== $latestByKey[$key]['id']) {
+        return false;
+    }
+    return true;
+}));
+
 $uploaderList = [];
 foreach ($datasets as $row) {
     $uName = trim((string)($row['uploader'] ?? ''));

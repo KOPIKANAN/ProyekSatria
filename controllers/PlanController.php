@@ -97,6 +97,37 @@ class PlanController extends BaseController
     {
         $status = $_GET['status'] ?? 'waiting_for_verification';
         $allPlans = $this->plan->listAll('');
+
+        // Sembunyikan data lama yang berstatus "Turun status" jika sudah ada versi barunya (dataset, lingkup, tahun, & pengirim sama)
+        $latestByKey = [];
+        foreach ($allPlans as $row) {
+            $key = strtolower(trim((string)($row['dataset_title'] ?? '')))
+                . '|' . strtolower(trim((string)($row['category'] ?? '')))
+                . '|' . (int)($row['tahun'] ?? 0)
+                . '|' . strtolower(trim((string)($row['user_name'] ?? '')));
+            $rowId = (int)($row['id'] ?? 0);
+            $rowTs = !empty($row['created_at']) ? (int)strtotime((string)$row['created_at']) : 0;
+            if (
+                !isset($latestByKey[$key]) ||
+                $rowTs > $latestByKey[$key]['ts'] ||
+                ($rowTs === $latestByKey[$key]['ts'] && $rowId > $latestByKey[$key]['id'])
+            ) {
+                $latestByKey[$key] = ['id' => $rowId, 'ts' => $rowTs];
+            }
+        }
+        $allPlans = array_values(array_filter($allPlans, function ($row) use ($latestByKey) {
+            $key = strtolower(trim((string)($row['dataset_title'] ?? '')))
+                . '|' . strtolower(trim((string)($row['category'] ?? '')))
+                . '|' . (int)($row['tahun'] ?? 0)
+                . '|' . strtolower(trim((string)($row['user_name'] ?? '')));
+            $badgeLabel = SiklusDataset::badge($row)['label'] ?? '';
+            $isTurunStatus = stripos($badgeLabel, 'turun status') !== false;
+            if ($isTurunStatus && isset($latestByKey[$key]) && (int)($row['id'] ?? 0) !== $latestByKey[$key]['id']) {
+                return false;
+            }
+            return true;
+        }));
+
         $uploaderFilter = trim((string)($_GET['uploader'] ?? ''));
         $qFilter = trim((string)($_GET['q'] ?? ''));
 
@@ -115,8 +146,15 @@ class PlanController extends BaseController
             else $tabCounts['waiting_for_verification']++;
         }
 
+        $filteredPlans = array_values(array_filter($allPlans, function ($row) use ($status) {
+            if ($status === '') return true;
+            if (SiklusDataset::needsRevision($row)) return $status === 'waiting_for_revision';
+            if (SiklusDataset::current($row) === 'disetujui') return $status === 'approved';
+            return $status === 'waiting_for_verification';
+        }));
+
         return $this->render('admin/plan_list', [
-            'plans' => $this->plan->listAll($status),
+            'plans' => $filteredPlans,
             'status' => $status,
             'tabCounts' => $tabCounts,
         ]);
