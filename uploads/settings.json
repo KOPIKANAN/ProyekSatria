@@ -28,9 +28,6 @@
     "guidebook_file": "uploads/guidebook/guidebook_1787136426.pdf",
     "guidebook_original_name": "Guidebook SATRIA BRIDA.pdf",
     "dashboard_metric_visible_keys": [
-        "riset",
-        "inovasi",
-        "peneliti",
         "publikasi",
         "hki",
         "kebijakan",
@@ -38,8 +35,9 @@
         "indeks_inovasi_daerah",
         "total_indeks_daya_saing_daerah",
         "rencana_pengadaan",
-        "kegiatan",
-        "testing"
+        "riset",
+        "peneliti",
+        "inovasi"
     ],
     "dashboard_metric_known_keys": [
         "riset",
@@ -51,9 +49,7 @@
         "perangkat_lunak",
         "indeks_inovasi_daerah",
         "total_indeks_daya_saing_daerah",
-        "rencana_pengadaan",
-        "kegiatan",
-        "testing"
+        "rencana_pengadaan"
     ],
     "koordinator_signers": {
         "Sekretariat": [
@@ -88,16 +84,6 @@
         },
         "rencana_pengadaan": {
             "label": "Rencana Pengadaan ada ada",
-            "icon": "bi-book",
-            "icon_type": "bootstrap"
-        },
-        "kegiatan": {
-            "label": "kegiatan",
-            "icon": "bi-graph-up",
-            "icon_type": "bootstrap"
-        },
-        "testing": {
-            "label": "Testing",
             "icon": "bi-book",
             "icon_type": "bootstrap"
         }

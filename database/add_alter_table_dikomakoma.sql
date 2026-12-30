@@ -1,0 +1,2 @@
+ALTER TABLE `dataset_metrics` MODIFY `metric_value` DECIMAL(18,4) NOT NULL DEFAULT 0;
+ALTER TABLE `datasets` MODIFY `metric_value` DECIMAL(18,4) NULL DEFAULT NULL;

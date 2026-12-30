@@ -206,17 +206,17 @@ class PolicyBriefController extends BaseController
         if ($id > 0) {
             $upd = $this->pdo->prepare(
                 "UPDATE policy_briefs
-                 SET title = ?, summary = ?, recommendation = ?, author = ?, bidang = ?, year = ?, keywords = ?, cover_path = ?, pdf_path = ?, original_pdf_name = ?
+                 SET title = ?, summary = ?, recommendation = ?, author = ?, bidang = ?, published_date = ?, year = ?, keywords = ?, cover_path = ?, pdf_path = ?, original_pdf_name = ?
                  WHERE id = ?"
             );
-            $upd->execute([$title, $summary, $recommendation ?: null, $author ?: null, $bidang ?: null, $yearVal, $keywords ?: null, $coverPath, $pdfPath, $originalPdfName, $id]);
+            $upd->execute([$title, $summary, $recommendation ?: null, $author ?: null, $bidang ?: null, $publishedDate, $yearVal, $keywords ?: null, $coverPath, $pdfPath, $originalPdfName, $id]);
             $msg = 'Policy Brief berhasil diperbarui';
         } else {
             $ins = $this->pdo->prepare(
-                "INSERT INTO policy_briefs (title, summary, recommendation, author, bidang, year, keywords, cover_path, pdf_path, original_pdf_name, created_by)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                "INSERT INTO policy_briefs (title, summary, recommendation, author, bidang, published_date, year, keywords, cover_path, pdf_path, original_pdf_name, created_by)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             );
-            $ins->execute([$title, $summary, $recommendation ?: null, $author ?: null, $bidang ?: null, $yearVal, $keywords ?: null, $coverPath, $pdfPath, $originalPdfName, $_SESSION['user']['id'] ?? null]);
+            $ins->execute([$title, $summary, $recommendation ?: null, $author ?: null, $bidang ?: null, $publishedDate, $yearVal, $keywords ?: null, $coverPath, $pdfPath, $originalPdfName, $_SESSION['user']['id'] ?? null]);
             $msg = 'Policy Brief berhasil ditambahkan';
         }
 
