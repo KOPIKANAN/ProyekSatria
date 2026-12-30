@@ -108,6 +108,10 @@ $st = [
     <option value="st-ok">Terverifikasi</option>
     <option value="st-old">Diarsipkan</option>
   </select>
+  <select id="m-time-sort" class="form-select w-auto">
+    <option value="newest" selected>Terbaru</option>
+    <option value="oldest">Terlama</option>
+  </select>
   
 </div>
 
@@ -126,9 +130,9 @@ $st = [
         <th class="text-start">FOLDER &amp; JUDUL FILE</th>
         <th class="text-center">KEGIATAN</th>
         <th class="text-center">
-          <button type="button" id="m-sort-btn" class="th-sort-btn" title="Urutan: Terbaru (klik untuk Terlama)">
+          <button type="button" id="m-sort-btn" class="th-sort-btn" title="Urutkan berdasarkan tahun">
             <span>TAHUN</span>
-            <i id="m-sort-icon" class="bi bi-arrow-down"></i>
+            <i id="m-sort-icon" class="bi bi-arrow-down-up text-muted"></i>
           </button>
         </th>
         <th class="text-center">ISI</th>
@@ -218,12 +222,13 @@ const playSlide = (dir) => {
 };
 
 let activeSort = 'newest';
-let activeSortField = 'tahun';
+let activeSortField = 'ts';
 let activeStatusSort = 'asc';
 const sortBtn = document.getElementById('m-sort-btn');
 const sortIcon = document.getElementById('m-sort-icon');
 const statusSortBtn = document.getElementById('m-status-sort-btn');
 const statusSortIcon = document.getElementById('m-status-sort-icon');
+const timeSortSelect = document.getElementById('m-time-sort');
 const statusOrder = { 'st-ok': 1, 'st-wait': 2, 'st-rev': 3, 'st-old': 4 };
 
 const yrWrap = document.getElementById('m-tahun-wrap');
@@ -253,10 +258,11 @@ const mf = () => {
       const oA = statusOrder[a.dataset.status] || 99;
       const oB = statusOrder[b.dataset.status] || 99;
       if (oA !== oB) return activeStatusSort === 'asc' ? oA - oB : oB - oA;
+    } else if (activeSortField === 'tahun') {
+      const thA = parseInt(a.dataset.tahun, 10) || 0;
+      const thB = parseInt(b.dataset.tahun, 10) || 0;
+      if (thA !== thB) return s === 'newest' ? thB - thA : thA - thB;
     }
-    const thA = parseInt(a.dataset.tahun, 10) || 0;
-    const thB = parseInt(b.dataset.tahun, 10) || 0;
-    if (thA !== thB) return s === 'newest' ? thB - thA : thA - thB;
     const tsA = parseInt(a.dataset.ts, 10) || 0;
     const tsB = parseInt(b.dataset.ts, 10) || 0;
     if (tsA !== tsB) return s === 'newest' ? tsB - tsA : tsA - tsB;
@@ -331,6 +337,16 @@ if (yrClose && yrMenu && yrBtn) {
 }
 document.getElementById('m-jenis').onchange = mf;
 document.getElementById('m-status').onchange = mf;
+if (timeSortSelect) {
+  timeSortSelect.addEventListener('change', () => {
+    activeSortField = 'ts';
+    activeSort = timeSortSelect.value === 'oldest' ? 'oldest' : 'newest';
+    if (sortIcon) sortIcon.className = 'bi bi-arrow-down-up text-muted';
+    if (statusSortIcon) statusSortIcon.className = 'bi bi-arrow-down-up text-muted';
+    mf();
+  });
+}
+
 if (sortBtn) {
   sortBtn.addEventListener('click', () => {
     activeSortField = 'tahun';
@@ -368,4 +384,5 @@ if (statusSortBtn) {
 
 window.addEventListener('resize', () => moveSlider(document.querySelector('.mine-tabs .tab-btn.active')));
 requestAnimationFrame(() => moveSlider(document.querySelector('.mine-tabs .tab-btn.active')));
+mf();
 </script>
