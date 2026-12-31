@@ -919,7 +919,48 @@ class DatasetController extends BaseController
         $allowedCategories = $this->getDivisiAllowedCategories();
         $dm = new DatasetMetric($this->pdo);
         $datasetMetrics = $dm->getByDataset($id);
-        return $this->render('dataset/edit', ['dataset' => $dataset, 'datasetFiles' => $datasetFiles, 'datasetDocs' => $datasetDocs, 'datasetPdfs' => $datasetPdfs, 'allowedCategories' => $allowedCategories, 'datasetMetrics' => $datasetMetrics]);
+
+        $kategoriModel = new Kategori($this->pdo);
+        $categories = $kategoriModel->all();
+        if ($allowedCategories !== null) {
+            $categories = array_values(array_filter($categories, function ($c) use ($allowedCategories) {
+                return in_array($c['nama_kategori'], $allowedCategories, true);
+            }));
+        }
+
+        $categoryId = intval($_GET['category_id'] ?? $dataset['category_id'] ?? 0);
+        $selectedCategoryName = trim((string)($dataset['category'] ?? ''));
+        if ($categoryId > 0) {
+            foreach ($categories as $c) {
+                if (intval($c['id']) === $categoryId) {
+                    $selectedCategoryName = $c['nama_kategori'];
+                    break;
+                }
+            }
+        }
+
+        $planModel = new Plan($this->pdo);
+        $planJenisList = $planModel->jenisList();
+        $reqLaporJenis = $_GET['lapor_jenis'] ?? ($dataset['lapor_jenis'] ?? '');
+        $laporJenis = in_array($reqLaporJenis, $planJenisList, true) ? $reqLaporJenis : $planJenisList[0];
+        $laporSections = $planModel->getTemplate('lapor:' . $laporJenis) ?: Plan::defaultReportSpec();
+        $laporCsv = $planModel->getCsv($laporJenis) ?: ['cols' => ['No', 'Uraian', 'Jumlah', 'Satuan', 'Keterangan'], 'rows' => []];
+
+        return $this->render('dataset/edit', [
+            'dataset' => $dataset,
+            'datasetFiles' => $datasetFiles,
+            'datasetDocs' => $datasetDocs,
+            'datasetPdfs' => $datasetPdfs,
+            'allowedCategories' => $allowedCategories,
+            'datasetMetrics' => $datasetMetrics,
+            'categories' => $categories,
+            'categoryId' => $categoryId,
+            'selectedCategoryName' => $selectedCategoryName,
+            'planJenisList' => $planJenisList,
+            'laporJenis' => $laporJenis,
+            'laporSections' => $laporSections,
+            'laporCsv' => $laporCsv,
+        ]);
     }
     public function show()
     {
@@ -1158,6 +1199,38 @@ class DatasetController extends BaseController
         }
         $stmt = $this->pdo->prepare('UPDATE datasets SET jenis_data = ?, tahun_data = ?, instansi = ?, frekuensi_update = ?, tanggal_update = ?, deskripsi = ? WHERE id = ?');
         $stmt->execute([$jenisData, $tahunData ?: null, $instansi, $freq, $tglUpdate ?: null, $deskripsi, $id]);
+
+        $laporJenisPost = trim($_POST['lapor_jenis'] ?? '');
+        if ($laporJenisPost !== '') {
+            $planModelUpdate = new Plan($this->pdo);
+            if (in_array($laporJenisPost, $planModelUpdate->jenisList(), true)) {
+                $csvCols = array_values(array_filter(array_map('trim', (array)($_POST['lapor_cols'] ?? [])), 'strlen'));
+                if ($csvCols) {
+                    $csvRows = [];
+                    foreach ((json_decode($_POST['lapor_rows'] ?? '[]', true) ?: []) as $r) {
+                        $r = array_slice(array_pad(array_map('trim', array_map('strval', (array)$r)), count($csvCols), ''), 0, count($csvCols));
+                        if (implode('', $r) !== '') $csvRows[] = $r;
+                    }
+                    $planModelUpdate->saveCsv($laporJenisPost, $csvCols, $csvRows);
+                }
+                $cleanSections = [];
+                foreach ((json_decode($_POST['lapor_sections'] ?? '[]', true) ?: []) as $s) {
+                    $qs = [];
+                    foreach (($s[1] ?? []) as $q) {
+                        $label = trim($q[0] ?? '');
+                        $type = in_array($q[1] ?? '', ['text', 'textarea', 'radio', 'checkbox', 'date', 'file'], true) ? $q[1] : 'text';
+                        if ($label === '') continue;
+                        $opts = in_array($type, ['radio', 'checkbox'], true) ? array_values(array_filter(array_map('trim', (array)($q[2] ?? [])), 'strlen')) : '';
+                        $qs[] = [$label, $type, $opts === [] ? ['Opsi 1'] : $opts];
+                    }
+                    if (trim($s[0] ?? '') !== '' && $qs) $cleanSections[] = [trim($s[0]), $qs];
+                }
+                if ($cleanSections) {
+                    $planModelUpdate->saveTemplate('lapor:' . $laporJenisPost, $cleanSections);
+                }
+            }
+        }
+
         if (isset($_SESSION['user']['id'])) {
             $log = new Log($this->pdo);
             $log->create($_SESSION['user']['id'], 'dataset_update', (string)$id);
