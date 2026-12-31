@@ -1,3 +1,7 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+if (empty($_SESSION['publication_download_csrf'])) { $_SESSION['publication_download_csrf'] = bin2hex(random_bytes(32)); }
+?>
 <style>
   .pb-grid-card {
     cursor: pointer;
@@ -227,7 +231,7 @@
               </div>
               <img id="pbModalCoverImg" class="d-none" alt="Sampul Policy Brief">
               <canvas id="pbModalCoverCanvas" class="d-none"></canvas>
-              <a id="pbModalDownloadBtn" href="#" class="btn btn-primary pb-download-fab">
+              <a id="pbModalDownloadBtn" href="#" data-publication-id="" class="btn btn-primary pb-download-fab">
                 <i class="bi bi-download me-1"></i>Unduh PDF
               </a>
             </div>
@@ -281,6 +285,39 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FORMULIR UNDUHAN PUBLIKASI -->
+<div class="modal fade" id="pbDownloadModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content" style="border-radius:16px;">
+      <form id="pbDownloadForm">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Formulir Unduhan Publikasi</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="text-muted small">Silakan lengkapi data berikut sebelum mengunduh dokumen.</p>
+          <input type="hidden" name="publication_id" id="pbDownloadPublicationId">
+          <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['publication_download_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
+          <div style="position:absolute;left:-9999px;" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Nama Lengkap *</label><input class="form-control" name="nama" maxlength="150" required></div>
+            <div class="col-md-6"><label class="form-label">Pekerjaan/Jabatan *</label><input class="form-control" name="pekerjaan" maxlength="150" required></div>
+            <div class="col-md-6"><label class="form-label">Instansi *</label><input class="form-control" name="instansi" maxlength="200" required></div>
+            <div class="col-md-6"><label class="form-label">Email *</label><input type="email" class="form-control" name="email" maxlength="150" required></div>
+            <div class="col-md-6"><label class="form-label">Keperluan Pengunduhan *</label><select class="form-select" name="keperluan" required><option value="">Pilih keperluan</option><option>Penelitian</option><option>Pendidikan</option><option>Pekerjaan</option><option>Referensi</option><option>Lainnya</option></select></div>
+            <div class="col-md-6"><label class="form-label">Tujuan Penggunaan Data *</label><textarea class="form-control" name="tujuan_penggunaan" rows="3" required></textarea></div>
+          </div>
+          <div id="pbDownloadError" class="alert alert-danger d-none mt-3 mb-0"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" id="pbDownloadSubmit" class="btn btn-primary"><i class="bi bi-download me-1"></i> Kirim dan Unduh PDF</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
@@ -353,7 +390,9 @@ function openPolicyBriefModal(cardEl) {
   document.getElementById('pbModalYear').textContent = data.year || '-';
   document.getElementById('pbModalBidang').textContent = data.bidang || '-';
   document.getElementById('pbModalKeywords').textContent = data.keywords || '-';
-  document.getElementById('pbModalDownloadBtn').setAttribute('href', data.download_url || '#');
+  var pbDownloadBtn = document.getElementById('pbModalDownloadBtn');
+  pbDownloadBtn.setAttribute('href', '#');
+  pbDownloadBtn.setAttribute('data-publication-id', data.id || '');
 
   var img = document.getElementById('pbModalCoverImg');
   var canvas = document.getElementById('pbModalCoverCanvas');
@@ -399,6 +438,77 @@ function applyPbFilters() {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+  // Buka formulir setelah tombol Unduh PDF pada modal detail diklik.
+  var detailDownloadBtn = document.getElementById('pbModalDownloadBtn');
+  var detailModalEl = document.getElementById('pbDetailModal');
+  var downloadModalEl = document.getElementById('pbDownloadModal');
+  var downloadForm = document.getElementById('pbDownloadForm');
+  var downloadError = document.getElementById('pbDownloadError');
+  var downloadSubmit = document.getElementById('pbDownloadSubmit');
+
+  if (detailDownloadBtn && downloadModalEl && downloadForm) {
+    detailDownloadBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var publicationId = this.getAttribute('data-publication-id');
+      if (!publicationId) return;
+      document.getElementById('pbDownloadPublicationId').value = publicationId;
+      downloadError.classList.add('d-none');
+      var detailInstance = bootstrap.Modal.getInstance(detailModalEl);
+      if (detailInstance) {
+        detailModalEl.addEventListener('hidden.bs.modal', function showDownloadOnce() {
+          detailModalEl.removeEventListener('hidden.bs.modal', showDownloadOnce);
+          bootstrap.Modal.getOrCreateInstance(downloadModalEl).show();
+        });
+        detailInstance.hide();
+      } else {
+        bootstrap.Modal.getOrCreateInstance(downloadModalEl).show();
+      }
+    });
+
+    downloadForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      downloadError.classList.add('d-none');
+      downloadSubmit.disabled = true;
+      downloadSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Memproses...';
+      try {
+        var response = await fetch('index.php?route=policy-brief&action=request_download', {
+          method: 'POST',
+          body: new FormData(downloadForm),
+          credentials: 'same-origin'
+        });
+        if (!response.ok) {
+          var errorText = await response.text();
+          throw new Error(errorText || 'Permintaan unduhan gagal diproses.');
+        }
+        var blob = await response.blob();
+        if (!blob || blob.size === 0 || (blob.type && blob.type.indexOf('application/pdf') === -1)) {
+          var textError = await blob.text();
+          throw new Error(textError || 'Server tidak mengirimkan file PDF.');
+        }
+        var disposition = response.headers.get('Content-Disposition') || '';
+        var match = disposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+        var filename = match ? decodeURIComponent(match[1] || match[2]) : 'publikasi-brida.pdf';
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        downloadForm.reset();
+        var downloadModal = bootstrap.Modal.getInstance(downloadModalEl);
+        if (downloadModal) downloadModal.hide();
+      } catch (err) {
+        downloadError.textContent = err.message || 'Terjadi kesalahan saat mengunduh dokumen.';
+        downloadError.classList.remove('d-none');
+      } finally {
+        downloadSubmit.disabled = false;
+        downloadSubmit.innerHTML = '<i class="bi bi-download me-1"></i> Kirim dan Unduh PDF';
+      }
+    });
+  }
+
   // Render semua thumbnail cover PDF di grid
   document.querySelectorAll('.pb-grid-canvas').forEach(function (canvas) {
     var loader = canvas.parentElement.querySelector('.pb-card-loader');

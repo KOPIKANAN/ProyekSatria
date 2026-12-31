@@ -49,7 +49,7 @@ $roleLabel = [
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
       <div>
         <h5 class="mb-1"><i class="bi bi-download me-2"></i>Riwayat Akses & Unduhan Dataset</h5>
-        <p class="text-muted small mb-0">Daftar pengguna yang mengisi formulir dan melanjutkan proses unduhan dokumen dari Katalog Data.</p>
+        <p class="text-muted small mb-0">Daftar pengguna yang mengisi formulir dan mengunduh dokumen dari Katalog Data maupun Publikasi Riset dan Inovasi.</p>
       </div>
       <span class="badge text-bg-primary"><?php echo count($downloadHistory ?? []); ?> data ditampilkan</span>
     </div>
@@ -76,7 +76,8 @@ $roleLabel = [
               <th style="width:44px;" class="text-center"><input type="checkbox" class="form-check-input" id="selectAllDownloads" aria-label="Pilih semua riwayat unduhan"></th>
               <th style="min-width:190px;">Pengguna</th>
               <th style="min-width:190px;">Instansi / Pekerjaan</th>
-              <th style="min-width:190px;">Dataset</th>
+              <th style="min-width:150px;">Kategori</th>
+              <th style="min-width:220px;">Dataset / Publikasi</th>
               <th style="min-width:220px;">File yang diunduh</th>
               <th style="min-width:155px;">Waktu unduh</th>
               <th style="min-width:190px;">Keperluan / Tujuan</th>
@@ -112,9 +113,24 @@ $roleLabel = [
                   <div><?php echo htmlspecialchars((string)($download['instansi'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
                   <div class="small text-muted"><?php echo htmlspecialchars((string)($download['pekerjaan'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></div>
                 </td>
+                <?php
+                  $sourceType = strtolower(trim((string)($download['source_type'] ?? 'catalog')));
+                  $isPublicationDownload = $sourceType === 'publication';
+                  $documentId = $isPublicationDownload
+                    ? (int)($download['publication_id'] ?? 0)
+                    : (int)($download['dataset_id'] ?? 0);
+                  $documentTitle = $isPublicationDownload
+                    ? ($download['publication_title'] ?? ('Publikasi #' . $documentId))
+                    : ($download['dataset_title'] ?? ('Dataset #' . $documentId));
+                ?>
                 <td>
-                  <div class="fw-semibold"><?php echo htmlspecialchars((string)($download['dataset_title'] ?? ('Dataset #' . (int)$download['dataset_id'])), ENT_QUOTES, 'UTF-8'); ?></div>
-                  <div class="small text-muted">ID: <?php echo (int)$download['dataset_id']; ?></div>
+                  <span class="badge <?php echo $isPublicationDownload ? 'text-bg-info' : 'text-bg-primary'; ?>">
+                    <?php echo $isPublicationDownload ? 'Publikasi' : 'Katalog Data'; ?>
+                  </span>
+                </td>
+                <td>
+                  <div class="fw-semibold"><?php echo htmlspecialchars((string)$documentTitle, ENT_QUOTES, 'UTF-8'); ?></div>
+                  <div class="small text-muted">ID: <?php echo $documentId; ?></div>
                 </td>
                 <td>
                   <?php if ($downloadFiles): ?>
