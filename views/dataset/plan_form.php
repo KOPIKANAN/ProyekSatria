@@ -16,12 +16,18 @@ $locked = $existing && $existing['status'] === 'approved';
 <form method="get" class="card card-body mb-3 d-flex flex-row flex-wrap gap-2 align-items-center">
   <input type="hidden" name="route" value="plan"><input type="hidden" name="title" value="<?php echo $h($title); ?>"><input type="hidden" name="category" value="<?php echo $h($category); ?>">
   <label class="fw-semibold mb-0">Tahun Perencanaan *</label>
-  <select name="tahun" class="form-select w-auto" onchange="this.form.submit()">
-    <option value="">Pilih Tahun</option>
-    <?php for ($y = (int)date('Y') - 1; $y <= (int)date('Y') + 4; $y++): ?>
-      <option value="<?php echo $y; ?>" <?php echo $tahun === $y ? 'selected' : ''; ?>><?php echo $y; ?></option>
-    <?php endfor; ?>
-  </select>
+  <input
+    type="number"
+    name="tahun"
+    class="form-control w-auto"
+    style="max-width:120px;"
+    min="1900"
+    max="2100"
+    value="<?php echo $tahun ? (int)$tahun : ''; ?>"
+    placeholder="Tahun"
+    required
+  >
+  <button type="submit" class="btn btn-sm btn-primary">Buka</button>
   <?php foreach ($history as $hi): ?>
     <a class="btn btn-sm btn-outline-secondary" href="index.php?<?php echo $qs; ?>&tahun=<?php echo (int)$hi['tahun']; ?>"><?php echo (int)$hi['tahun']; ?> <?php echo Plan::statusLabel($hi['status']); ?></a>
   <?php endforeach; ?>
