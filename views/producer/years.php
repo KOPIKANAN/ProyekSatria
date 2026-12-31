@@ -102,11 +102,19 @@ $stMap = [
       </div>
       <div class="modal-body">
         <label class="form-label small fw-semibold">Pilih Tahun Pelaporan</label>
-        <select name="tahun" class="form-select" required>
-          <?php $cy = (int)date('Y'); for ($t = 2030; $t >= 2020; $t--): ?>
-            <option value="<?php echo $t; ?>" <?php echo $t === $cy ? 'selected' : ''; ?>><?php echo $t; ?></option>
+        <?php $cy = (int)date('Y'); ?>
+        <input type="number"
+               name="tahun"
+               list="daftarTahunPelaporan"
+               class="form-control"
+               value="<?php echo $cy; ?>"
+               placeholder="Contoh: 2035"
+               required>
+        <datalist id="daftarTahunPelaporan">
+          <?php for ($t = $cy + 5; $t >= 2020; $t--): ?>
+            <option value="<?php echo $t; ?>"></option>
           <?php endfor; ?>
-        </select>
+        </datalist>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
