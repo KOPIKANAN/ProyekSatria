@@ -401,7 +401,7 @@ switch ($route) {
             }
 
             echo '<div class="csv-preview-scroll">';
-            echo '<table class="csv-preview-table"><thead><tr><th class="csv-no">#</th>';
+            echo '<table class="csv-preview-table"><thead><tr><th class="csv-no">No</th>';
             for ($c = 0; $c < $colCount; $c++) {
                 $label = trim((string)($headerRow[$c] ?? ''));
                 echo '<th>' . htmlspecialchars($label !== '' ? $label : 'Kolom ' . ($c + 1), ENT_QUOTES, 'UTF-8') . '</th>';

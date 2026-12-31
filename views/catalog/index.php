@@ -702,7 +702,7 @@ function renderCsvTable(container, csvText) {
   html += '<span class="small text-muted fw-semibold">' + infoText + '</span>';
   html += '<input type="search" class="form-control form-control-sm" id="csvPreviewSearch" placeholder="Cari isi tabel..." style="max-width:240px;">';
   html += '</div>';
-  html += '<div class="csv-preview-scroll"><table class="csv-preview-table"><thead><tr><th class="csv-no">#</th>';
+  html += '<div class="csv-preview-scroll"><table class="csv-preview-table"><thead><tr><th class="csv-no">No</th>';
 
   header.forEach(function(col) {
     html += '<th>' + escapeHtmlPreview(col || '-') + '</th>';
