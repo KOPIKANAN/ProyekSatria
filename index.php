@@ -800,14 +800,19 @@ switch ($route) {
         }
         break;
     case 'policy-brief':
-        $controller = new PolicyBriefController($pdo);
-        $action = $_GET['action'] ?? 'index';
-        if ($action === 'download') {
-            $controller->download();
-        } else {
-            echo $controller->index();
-        }
-        break;
+    $controller = new PolicyBriefController($pdo);
+    $action = $_GET['action'] ?? 'index';
+
+    if ($action === 'request_download' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        require_once __DIR__ . '/controllers/PublicationDownloadController.php';
+        $downloadController = new PublicationDownloadController($pdo);
+        $downloadController->handle();
+    } elseif ($action === 'download') {
+        $controller->download();
+    } else {
+        echo $controller->index();
+    }
+    break;
     case 'policy-brief-admin':
     require_once __DIR__ . '/controllers/PolicyBriefController.php';
     $ctrl = new PolicyBriefController($pdo);

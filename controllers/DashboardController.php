@@ -195,12 +195,15 @@ class DashboardController extends BaseController
             try {
                 $like = '%' . $q . '%';
                 $historyStmt = $this->pdo->prepare(
-                    "SELECT q.id, q.dataset_id, q.recipient_name, q.pekerjaan, q.instansi,
+                    "SELECT q.id, q.dataset_id, q.source_type, q.publication_id,
+                            q.recipient_name, q.pekerjaan, q.instansi,
                             q.recipient_email, q.keperluan, q.tujuan_penggunaan, q.files_json,
                             q.downloaded_at, q.scheduled_at, q.status, q.sent_at,
-                            d.title AS dataset_title
+                            d.title AS dataset_title,
+                            pb.title AS publication_title
                      FROM download_feedback_queue q
                      LEFT JOIN datasets d ON d.id = q.dataset_id
+                     LEFT JOIN policy_briefs pb ON pb.id = q.publication_id
                      WHERE (? = ''
                         OR q.recipient_name LIKE ?
                         OR q.recipient_email LIKE ?
@@ -209,12 +212,13 @@ class DashboardController extends BaseController
                         OR q.keperluan LIKE ?
                         OR q.tujuan_penggunaan LIKE ?
                         OR d.title LIKE ?
+                        OR pb.title LIKE ?
                         OR q.files_json LIKE ?)
                      ORDER BY q.downloaded_at DESC, q.id DESC
                      LIMIT 500"
                 );
                 $historyStmt->execute([
-                    $q, $like, $like, $like, $like, $like, $like, $like, $like
+                    $q, $like, $like, $like, $like, $like, $like, $like, $like, $like
                 ]);
                 $downloadHistory = $historyStmt->fetchAll(PDO::FETCH_ASSOC);
             } catch (Throwable $e) {
@@ -383,12 +387,14 @@ class DashboardController extends BaseController
         })));
 
         try {
-            $sql = "SELECT q.id, q.dataset_id, q.recipient_name, q.recipient_email,
-                           q.instansi, q.pekerjaan, q.keperluan, q.tujuan_penggunaan,
-                           q.files_json, q.downloaded_at, q.scheduled_at, q.status,
-                           q.sent_at, d.title AS dataset_title
+            $sql = "SELECT q.id, q.dataset_id, q.source_type, q.publication_id,
+                           q.recipient_name, q.recipient_email, q.instansi, q.pekerjaan,
+                           q.keperluan, q.tujuan_penggunaan, q.files_json,
+                           q.downloaded_at, q.scheduled_at, q.status, q.sent_at,
+                           d.title AS dataset_title, pb.title AS publication_title
                     FROM download_feedback_queue q
-                    LEFT JOIN datasets d ON d.id = q.dataset_id";
+                    LEFT JOIN datasets d ON d.id = q.dataset_id
+                    LEFT JOIN policy_briefs pb ON pb.id = q.publication_id";
 
             if ($selectedIds) {
                 $placeholders = implode(',', array_fill(0, count($selectedIds), '?'));
@@ -424,7 +430,7 @@ class DashboardController extends BaseController
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Riwayat Unduhan');
         $headers = [
-            'Nama', 'Email', 'Instansi', 'Pekerjaan', 'Dataset',
+            'Nama', 'Email', 'Instansi', 'Pekerjaan', 'Kategori Unduhan', 'Dataset / Publikasi',
             'File yang Diunduh', 'Waktu Unduh', 'Jadwal Email Feedback',
             'Keperluan Pengunduhan', 'Tujuan Penggunaan Data',
             'Status Email Feedback', 'Waktu Email Terkirim'
@@ -445,12 +451,20 @@ class DashboardController extends BaseController
                 return basename((string)$file);
             }, $files), function ($file) { return $file !== ''; }));
 
+            $sourceType = strtolower(trim((string)($row['source_type'] ?? 'catalog')));
+            $isPublication = $sourceType === 'publication';
+            $documentId = $isPublication ? (int)($row['publication_id'] ?? 0) : (int)($row['dataset_id'] ?? 0);
+            $documentTitle = $isPublication
+                ? (string)($row['publication_title'] ?? ('Publikasi #' . $documentId))
+                : (string)($row['dataset_title'] ?? ('Dataset #' . $documentId));
+
             $values = [
                 (string)($row['recipient_name'] ?? ''),
                 (string)($row['recipient_email'] ?? ''),
                 (string)($row['instansi'] ?? ''),
                 (string)($row['pekerjaan'] ?? ''),
-                (string)($row['dataset_title'] ?? ('Dataset #' . (int)($row['dataset_id'] ?? 0))),
+                $isPublication ? 'Publikasi' : 'Katalog Data',
+                $documentTitle,
                 implode("\n", $files),
                 (string)($row['downloaded_at'] ?? ''),
                 (string)($row['scheduled_at'] ?? ''),
@@ -466,16 +480,16 @@ class DashboardController extends BaseController
             $rowNumber++;
         }
 
-        $sheet->getStyle('A1:L1')->getFont()->setBold(true);
-        $sheet->getStyle('A1:L1')->getAlignment()->setWrapText(true);
+        $sheet->getStyle('A1:M1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:M1')->getAlignment()->setWrapText(true);
         $sheet->freezePane('A2');
-        foreach (range('A', 'L') as $column) {
+        foreach (range('A', 'M') as $column) {
             $sheet->getColumnDimension($column)->setAutoSize(true);
         }
-        $sheet->getColumnDimension('F')->setWidth(38);
-        $sheet->getColumnDimension('J')->setWidth(40);
-        $sheet->getStyle('F2:F' . max(2, $rowNumber - 1))->getAlignment()->setWrapText(true);
-        $sheet->getStyle('J2:J' . max(2, $rowNumber - 1))->getAlignment()->setWrapText(true);
+        $sheet->getColumnDimension('G')->setWidth(38);
+        $sheet->getColumnDimension('K')->setWidth(40);
+        $sheet->getStyle('G2:G' . max(2, $rowNumber - 1))->getAlignment()->setWrapText(true);
+        $sheet->getStyle('K2:K' . max(2, $rowNumber - 1))->getAlignment()->setWrapText(true);
 
         $filename = $isSelectedExport ? 'riwayat_unduhan_terpilih.xlsx' : 'riwayat_unduhan_semua.xlsx';
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

@@ -87,12 +87,25 @@ $st = [
     </button>
     <div class="yr-menu" id="m-tahun-menu">
       <div class="yr-list">
-        <?php for ($t = 2020; $t <= 2030; $t++): ?>
+        <?php
+          $availableYears = [];
+          foreach ($items as $it) {
+            $th = (int)($it['tahun'] ?? 0);
+            if ($th > 0) $availableYears[$th] = $th;
+          }
+          // Jika belum ada data sama sekali, tampilkan tahun berjalan
+          if (empty($availableYears)) {
+            $cur = (int)date('Y');
+            $availableYears[$cur] = $cur;
+          }
+          krsort($availableYears); // Urutkan dari tahun terbaru
+          foreach ($availableYears as $t):
+        ?>
           <label class="yr-item">
             <input type="checkbox" class="m-tahun-cb" value="<?php echo $t; ?>">
             <span><?php echo $t; ?></span>
           </label>
-        <?php endfor; ?>
+        <?php endforeach; ?>
       </div>
       <div class="yr-actions">
         <button type="button" class="btn btn-sm btn-outline-secondary px-2 text-nowrap" id="m-tahun-reset">Semua Tahun</button>

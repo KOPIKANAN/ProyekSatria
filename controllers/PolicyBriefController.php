@@ -24,11 +24,19 @@ class PolicyBriefController extends BaseController
 
         $isLogged = isset($_SESSION['user']);
         if ($isLogged) {
-            return $this->render('policy_brief/index', [
-                'items' => $items,
-                'selected' => $selectedItem,
-                'isAdminLayout' => true,
-            ]);
+            $role = strtolower(trim((string)($_SESSION['user']['role'] ?? '')));
+            if (in_array($role, ['produsen', 'produsen_data', 'verifikator', 'pimpinan', 'super_admin'], true)) {
+                extract([
+                    'items' => $items,
+                    'selected' => $selectedItem,
+                    'isAdminLayout' => true,
+                ]);
+                ob_start();
+                require __DIR__ . '/../views/layouts/admin_header.php';
+                require __DIR__ . '/../views/policy_brief/index.php';
+                require __DIR__ . '/../views/layouts/admin_footer.php';
+                return ob_get_clean();
+            }
         }
 
         // Render dengan header & footer publik (user belum login)
