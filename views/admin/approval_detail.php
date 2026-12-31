@@ -42,6 +42,15 @@ $deadlineValue = ($perluRevisi && $activeRevision && !empty($activeRevision['dea
   .sk-tag.done { background: #dcfce7; color: #166534; }
   .sk-tag.down { background: #fee2e2; color: #991b1b; }
   .sk-note { background: #fffbeb; border: 1px solid #fcd34d; border-radius: .5rem; padding: .75rem .9rem; margin-top: .6rem; }
+  .apv-sheet-wrap { border: 1px solid #cbd5e1; border-radius: .5rem; overflow: hidden; background: #fff; }
+  .apv-sheet-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+  .apv-sheet-scroll { max-height: 420px; overflow: auto; }
+  .apv-sheet-table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: .84rem; }
+  .apv-sheet-table th, .apv-sheet-table td { border: 1px solid #e2e8f0; padding: 6px 10px; vertical-align: top; max-width: 320px; word-break: break-word; }
+  .apv-sheet-table thead th { position: sticky; top: 0; z-index: 2; background: #f1f5f9; color: #0f172a; font-weight: 600; white-space: nowrap; }
+  .apv-sheet-table .apv-no { width: 44px; text-align: center; background: #f8fafc; color: #64748b; position: sticky; left: 0; z-index: 1; }
+  .apv-sheet-table thead .apv-no { background: #e2e8f0; z-index: 3; }
+  .apv-sheet-table tbody tr:hover td { background: #eff6ff; }
 </style>
 
 <div class="page-header mb-3">
@@ -115,6 +124,50 @@ $deadlineValue = ($perluRevisi && $activeRevision && !empty($activeRevision['dea
               </div>
             <?php endforeach; ?>
           </div>
+        <?php endif; ?>
+
+        <?php if (!empty($datasetTables)): ?>
+          <?php foreach ($datasetTables as $tIdx => $tbl): ?>
+            <div class="mt-3">
+              <div class="fw-semibold small mb-2">
+                <i class="bi bi-table me-1"></i>Pratinjau Isi Berkas: <?php echo $e(basename($tbl['file'])); ?>
+              </div>
+              <?php if (!empty($tbl['error'])): ?>
+                <div class="alert alert-warning small py-2 mb-0"><?php echo $e($tbl['error']); ?></div>
+              <?php else: ?>
+                <div class="apv-sheet-wrap" data-sheet-idx="<?php echo $tIdx; ?>">
+                  <div class="apv-sheet-toolbar">
+                    <span class="small text-muted">
+                      Menampilkan <?php echo count($tbl['rows']); ?> dari <?php echo intval($tbl['total_rows'] ?? count($tbl['rows'])); ?> baris
+                    </span>
+                    <input type="search" class="form-control form-control-sm js-sheet-search" placeholder="Cari isi tabel..." style="max-width:220px;">
+                  </div>
+                  <div class="apv-sheet-scroll">
+                    <table class="apv-sheet-table">
+                      <thead>
+                        <tr>
+                          <th class="apv-no">#</th>
+                          <?php foreach ($tbl['header'] as $col): ?>
+                            <th><?php echo $e($col !== '' ? $col : '-'); ?></th>
+                          <?php endforeach; ?>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <?php foreach ($tbl['rows'] as $rIdx => $row): ?>
+                          <tr>
+                            <td class="apv-no"><?php echo $rIdx + 1; ?></td>
+                            <?php for ($c = 0; $c < count($tbl['header']); $c++): ?>
+                              <td><?php echo $e($row[$c] ?? ''); ?></td>
+                            <?php endfor; ?>
+                          </tr>
+                        <?php endforeach; ?>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              <?php endif; ?>
+            </div>
+          <?php endforeach; ?>
         <?php endif; ?>
       </div>
     </div>
@@ -299,5 +352,17 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
   modalEl.addEventListener('hidden.bs.modal', function () { frame.src = 'about:blank'; });
+
+  document.querySelectorAll('.apv-sheet-wrap').forEach(function (wrap) {
+    var input = wrap.querySelector('.js-sheet-search');
+    if (!input) return;
+    var trs = wrap.querySelectorAll('tbody tr');
+    input.addEventListener('input', function () {
+      var q = input.value.toLowerCase();
+      trs.forEach(function (tr) {
+        tr.style.display = tr.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+      });
+    });
+  });
 });
 </script>

@@ -330,6 +330,18 @@ foreach ($grouped as $lingkup => $titles) {
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
       <div class="modal-body p-0 d-flex flex-column" style="height:75vh; overflow:hidden;">
+        <div id="csvKopSurat" class="d-none align-items-center justify-content-center gap-3 px-3 py-2 bg-white flex-shrink-0" style="border-bottom: 4px solid #6c757d;">
+          <img src="assets/img/logo_jatim.jpg" alt="Logo Pemprov Jatim" style="height: 75px; width: auto; object-fit: contain;">
+          <div class="text-center" style="line-height: 1.25; color: #6c757d;">
+            <div style="font-size: 15px; letter-spacing: 0.5px;">PEMERINTAH PROVINSI JAWA TIMUR</div>
+            <div style="font-size: 19px; font-weight: 700; letter-spacing: 0.5px;">BADAN RISET DAN INOVASI DAERAH</div>
+            <div style="font-size: 12.5px;">Jl. Gayung Kebonsari No.56 Surabaya, Jawa Timur 60235</div>
+            <div style="font-size: 12.5px;">
+              Telp. (031) 8290738 Pos-el
+              <a href="mailto:brida@jatimprov.go.id" style="color: #6ea8fe;">brida@jatimprov.go.id</a>
+            </div>
+          </div>
+        </div>
         <div id="catalogPreviewLoading" class="d-flex align-items-center justify-content-center flex-grow-1 text-muted">
           Memuat pratinjau...
         </div>
@@ -726,10 +738,16 @@ function openCatalogPreview(datasetId, fileName, label) {
   var content = document.getElementById('catalogPreviewContent');
   var loading = document.getElementById('catalogPreviewLoading');
   var title = document.getElementById('catalogPreviewTitle');
+  var kop = document.getElementById('csvKopSurat');
 
   title.textContent = 'Pratinjau ' + label + ' - ' + String(fileName).split(/[\\/]/).pop();
 
   // Reset tampilan dengan class d-none (agar tidak kalah dengan d-flex Bootstrap)
+  if (kop) {
+    kop.classList.add('d-none');
+    kop.classList.remove('d-flex');
+  }
+
   frame.classList.add('d-none');
   frame.onload = null;
   frame.onerror = null;
@@ -756,6 +774,10 @@ function openCatalogPreview(datasetId, fileName, label) {
       })
       .then(function(text) {
         loading.classList.add('d-none');
+        if (kop) {
+          kop.classList.remove('d-none');
+          kop.classList.add('d-flex');
+        }
         content.classList.remove('d-none');
         content.classList.add('d-flex');
         // Jika backend sudah mengirim HTML tabel, tampilkan langsung; jika CSV mentah, render jadi tabel rapi
@@ -791,6 +813,11 @@ document.getElementById('catalogPreviewModal')?.addEventListener('hidden.bs.moda
   var frame = document.getElementById('catalogPreviewFrame');
   var content = document.getElementById('catalogPreviewContent');
   var loading = document.getElementById('catalogPreviewLoading');
+  var kop = document.getElementById('csvKopSurat');
+  if (kop) {
+    kop.classList.add('d-none');
+    kop.classList.remove('d-flex');
+  }
   frame.src = 'about:blank';
   frame.classList.add('d-none');
   content.innerHTML = '';

@@ -375,6 +375,108 @@ class DatasetController extends BaseController
             $stmt->execute([$id, 'not_revised_yet']);
             $activeRevision = $stmt->fetch() ?: null;
         }
+        $datasetTables = [];
+        $maxRows = 200;
+        foreach ($files as $f) {
+            $ext = $f['ext'];
+            if (!in_array($ext, ['csv', 'xls', 'xlsx'], true)) continue;
+            $file = $f['name'];
+            $cleanRel = ltrim(str_replace('\\', '/', $file), '/');
+            $baseName = basename($cleanRel);
+            $candidates = [
+                rtrim(UPLOAD_DATASETS_PATH, '/\\') . DIRECTORY_SEPARATOR . $baseName,
+                rtrim(UPLOAD_DATASETS_PATH, '/\\') . DIRECTORY_SEPARATOR . $cleanRel,
+                __DIR__ . '/../' . $cleanRel,
+                __DIR__ . '/../uploads/' . $baseName,
+                __DIR__ . '/../uploads/datasets/' . $baseName,
+            ];
+            $path = '';
+            foreach ($candidates as $cand) {
+                if (is_file($cand)) {
+                    $path = $cand;
+                    break;
+                }
+            }
+            $table = ['file' => $file, 'ext' => $ext];
+
+            if ($path === '') {
+                $table['error'] = 'File tidak ditemukan di server (' . $baseName . ').';
+                $datasetTables[] = $table;
+                continue;
+            }
+
+            if ($ext === 'csv') {
+                $fh = fopen($path, 'r');
+                if ($fh === false) {
+                    $table['error'] = 'Gagal membaca file CSV.';
+                    $datasetTables[] = $table;
+                    continue;
+                }
+                $firstLine = fgets($fh);
+                $delim = (substr_count((string)$firstLine, ';') > substr_count((string)$firstLine, ',')) ? ';' : ',';
+                rewind($fh);
+
+                $header = fgetcsv($fh, 0, $delim);
+                if (!$header) {
+                    fclose($fh);
+                    $table['error'] = 'Header CSV kosong.';
+                    $datasetTables[] = $table;
+                    continue;
+                }
+                $header = array_map(function ($h) {
+                    $h = preg_replace('/^\xEF\xBB\xBF/', '', (string)$h);
+                    return trim($h);
+                }, $header);
+
+                $rows = [];
+                $totalRows = 0;
+                while (($row = fgetcsv($fh, 0, $delim)) !== false) {
+                    if (!array_filter($row, function ($v) { return trim((string)$v) !== ''; })) continue;
+                    $totalRows++;
+                    if (count($rows) < $maxRows) {
+                        $rows[] = array_map(function ($v) { return is_null($v) ? '' : (string)$v; }, $row);
+                    }
+                }
+                fclose($fh);
+                $table['header'] = $header;
+                $table['rows'] = $rows;
+                $table['total_rows'] = $totalRows;
+                $datasetTables[] = $table;
+            } else {
+                if (!file_exists(__DIR__ . '/../vendor/autoload.php')) {
+                    $table['error'] = 'Library PhpSpreadsheet belum terpasang.';
+                    $datasetTables[] = $table;
+                    continue;
+                }
+                require_once __DIR__ . '/../vendor/autoload.php';
+                try {
+                    $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReaderForFile($path);
+                    $reader->setReadDataOnly(true);
+                    $spreadsheet = $reader->load($path);
+                    $sheet = $spreadsheet->getSheet(0);
+                    $data = $sheet ? $sheet->toArray(null, true, true, false) : [];
+                    if (!$data) {
+                        $table['error'] = 'Sheet kosong.';
+                        $datasetTables[] = $table;
+                        continue;
+                    }
+                    $header = array_map(function ($h) { return trim((string)$h); }, $data[0]);
+                    $rows = [];
+                    $totalRows = max(0, count($data) - 1);
+                    for ($i = 1; $i < count($data) && count($rows) < $maxRows; $i++) {
+                        $rows[] = array_map(function ($v) { return is_null($v) ? '' : (string)$v; }, $data[$i]);
+                    }
+                    $table['header'] = $header;
+                    $table['rows'] = $rows;
+                    $table['total_rows'] = $totalRows;
+                    $datasetTables[] = $table;
+                } catch (\Throwable $e) {
+                    $table['error'] = 'Gagal membaca file Excel.';
+                    $datasetTables[] = $table;
+                }
+            }
+        }
+
         $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM dataset_revisions WHERE dataset_id = ?');
         $stmt->execute([$id]);
         $pernahRevisi = intval($stmt->fetchColumn()) > 0;
@@ -384,6 +486,7 @@ class DatasetController extends BaseController
             'meta' => $meta,
             'uploader' => $uploader,
             'files' => array_values($files),
+            'datasetTables' => $datasetTables,
             'curKey' => SiklusDataset::current($dataset),
             'perluRevisi' => $perluRevisi,
             'pernahRevisi' => $pernahRevisi,
