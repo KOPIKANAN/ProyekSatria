@@ -1,4 +1,0 @@
-RedirectMatch 404 "(?i)/(\.env|\.git|\.dockerignore|database|scripts|config|docker|vendor)(/|\.|$)"
-RedirectMatch 404 "(?i)\.(sql|md|yml|yaml|lock|log)$"
-RedirectMatch 404 "(?i)/(Dockerfile|composer\.json|add_verifikator\.php|verify_[a-z_]+\.php)$"
-RedirectMatch 404 "^/config\.php$"
