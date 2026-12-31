@@ -528,4 +528,3 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
-```[cite: 11]
